@@ -1,47 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 
 <head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>ET3 - Interfaces de Usuario</title>
+
 	<!-- css -->
-	<link rel="stylesheet" type="text/css" href="./Base/css/IU.css" media="screen" />
-	<!-- clases generales -->
+	<link rel="stylesheet" type="text/css" href="./IU.css" media="screen" />
+
+	<!-- clases generales: idioma y acceso al back -->
 	<script type="text/javascript" src="./locale/idioma.js"></script>
 	<script type="text/javascript" src="./Core/ExternalAccess_class.js"></script>
+
 	<!-- clases base y core -->
 	<script type="text/javascript" src="./Core/Dom_table_Class.js"></script>
 	<script type="text/javascript" src="./Core/Dom_Class.js"></script>
-	<script type="text/javascript" src="./Core/Dom_form_Class.js"></script> 
-	<script type="text/javascript" src="./Base/AbstractEntidad_Class.js"></script>
-	<script type="text/javascript" src="./Core/Validations_Class.js"></script>
+	<script type="text/javascript" src="./Core/Dom_form_Class.js"></script>
 	<script type="text/javascript" src="./Core/Dom_fields_Class.js"></script>
+	<script type="text/javascript" src="./Core/Validations_Class.js"></script>
+	<script type="text/javascript" src="./Base/AbstractEntidad_Class.js"></script>
 	<script type="text/javascript" src="./Core/Data_Test_Class.js"></script>
-	
-	<!-- clases desarrollo -->
-	<script type="text/javascript" src="./app/persona/persona_Class.js"></script>
-	<script type="text/javascript" src="./app/persona/persona_tests.js"></script>
-	<script type="text/javascript" src="./app/usuario/usuario_Class.js"></script>
-	<script type="text/javascript" src="./app/usuario/usuario_tests.js"></script>
-	<script type="text/javascript" src="./app/rol/rol_Class.js"></script>
-	<script type="text/javascript" src="./app/rol/rol_tests.js"></script>
-	<script type="text/javascript" src="./app/accion/accion_Class.js"></script>
-	<script type="text/javascript" src="./app/accion/accion_tests.js"></script>
-	<script type="text/javascript" src="./app/funcionalidad/funcionalidad_Class.js"></script>
-	<script type="text/javascript" src="./app/funcionalidad/funcionalidad_tests.js"></script>
-	<script type="text/javascript" src="./app/funcionalidad_accion/funcionalidad_accion_Class.js"></script>
-	<script type="text/javascript" src="./app/funcionalidad_accion/funcionalidad_accion_tests.js"></script>
-	<script type="text/javascript" src="./app/rolaccionfuncionalidad/rolaccionfuncionalidad_Class.js"></script>
-	<script type="text/javascript" src="./app/rolaccionfuncionalidad/rolaccionfuncionalidad_tests.js"></script>
+
+	<!-- textos de interfaz (multiidioma) -->
 	<script type="text/javascript" src="./app/Textos_ES.js"></script>
 	<script type="text/javascript" src="./app/Textos_EN.js"></script>
-	<script type="text/javascript" src="./app/Entity_Test_Data_Class.js"></script>
-	<script type="text/javascript" src="./app/Entity_Dom_fields_Class.js"></script>
-	<script type="text/javascript" src="./app/Entity_Validations_Class.js"></script>
 
+	<!-- clase general: crea el menú dinámico y carga dinámicamente
+	     los ficheros de cada entidad (estructura, clase, tests, validaciones) -->
+	<script type="text/javascript" src="./Gestor_class.js"></script>
 
-	<!-- este es el script que carga las librerias ajax que usamos para acceder al back -->
+	<!-- datos de los alumnos del grupo (variable def_datos_NombreEquipo) -->
+	<script type="text/javascript" src="./ET3_Datos_NombreEquipo.js"></script>
+
+	<!-- librería ajax para acceder al back -->
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-
-
 </head>
 
 <body>
@@ -49,52 +42,50 @@
 	<header id='header_page' class='bordeado'>
 		<span class='text_titulo_app'></span>
 		<img src="./iconos/Spain.png" onclick="setLang('ES');" />
-        <img src="./iconos/United-Kingdom.png" onclick="setLang('EN');" />
+		<img src="./iconos/United-Kingdom.png" onclick="setLang('EN');" />
+		<a href="./API.html" id="enlace_api" title="API">
+			<img src="./iconos/API.png" alt="API" />
+		</a>
 	</header>
-	<nav class='bordeado'><span class='text_titulo_menu' onclick="menu_work();">Opciones de ménu</span>
+
+	<nav class='bordeado'>
+		<span class='text_titulo_menu' onclick="menu_work();">Opciones de menú</span>
 	</nav>
+
+	<!-- El menú se genera dinámicamente desde Gestor_class.js a partir de los ficheros de /app -->
 	<aside id='div-menu'>
-		<ol>
-		    <ol>
-		    <li class="opcionmenu"><span class = 'text_menu_persona' onclick="entidad = new persona();"></span></li>
-			<li class="opcionmenu"><span class = 'text_menu_usuario' onclick="entidad = new usuario();"></span></li>
-			<li class="opcionmenu"><span class = 'text_menu_rol' onclick="entidad = new rol();"></span></li>
-			<li class="opcionmenu"><span class = 'text_menu_accion' onclick="entidad = new accion();"></span></li>
-			<li class="opcionmenu"><span class = 'text_menu_funcionalidad' onclick="entidad = new funcionalidad();"></span></li>
-			<li class="opcionmenu"><span class = 'text_menu_funcionalidad_accion' onclick="entidad = new funcionalidad_accion();"></span></li>
-			<li class="opcionmenu"><span class = 'text_menu_rolaccionfuncionalidad' onclick="entidad = new rolaccionfuncionalidad();"></span></li>
-		    <li class="opcionmenu"><span onclick="entidad = new entidad();">Gestionar otra entidad</span></li>
-	  		</ol>
-	  	</ol>
+		<ol id="menu_entidades"></ol>
 	</aside>
+
+	<!-- Información de los alumnos (se rellena desde def_datos_NombreEquipo) -->
+	<section id="IU_info_alumnos" class="bordeado">
+		<table id="tabla_info_alumnos">
+			<thead></thead>
+			<tbody></tbody>
+		</table>
+	</section>
+
 	<section id="IU_manage_entity">
 		<section id="IU_manage_head">
-			<div id='title_page' class='bordeado'><span id = "text_title_page">titulo de pagina de entidad  XXXX</span>
-			</div>
+			<div id='title_page' class='bordeado'><span id="text_title_page"></span></div>
 			<div id="add_search_columns">
-        		<img id="botonADD" src="./iconos/ADD.png" onclick="entidad.createForm_ADD();" />
-        		<img id="botonSEARCH" src="./iconos/SEARCH.png" onclick="entidad.createForm_SEARCH();"/>
-				<img id="botonSEARCH" src="./iconos/TEST.png" onclick="test = new entity_Test_Data(eval(entidad.nombreentidad));"/>
-				<label id="label_seleccioncolumnas" class ="label_seleccioncolumnas">Columnas</label>
-				<select id="seleccioncolumnas" multiple>
-				</select>
-				
-        	</div>
-		</section>
-
-		<section id="IU_manage_table">
-
-		</section>
-
-	</section>
-	<section id="Div_IU_form" class='div_IU_form bordeado'>
-		<div class = "contenidoForm" id="contenidoForm">
-			<div class = "class_titulo_form">
-				<span id="class_contenido_titulo_form" class = "" >titulo para el formulario de este tamano</span>
+				<img id="botonADD" src="./iconos/ADD.png" onclick="entidad.createForm_ADD();" />
+				<img id="botonSEARCH" src="./iconos/SEARCH.png" onclick="entidad.createForm_SEARCH();" />
+				<img id="botonTEST" src="./iconos/TEST.png" onclick="test = new entity_Test_Data(eval(entidad.nombreentidad));" />
+				<label id="label_seleccioncolumnas" class="label_seleccioncolumnas">Columnas</label>
+				<select id="seleccioncolumnas" multiple></select>
 			</div>
-		<div id="contenedor_IU_form">
-			
-		</div>
+		</section>
+
+		<section id="IU_manage_table"></section>
+	</section>
+
+	<section id="Div_IU_form" class='div_IU_form bordeado'>
+		<div class="contenidoForm" id="contenidoForm">
+			<div class="class_titulo_form">
+				<span id="class_contenido_titulo_form"></span>
+			</div>
+			<div id="contenedor_IU_form"></div>
 			<br>
 			<img src="./iconos/BACK.png" onclick="entidad.dom.hide_element('Div_IU_form');" />
 		</div>
@@ -103,38 +94,78 @@
 	<!-- Overlay para acompañar el modal -->
 	<div id="modal_action_overlay"></div>
 
-	<!-- Modal para mostrar los errores de accion -->
+	<!-- Modal para mostrar los errores de acción -->
 	<div id="error_action_modal">
 		<span id="error_action_msg"></span>
-		<!--<img src="./iconos/BACK.png" onclick="cerrarModalError();" />-->
 		<button onclick="entidad.dom.cerrarModalError()">X</button>
 	</div>
 
 	<div id="IU_Test_result_nofile"></div>
 
-	
-
 	<footer class='bordeado'><span class='text_titulo_pie'>Pie de página</span></footer>
-	
+
 	<script type="text/javascript">
+		/** Entidad actualmente en gestión (la asigna el Gestor). */
+		var entidad = null;
+		/** Instancia de la clase general Gestor. */
+		var gestor = null;
+
+		/**
+		 * Muestra u oculta el menú de entidades.
+		 * @returns {void}
+		 */
+		function menu_work() {
+			var menu = document.getElementById('div-menu');
+			menu.style.display = (menu.style.display == 'none') ? 'block' : 'none';
+		}
+
+		/**
+		 * Pinta en la tabla de index.html los datos de los alumnos leídos de
+		 * la variable def_datos_NombreEquipo (fichero ET3_Datos_NombreEquipo.js).
+		 * Campos por alumno: Entrega, Nombre del alumno, DNI, Horas dedicadas.
+		 * @returns {void}
+		 */
+		function mostrar_datos_alumnos() {
+			var datos = (typeof def_datos_NombreEquipo !== 'undefined') ? def_datos_NombreEquipo : [];
+			var tabla = document.getElementById('tabla_info_alumnos');
+			var cabeceras = ['Entrega', 'Nombre del alumno', 'DNI', 'Horas dedicadas'];
+			var thead = tabla.querySelector('thead');
+			var tbody = tabla.querySelector('tbody');
+			thead.innerHTML = '';
+			tbody.innerHTML = '';
+
+			var trh = document.createElement('tr');
+			cabeceras.forEach(function (c) {
+				var th = document.createElement('th');
+				th.textContent = c;
+				trh.appendChild(th);
+			});
+			thead.appendChild(trh);
+
+			datos.forEach(function (alumno) {
+				var tr = document.createElement('tr');
+				var valores = Array.isArray(alumno) ? alumno : Object.values(alumno);
+				valores.forEach(function (v) {
+					var td = document.createElement('td');
+					td.textContent = v;
+					tr.appendChild(td);
+				});
+				tbody.appendChild(tr);
+			});
+		}
+
 		document.getElementById('div-menu').style.display = 'none';
 		document.getElementById('Div_IU_form').style.display = 'none';
 		document.getElementById('IU_manage_entity').style.display = 'none';
 
-		
-		function menu_work(){
-			if (document.getElementById('div-menu').style.display == 'none'){
-				document.getElementById('div-menu').style.display = 'block';
-			}
-			else{
-				document.getElementById('div-menu').style.display = 'none';
-			}
-		}
-
-		setLang();
+		/** Al cargar la página se instancia la clase general y se inicializa el idioma. */
+		window.onload = function () {
+			mostrar_datos_alumnos();
+			gestor = new Gestor();
+			setLang();
+		};
 	</script>
 
 </body>
-
 
 </html>
