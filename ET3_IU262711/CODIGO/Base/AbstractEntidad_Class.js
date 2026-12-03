@@ -8,9 +8,18 @@ class AbstractEntidad{
      * Para ello deberiamos recibir un nombre de entidad e inicializar automaticamente los atributos que se definen en las clases de entidad
      * 
      */
-    constructor(){
-        
-    }
+ 	constructor(nombreentidad, estructura){
+		if (new.target === AbstractEntidad) {
+			throw new TypeError('AbstractEntidad no se puede instanciar directamente');
+		}
+		this.nombreentidad = nombreentidad;
+		this.estructura = estructura;
+		this.dom = new dom_fields();
+		this.validaciones = new Validations();
+		this.access_functions = new ExternalAccess();
+		this.columnasamostrar = Object.keys(estructura.attributes);
+		this.mostrarespecial = [];
+	}
 
     /**
 	 * el método realiza una petición de ADD al back enviando un formulario con datos, enviando 
