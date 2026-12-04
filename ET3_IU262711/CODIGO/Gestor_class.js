@@ -2,42 +2,184 @@
  * Clase general que se instancia en el onload de index.html.
  *
  * Responsabilidades:
- *  - Construir el menú de entidades a partir de los ficheros *_estructura.js de ./app/
- *  - Cargar dinámicamente (sin declararlos en el head) los ficheros de cada entidad
- *  - Instanciar la clase específica de la entidad si existe, o EntidadGeneral si no
+ *  - Mostrar los datos de los alumnos leídos de def_datos_IU262711 (ET3_Datos_IU262711.js).
+ *  - Recorrer los directorios de ./app/ y crear el menú con una opción por entidad
+ *    (cada entidad está en app/ENTIDAD/ con ENTIDAD_estructura.js y, opcionalmente,
+ *    ENTIDAD_Class.js y ENTIDAD_tests.js; también se admite ENTIDAD_estructura.js suelto en app/).
+ *  - Cargar dinámicamente (sin declararlos en el head) los ficheros de la entidad elegida.
+ *  - Comprobar si existe la clase de la entidad: si existe la instancia; si no, instancia AbstractEntidad.
+ *  - Avisar si la estructura usa validaciones personalized sin la clase/métodos necesarios y
+ *    ofrecer una plantilla de la clase para rellenar.
  */
 class Gestor {
 
 	/**
-	 * Inicializa el gestor y construye el menú de entidades.
+	 * Muestra los datos del grupo y construye el menú de entidades.
 	 */
 	constructor() {
-		/** @type {string} Ruta relativa del directorio de entidades */
+		/** Ruta relativa del directorio de entidades. @type {string} */
 		this.rutaApp = './app/';
-		/** @type {string[]} Nombres de las entidades encontradas en ./app/ */
-		this.entidades = [];
-		/** @type {Set<string>} Entidades que tienen clase específica (<entidad>_Class.js) */
-		this.clasesEspecificas = new Set();
-		/** @type {Promise<void>} Se resuelve cuando el menú está construido */
+		/** Nombre de la variable con los datos de los alumnos. @type {string} */
+		this.variableDatosAlumnos = 'def_datos_IU262711';
+		/** Ficheros de cada entidad. @type {Map<string, {estructura:string, clase:(string|null), tests:(string|null)}>} */
+		this.entidades = new Map();
+
+		this.mostrarDatosAlumnos();
+		/** Se resuelve cuando el menú está construido. @type {Promise<void>} */
 		this.menuListo = this.construirMenu();
 	}
 
+	/* ------------------------------------------------------------------ */
+	/* Datos de los alumnos                                                */
+	/* ------------------------------------------------------------------ */
+
 	/**
-	 * Obtiene los nombres de entidad a partir de los ficheros *_estructura.js de ./app/
-	 * y crea una opción de menú por cada una.
+	 * Pinta la tabla de alumnos a partir de def_datos_IU262711 (array de objetos
+	 * {entrega, nombre, dni, horas}). Las cabeceras son claves de traducción text_alumno_CAMPO.
+	 * @returns {void}
+	 */
+	mostrarDatosAlumnos() {
+		const datos = this.obtenerGlobal(this.variableDatosAlumnos);
+		const tabla = document.getElementById('tabla_info_alumnos');
+		const thead = tabla.querySelector('thead');
+		const tbody = tabla.querySelector('tbody');
+		thead.innerHTML = '';
+		tbody.innerHTML = '';
+		if (!Array.isArray(datos) || datos.length === 0) {
+			return;
+		}
+		const campos = Object.keys(datos[0]);
+		const filaCabecera = document.createElement('tr');
+		for (const campo of campos) {
+			const th = document.createElement('th');
+			th.className = 'text_alumno_' + campo;
+			th.textContent = campo;
+			filaCabecera.append(th);
+		}
+		thead.append(filaCabecera);
+		for (const alumno of datos) {
+			const tr = document.createElement('tr');
+			for (const campo of campos) {
+				const td = document.createElement('td');
+				td.textContent = alumno[campo];
+				tr.append(td);
+			}
+			tbody.append(tr);
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Menú y descubrimiento de entidades                                  */
+	/* ------------------------------------------------------------------ */
+
+	/**
+	 * Lee el listado de un directorio que genera el servidor web y devuelve los nombres
+	 * de subdirectorios y ficheros (vale para Apache, nginx, Live Server, python -m http.server…).
+	 * @param {string} ruta Ruta del directorio (acabada en /)
+	 * @returns {Promise<{directorios:string[], ficheros:string[]}>} Contenido del directorio
+	 * @throws {Error} Si el servidor no devuelve el listado
+	 */
+	async listarDirectorio(ruta) {
+		const respuesta = await fetch(ruta, { cache: 'no-store' });
+		if (!respuesta.ok) {
+			throw new Error('HTTP ' + respuesta.status);
+		}
+		const html = await respuesta.text();
+		const documento = new DOMParser().parseFromString(html, 'text/html');
+		const directorios = new Set();
+		const ficheros = new Set();
+		// URL absoluta del directorio listado (los enlaces se resuelven respecto a ella)
+		const base = new URL(respuesta.url);
+		if (!base.pathname.endsWith('/')) {
+			base.pathname += '/';
+		}
+		for (const enlace of documento.querySelectorAll('a[href]')) {
+			const url = new URL(enlace.getAttribute('href'), base);
+			// Solo hijos directos del directorio: se descartan la ruta de migas
+			// del servidor (/, /ET3_IU262711/, ...), el padre y otros orígenes
+			if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {
+				continue;
+			}
+			const resto = url.pathname.slice(base.pathname.length);
+			const esDirectorio = resto.endsWith('/') || enlace.textContent.trim().endsWith('/');
+			const nombre = decodeURIComponent(resto.replace(/\/+$/, ''));
+			if (nombre === '' || nombre.includes('/') || nombre.startsWith('.')) {
+				continue;
+			}
+			if (esDirectorio || !nombre.includes('.')) {
+				directorios.add(nombre);
+			} else {
+				ficheros.add(nombre);
+			}
+		}
+		return { directorios: [...directorios], ficheros: [...ficheros] };
+	}
+
+	/**
+	 * Recorre ./app/ y localiza las entidades:
+	 *  - app/ENTIDAD/ENTIDAD_estructura.js (+ ENTIDAD_Class.js, ENTIDAD_tests.js si existen)
+	 *  - app/ENTIDAD_estructura.js (+ app/ENTIDAD_Class.js, app/ENTIDAD_tests.js si existen)
+	 * @returns {Promise<void>} Rellena this.entidades
+	 */
+	async descubrirEntidades() {
+		this.entidades.clear();
+		const raiz = await this.listarDirectorio(this.rutaApp);
+
+		for (const directorio of raiz.directorios) {
+			const ruta = this.rutaApp + directorio + '/';
+			let ficheros;
+			try {
+				ficheros = (await this.listarDirectorio(ruta)).ficheros;
+			} catch (error) {
+				continue;
+			}
+			if (ficheros.includes(directorio + '_estructura.js')) {
+				this.entidades.set(directorio, {
+					estructura: ruta + directorio + '_estructura.js',
+					clase: ficheros.includes(directorio + '_Class.js') ? ruta + directorio + '_Class.js' : null,
+					tests: ficheros.includes(directorio + '_tests.js') ? ruta + directorio + '_tests.js' : null
+				});
+			}
+		}
+
+		for (const fichero of raiz.ficheros) {
+			const coincidencia = /^(.+)_estructura\.js$/.exec(fichero);
+			if (coincidencia && !this.entidades.has(coincidencia[1])) {
+				const nombre = coincidencia[1];
+				this.entidades.set(nombre, {
+					estructura: this.rutaApp + fichero,
+					clase: raiz.ficheros.includes(nombre + '_Class.js') ? this.rutaApp + nombre + '_Class.js' : null,
+					tests: raiz.ficheros.includes(nombre + '_tests.js') ? this.rutaApp + nombre + '_tests.js' : null
+				});
+			}
+		}
+	}
+
+	/**
+	 * Construye el menú con una opción por entidad encontrada en ./app/.
 	 * @returns {Promise<void>}
 	 */
 	async construirMenu() {
-		this.entidades = await this.obtenerNombresEntidades();
 		const menu = document.getElementById('menu_entidades');
 		menu.innerHTML = '';
+		try {
+			await this.descubrirEntidades();
+		} catch (error) {
+			console.error('No se pudo leer ' + this.rutaApp + ': ' + error.message);
+			const aviso = document.createElement('li');
+			aviso.className = 'text_error_directorio_app aviso';
+			menu.append(aviso);
+			setLang();
+			return;
+		}
 
-		for (const nombre of this.entidades) {
+		const nombres = [...this.entidades.keys()].sort();
+		for (const nombre of nombres) {
 			const li = document.createElement('li');
 			const enlace = document.createElement('a');
-			enlace.href = '#';
+			enlace.href = '#' + nombre;
 			enlace.id = 'menu_' + nombre;
-			enlace.className = nombre; // clave de traducción
+			enlace.className = 'text_menu_' + nombre;
 			enlace.textContent = nombre;
 			enlace.addEventListener('click', (evento) => {
 				evento.preventDefault();
@@ -49,41 +191,17 @@ class Gestor {
 		setLang();
 	}
 
-	/**
-	 * Lee el listado del directorio ./app/ que genera el servidor web y extrae
-	 * los nombres de entidad de los ficheros <entidad>_estructura.js. También anota
-	 * qué entidades tienen clase específica (<entidad>_Class.js) en this.clasesEspecificas.
-	 * @returns {Promise<string[]>} Nombres de entidad sin repetir, en orden alfabético
-	 */
-	async obtenerNombresEntidades() {
-		try {
-			const respuesta = await fetch(this.rutaApp);
-			if (!respuesta.ok) {
-				throw new Error('HTTP ' + respuesta.status);
-			}
-			const html = await respuesta.text();
-			const nombres = new Set();
-			for (const coincidencia of html.matchAll(/([A-Za-z0-9]+)_estructura\.js/g)) {
-				nombres.add(coincidencia[1]);
-			}
-			for (const coincidencia of html.matchAll(/([A-Za-z0-9]+)_Class\.js/g)) {
-				this.clasesEspecificas.add(coincidencia[1]);
-			}
-			return [...nombres].sort();
-		} catch (error) {
-			console.error('No se pudo leer el directorio ' + this.rutaApp + ': ' + error.message);
-			return [];
-		}
-	}
+	/* ------------------------------------------------------------------ */
+	/* Carga dinámica                                                      */
+	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Carga un fichero JS añadiendo un elemento script al head.
-	 * Si el fichero ya se cargó antes, no lo vuelve a cargar.
+	 * Carga un fichero JS añadiendo un elemento script al head (una sola vez por fichero).
 	 * @param {string} ruta Ruta relativa del fichero
 	 * @returns {Promise<boolean>} true si está cargado, false si no existe o falla
 	 */
 	cargarScript(ruta) {
-		if (document.querySelector(`script[data-ruta="${ruta}"]`)) {
+		if (document.querySelector('script[data-ruta="' + CSS.escape(ruta) + '"]')) {
 			return Promise.resolve(true);
 		}
 		return new Promise((resolve) => {
@@ -100,56 +218,115 @@ class Gestor {
 	}
 
 	/**
-	 * Devuelve un identificador global declarado con const/class en un script cargado.
-	 * Las declaraciones const y class no quedan en window, por eso se evalúa el nombre.
-	 * @param {string} identificador Nombre del identificador global
-	 * @returns {*} El valor, o undefined si no existe
+	 * Devuelve el valor de un identificador global (también los declarados con const/let/class,
+	 * que no quedan en window).
+	 * @param {string} identificador Nombre del identificador
+	 * @returns {*} Valor o undefined si no existe
 	 */
 	obtenerGlobal(identificador) {
 		if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(identificador)) {
 			return undefined;
 		}
 		try {
-			return eval(identificador);
+			// eval indirecto: se evalúa en el ámbito global
+			return (0, eval)(identificador);
 		} catch (error) {
 			return undefined;
 		}
 	}
 
 	/**
-	 * Carga la estructura (y la clase de entidad si existe) e instancia la entidad,
-	 * dejándola en la variable global `entidad`. Después muestra sus datos.
-	 * @param {string} nombre Nombre de la entidad (p. ej. 'persona')
+	 * Localiza la variable de estructura de una entidad ya cargada. Prueba los nombres
+	 * habituales (estructura_X, X_estructura, estructura) y, si no, busca en el texto del
+	 * fichero la primera variable declarada que sea un objeto con `attributes`.
+	 * @param {string} nombre Nombre de la entidad
+	 * @param {string} ruta Ruta del fichero de estructura
+	 * @returns {Promise<Object|undefined>} Estructura o undefined
+	 */
+	async localizarEstructura(nombre, ruta) {
+		const esEstructura = (valor) => valor !== null && typeof valor === 'object' && typeof valor.attributes === 'object';
+		for (const candidato of ['estructura_' + nombre, nombre + '_estructura', 'estructura']) {
+			const valor = this.obtenerGlobal(candidato);
+			if (esEstructura(valor)) {
+				return valor;
+			}
+		}
+		try {
+			const texto = await (await fetch(ruta, { cache: 'no-store' })).text();
+			for (const declaracion of texto.matchAll(/(?:var|let|const)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=/g)) {
+				const valor = this.obtenerGlobal(declaracion[1]);
+				if (esEstructura(valor)) {
+					return valor;
+				}
+			}
+		} catch (error) {
+			console.error(error);
+		}
+		return undefined;
+	}
+
+	/**
+	 * Carga la estructura de la entidad y su clase (si existe) e instancia la entidad en la
+	 * variable global `entidad`: la clase de la entidad si existe y extiende AbstractEntidad;
+	 * si no, AbstractEntidad. Después busca y muestra los datos.
+	 * @param {string} nombre Nombre de la entidad
 	 * @returns {Promise<void>}
 	 */
 	async cargarEntidad(nombre) {
-		const estructuraCargada = await this.cargarScript(this.rutaApp + nombre + '_estructura.js');
-		const estructura = this.obtenerGlobal('estructura_' + nombre);
-		if (!estructuraCargada || estructura === undefined) {
-			console.error('No existe la estructura de la entidad ' + nombre);
+		const ficheros = this.entidades.get(nombre);
+		const dom = new dom_fields();
+		if (!ficheros || !(await this.cargarScript(ficheros.estructura))) {
+			dom.abrirModalError('text_error_estructura', [nombre]);
+			return;
+		}
+		const estructura = await this.localizarEstructura(nombre, ficheros.estructura);
+		if (!estructura) {
+			dom.abrirModalError('text_error_estructura', [nombre]);
 			return;
 		}
 
-		if (typeof completarTraducciones === 'function') {
-			completarTraducciones(estructura);
+		let Clase = AbstractEntidad;
+		if (ficheros.clase && await this.cargarScript(ficheros.clase)) {
+			const ClaseEntidad = this.obtenerGlobal(nombre);
+			if (typeof ClaseEntidad === 'function' && ClaseEntidad.prototype instanceof AbstractEntidad) {
+				Clase = ClaseEntidad;
+			}
 		}
-
-		// La clase específica es opcional: si no existe, se usa EntidadGeneral
-		let ClaseEspecifica;
-		if (this.clasesEspecificas.has(nombre)
-			&& await this.cargarScript(this.rutaApp + nombre + '_Class.js')) {
-			ClaseEspecifica = this.obtenerGlobal(nombre);
-		}
-		const Clase = (typeof ClaseEspecifica === 'function' && ClaseEspecifica.prototype instanceof AbstractEntidad)
-			? ClaseEspecifica
-			: EntidadGeneral;
 
 		entidad = new Clase(nombre, estructura);
+		entidad.rutaTests = ficheros.tests;
 
-		document.getElementById('text_title_page').className = nombre;
-		document.getElementById('IU_manage_entity').style.display = 'block';
-		document.getElementById('Div_IU_form').style.display = 'none';
+		document.querySelectorAll('#menu_entidades a').forEach((a) => a.classList.toggle('activo', a.id === 'menu_' + nombre));
+		document.getElementById('text_title_page').className = 'text_titulo_page_' + nombre;
+		dom.ocultar('IU_test_result');
+		dom.mostrar('IU_manage_entity');
+		dom.ocultar('Div_IU_form');
+		document.getElementById('botonADD').classList.toggle('oculto', !entidad.accionDisponible('ADD'));
 		setLang();
+
+		const faltan = entidad.metodosPersonalizadosNecesarios();
 		await entidad.SEARCH();
+		if (faltan.length > 0) {
+			this.avisarPersonalizacion(nombre, estructura, faltan);
+		}
+	}
+
+	/**
+	 * Avisa de que la estructura usa validaciones personalized sin los métodos necesarios
+	 * y deja en la consola una plantilla de la clase para rellenar.
+	 * @param {string} nombre Nombre de la entidad
+	 * @param {Object} estructura Estructura de la entidad
+	 * @param {string[]} faltan Métodos personalized_ATRIBUTO que faltan
+	 * @returns {void}
+	 */
+	avisarPersonalizacion(nombre, estructura, faltan) {
+		const metodos = faltan.map((metodo) =>
+			'\t/**\n\t * @param {*} valor Valor del campo (o ficheros)\n\t * @param {string} accion Acción\n' +
+			'\t * @returns {true|false|string} true si es correcto; false o un código de error si no\n\t */\n' +
+			'\t' + metodo + '(valor, accion) {\n\t\treturn true;\n\t}\n').join('\n');
+		console.warn('La entidad ' + nombre + ' necesita los métodos: ' + faltan.join(', ') +
+			'\nPlantilla para app/' + nombre + '/' + nombre + '_Class.js:\n\n' +
+			'class ' + nombre + ' extends AbstractEntidad {\n\n' + metodos + '}\n');
+		new dom_fields().abrirModalError('text_error_personalizadas', [nombre, faltan.join(', ')]);
 	}
 }
