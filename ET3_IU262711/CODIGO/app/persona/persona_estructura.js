@@ -20,7 +20,9 @@ const estructura_persona = {
 				is_null: {
 					SEARCH: true
 				},
-				type: 'string'
+				type: 'string',
+				// opciones del select: dni de los usuarios (en ADD, solo los que aún no son persona)
+				foreign_key: { entity: 'usuario', attribute: 'dni', show: 'dni' }
 			},
 			rules: {
 				validations: {

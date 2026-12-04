@@ -111,7 +111,9 @@ const estructura_usuario = {
 				is_null: {
 					SEARCH: true
 				},
-				type: 'int'
+				type: 'int',
+				// opciones del select: registros de rol (valor id_rol, texto rol_name)
+				foreign_key: { entity: 'rol', attribute: 'id_rol', show: 'rol_name' }
 			},
 			rules: {
 				validations: {}

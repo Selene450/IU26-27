@@ -4,166 +4,125 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>ET3 - Interfaces de Usuario</title>
+	<title>ET3 - Interfaces de Usuario - IU262711</title>
 
-	<!-- css -->
-	<link rel="stylesheet" type="text/css" href="./Base/css/IU.css" media="screen" />
-
-	<!-- clases generales: idioma y acceso al back -->
-	<script type="text/javascript" src="./locale/idioma.js"></script>
-	<script type="text/javascript" src="./Core/ExternalAccess_class.js"></script>
-
-	<!-- clases base y core -->
-	<script type="text/javascript" src="./Core/Dom_table_Class.js"></script>
-	<script type="text/javascript" src="./Core/Dom_Class.js"></script>
-	<script type="text/javascript" src="./Core/Dom_form_Class.js"></script>
-	<script type="text/javascript" src="./Core/Dom_fields_Class.js"></script>
-	<script type="text/javascript" src="./Core/Validations_Class.js"></script>
-	<script type="text/javascript" src="./Base/AbstractEntidad_Class.js"></script>
-	<script type="text/javascript" src="./Base/EntidadGeneral_Class.js"></script>
-
-	<!-- textos de interfaz (multiidioma) -->
-	<script type="text/javascript" src="./app/Textos_ES.js"></script>
-	<script type="text/javascript" src="./app/Textos_EN.js"></script>
-
-	<!-- clase general: crea el menú dinámico y carga dinámicamente
-	     los ficheros de cada entidad (estructura, clase, tests, validaciones) -->
-	<script type="text/javascript" src="./Gestor_class.js"></script>
-
-	<!-- datos de los alumnos del grupo (variable def_datos_NombreEquipo) -->
-	<script type="text/javascript" src="./ET3_Datos_IU262711.js"></script>
+	<!-- css: todas las reglas de estilo están en IU.css -->
+	<link rel="stylesheet" type="text/css" href="./Base/css/IU.css" />
 
 	<!-- librería ajax para acceder al back -->
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+	<!-- Core: clases base (DOM, validaciones y acceso al back) -->
+	<script src="./Core/Dom_table_Class.js"></script>
+	<script src="./Core/Dom_Class.js"></script>
+	<script src="./Core/Dom_form_Class.js"></script>
+	<script src="./Core/Dom_fields_Class.js"></script>
+	<script src="./Core/Validations_Class.js"></script>
+	<script src="./Core/ExternalAccess_class.js"></script>
+
+	<!-- clase de gestión de idiomas y textos de interfaz -->
+	<script src="./locale/Textos_ES.js"></script>
+	<script src="./locale/Textos_EN.js"></script>
+	<script src="./locale/idioma.js"></script>
+
+	<!-- Base: clase de tablas/formularios,
+	     clase abstracta de entidad y tests -->
+	<script src="./Base/AbstractEntidad_Class.js"></script>
+	<script src="./Core/Test_Entidad_Class.js"></script>
+
+	<!-- clase general (se instancia en el onload). Los ficheros de cada entidad
+	     (estructura, clase y tests) los carga dinámicamente desde ./app/ -->
+	<script src="./Gestor_class.js"></script>
+
+	<!-- datos de los alumnos del grupo (variable def_datos_IU262711) -->
+	<script src="./ET3_Datos_IU262711.js"></script>
+
+	<script>
+		/** @type {AbstractEntidad|null} Entidad que se está gestionando (la crea el Gestor) */
+		var entidad = null;
+		/** @type {Gestor|null} Instancia de la clase general */
+		var gestor = null;
+
+		/**
+		 * Al cargar la página se aplica el idioma y se instancia la clase general.
+		 * @returns {void}
+		 */
+		window.onload = function () {
+			setLang();
+			gestor = new Gestor();
+		};
+	</script>
 </head>
 
 <body>
 
-	<header id='header_page' class='bordeado'>
-		<span class='text_titulo_app'></span>
-		<img src="./iconos/Spain.png" onclick="setLang('ES');" />
-		<img src="./iconos/United-Kingdom.png" onclick="setLang('EN');" />
-		<a href="./API.html" id="enlace_api" title="API">
-			<img src="./iconos/API.png" alt="API" />
-		</a>
+	<header id="header_page" class="bordeado">
+		<h1 class="text_titulo_app"></h1>
+		<div id="iconos_cabecera">
+			<img src="./iconos/Spain.png" class="icono text_icono_ES" onclick="setLang('ES');" />
+			<img src="./iconos/United-Kingdom.png" class="icono text_icono_EN" onclick="setLang('EN');" />
+			<a href="./API.html" id="enlace_api"><img src="./iconos/API.png" class="icono text_icono_api" /></a>
+		</div>
 	</header>
 
-	<nav class='bordeado'>
-		<span class='text_titulo_menu' onclick="menu_work();">Opciones de menú</span>
+	<nav id="menu" class="bordeado">
+		<button type="button" id="boton_menu" class="text_titulo_menu boton_texto"
+			onclick="document.getElementById('div-menu').classList.toggle('oculto');"></button>
+		<!-- El menú lo genera el Gestor recorriendo los directorios de ./app/ -->
+		<div id="div-menu">
+			<ul id="menu_entidades"></ul>
+		</div>
 	</nav>
 
-	<!-- El menú se genera dinámicamente desde Gestor_class.js a partir de los ficheros de /app -->
-	<aside id='div-menu'>
-		<ol id="menu_entidades"></ol>
-	</aside>
+	<main id="contenido">
 
-	<!-- Información de los alumnos (se rellena desde def_datos_NombreEquipo) -->
-	<section id="IU_info_alumnos" class="bordeado">
-		<table id="tabla_info_alumnos">
-			<thead></thead>
-			<tbody></tbody>
-		</table>
-	</section>
-
-	<section id="IU_manage_entity">
-		<section id="IU_manage_head">
-			<div id='title_page' class='bordeado'><span id="text_title_page"></span></div>
-			<div id="add_search_columns">
-				<img id="botonADD" src="./iconos/ADD.png" onclick="entidad.createForm_ADD();" />
-				<img id="botonSEARCH" src="./iconos/SEARCH.png" onclick="entidad.createForm_SEARCH();" />
-				<label id="label_seleccioncolumnas" class="label_seleccioncolumnas">Columnas</label>
-				<select id="seleccioncolumnas" multiple></select>
-			</div>
+		<!-- Datos de los alumnos (los pinta el Gestor desde def_datos_IU262711) -->
+		<section id="IU_info_alumnos" class="bordeado">
+			<h2 class="text_titulo_alumnos"></h2>
+			<table id="tabla_info_alumnos" class="tabla_datos">
+				<thead></thead>
+				<tbody></tbody>
+			</table>
 		</section>
 
-		<section id="IU_manage_table"></section>
-	</section>
+		<section id="IU_manage_entity" class="oculto">
+			<section id="IU_manage_head">
+				<h2 id="title_page" class="bordeado"><span id="text_title_page"></span></h2>
+				<div id="add_search_columns">
+					<img id="botonADD" src="./iconos/ADD.png" class="icono text_icono_ADD" onclick="entidad.createForm('ADD');" />
+					<img id="botonSEARCH" src="./iconos/SEARCH.png" class="icono text_icono_SEARCH" onclick="entidad.createForm('SEARCH');" />
+					<img id="botonTEST" src="./iconos/TEST.png" class="icono text_icono_TEST" onclick="entidad.TEST();" />
+					<label id="label_seleccioncolumnas" for="seleccioncolumnas" class="label_seleccioncolumnas"></label>
+					<select id="seleccioncolumnas" multiple></select>
+				</div>
+			</section>
 
-	<section id="Div_IU_form" class='div_IU_form bordeado'>
+			<section id="IU_manage_table"></section>
+
+			<!-- Resultado de los tests de la entidad -->
+			<section id="IU_test_result" class="oculto bordeado"></section>
+		</section>
+	</main>
+
+	<!-- Formulario (modal) -->
+	<section id="Div_IU_form" class="div_IU_form oculto">
 		<div class="contenidoForm" id="contenidoForm">
 			<div class="class_titulo_form">
 				<span id="class_contenido_titulo_form"></span>
 			</div>
 			<div id="contenedor_IU_form"></div>
-			<br>
-			<img src="./iconos/BACK.png" onclick="entidad.dom.hide_element('Div_IU_form');" />
+			<img src="./iconos/BACK.png" class="icono text_icono_BACK" onclick="entidad.cerrarFormulario();" />
 		</div>
 	</section>
 
-	<!-- Overlay para acompañar el modal -->
-	<div id="modal_action_overlay"></div>
-
-	<!-- Modal para mostrar los errores de acción -->
-	<div id="error_action_modal">
-		<span id="error_action_msg"></span>
-		<button onclick="entidad.dom.cerrarModalError()">X</button>
+	<!-- Modal de errores -->
+	<div id="modal_action_overlay" class="oculto"></div>
+	<div id="error_action_modal" class="oculto">
+		<div id="error_action_msg"></div>
+		<button type="button" class="text_cerrar boton_texto" onclick="new dom_fields().cerrarModalError();"></button>
 	</div>
 
-	<div id="IU_Test_result_nofile"></div>
-
-	<footer class='bordeado'><span class='text_titulo_pie'>Pie de página</span></footer>
-
-	<script type="text/javascript">
-		/** Entidad actualmente en gestión (la asigna el Gestor). */
-		var entidad = null;
-		/** Instancia de la clase general Gestor. */
-		var gestor = null;
-
-		/**
-		 * Muestra u oculta el menú de entidades.
-		 * @returns {void}
-		 */
-		function menu_work() {
-			var menu = document.getElementById('div-menu');
-			menu.style.display = (menu.style.display == 'none') ? 'block' : 'none';
-		}
-
-		/**
-		 * Pinta en la tabla de index.html los datos de los alumnos leídos de
-		 * la variable def_datos_NombreEquipo (fichero ET3_Datos_NombreEquipo.js).
-		 * Campos por alumno: Entrega, Nombre del alumno, DNI, Horas dedicadas.
-		 * @returns {void}
-		 */
-		function mostrar_datos_alumnos() {
-			var datos = (typeof def_datos_NombreEquipo !== 'undefined') ? def_datos_NombreEquipo : [];
-			var tabla = document.getElementById('tabla_info_alumnos');
-			var cabeceras = ['Entrega', 'Nombre del alumno', 'DNI', 'Horas dedicadas'];
-			var thead = tabla.querySelector('thead');
-			var tbody = tabla.querySelector('tbody');
-			thead.innerHTML = '';
-			tbody.innerHTML = '';
-
-			var trh = document.createElement('tr');
-			cabeceras.forEach(function (c) {
-				var th = document.createElement('th');
-				th.textContent = c;
-				trh.appendChild(th);
-			});
-			thead.appendChild(trh);
-
-			datos.forEach(function (alumno) {
-				var tr = document.createElement('tr');
-				var valores = Array.isArray(alumno) ? alumno : Object.values(alumno);
-				valores.forEach(function (v) {
-					var td = document.createElement('td');
-					td.textContent = v;
-					tr.appendChild(td);
-				});
-				tbody.appendChild(tr);
-			});
-		}
-
-		document.getElementById('div-menu').style.display = 'none';
-		document.getElementById('Div_IU_form').style.display = 'none';
-		document.getElementById('IU_manage_entity').style.display = 'none';
-
-		/** Al cargar la página se instancia la clase general y se inicializa el idioma. */
-		window.onload = function () {
-			mostrar_datos_alumnos();
-			gestor = new Gestor();
-			setLang();
-		};
-	</script>
+	<footer class="bordeado"><span class="text_titulo_pie"></span></footer>
 
 </body>
 
