@@ -113,7 +113,7 @@ class dom_table {
 		}
 
 		misdatos(test_result);
-		setLang();
+		idioma.aplicar();
 
 	}
 

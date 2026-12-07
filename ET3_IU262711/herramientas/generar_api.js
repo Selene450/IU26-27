@@ -6,7 +6,7 @@ const GRUPOS = [
   ['Clase general', ['Gestor_class.js']],
   ['Base', ['Base/AbstractEntidad_Class.js']],
   ['Core', ['Core/Dom_table_Class.js', 'Core/Dom_Class.js', 'Core/Dom_form_Class.js', 'Core/Dom_fields_Class.js', 'Core/Validations_Class.js', 'Core/ExternalAccess_class.js', 'Core/Test_Entidad_Class.js']],
-  ['Idioma', ['locale/idioma.js']],
+  ['Idioma', ['locale/Idioma_Class.js']],
   ['Entidades (app)', fs.readdirSync(path.join(R, 'app')).sort().map(e => `app/${e}/${e}_Class.js`).filter(f => fs.existsSync(path.join(R, f)))],
 ];
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

@@ -169,7 +169,7 @@ class dom extends dom_table {
 		}
 		this.show_element('error_action_modal');
 		this.show_element('modal_action_overlay');
-		setLang();
+		idioma.aplicar();
 	}
 
 	/**

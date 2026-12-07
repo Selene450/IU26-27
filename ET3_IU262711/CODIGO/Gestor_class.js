@@ -169,7 +169,7 @@ class Gestor {
 			const aviso = document.createElement('li');
 			aviso.className = 'text_error_directorio_app aviso';
 			menu.append(aviso);
-			setLang();
+			idioma.aplicar();
 			return;
 		}
 
@@ -188,7 +188,7 @@ class Gestor {
 			li.append(enlace);
 			menu.append(li);
 		}
-		setLang();
+		idioma.aplicar();
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -302,7 +302,7 @@ class Gestor {
 		dom.show_element('IU_manage_entity');
 		dom.hide_element('Div_IU_form');
 		document.getElementById('botonADD').classList.toggle('oculto', !entidad.accionDisponible('ADD'));
-		setLang();
+		idioma.aplicar();
 
 		const faltan = entidad.metodosPersonalizadosNecesarios();
 		await entidad.SEARCH();

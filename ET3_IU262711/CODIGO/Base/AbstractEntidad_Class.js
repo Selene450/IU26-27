@@ -351,7 +351,7 @@ class AbstractEntidad {
 		}
 		await this.cargarForaneas();
 		await this.crearTablaDatos(this.datos);
-		setLang();
+		idioma.aplicar();
 	}
 
 	/**
@@ -585,7 +585,7 @@ class AbstractEntidad {
 		}
 		this.construirFormulario(accion, fila, false);
 		this.dom.show_element('Div_IU_form');
-		setLang();
+		idioma.aplicar();
 	}
 
 	/**
@@ -710,7 +710,10 @@ class AbstractEntidad {
 	/**
 	 * Valida un campo para una acción con las reglas de la estructura, en este orden:
 	 * min_size, max_size, exp_reg, exist_file, max_size_file, type_file, format_name_file, personalized.
+	 * Si en la estructura `personalized` es la primera regla de la acción, se ejecuta la primera.
 	 * Si el campo está vacío y la estructura permite nulo en la acción, es correcto.
+	 * El código de error es el de la regla en la estructura, salvo que el método personalized
+	 * devuelva uno propio.
 	 * @param {string} accion Acción
 	 * @param {string} atributo Nombre del atributo
 	 * @param {boolean} [marcar=true] Marcar el campo en rojo/verde
@@ -723,17 +726,23 @@ class AbstractEntidad {
 		const vacio = fichero ? valor.length === 0 : String(valor).trim() === '';
 
 		if (!(vacio && this.permiteNulo(atributo, accion))) {
-			const nombres = [...this.validaciones.orden, ...Object.keys(reglas).filter((r) => !this.validaciones.orden.includes(r))];
+			let nombres = [...this.validaciones.orden, ...Object.keys(reglas).filter((r) => !this.validaciones.orden.includes(r))];
+			// personalized va al final, salvo que la estructura la declare la primera de la acción
+			if (Object.keys(reglas)[0] === 'personalized') {
+				nombres = ['personalized', ...nombres.filter((r) => r !== 'personalized')];
+			}
 			for (const regla of nombres) {
 				if (!(regla in reglas)) {
 					continue;
 				}
 				const definicion = reglas[regla];
-				const correcto = regla === 'personalized'
+				const resultado = regla === 'personalized'
 					? this.ejecutarPersonalizada(atributo, valor, accion)
 					: this.validaciones.ejecutarRegla(regla, definicion, valor);
-				if (!correcto) {
-					const codigo = this.validaciones.codigoRegla(definicion);
+				if (resultado !== true) {
+					// un método personalized puede devolver su propio código de error;
+					// si devuelve false se usa el código de la estructura
+					const codigo = typeof resultado === 'string' ? resultado : this.validaciones.codigoRegla(definicion);
 					if (marcar) { this.dom.mostrar_error_campo(atributo, codigo); }
 					return codigo;
 				}
@@ -750,7 +759,8 @@ class AbstractEntidad {
 	 * @param {string} atributo Nombre del atributo
 	 * @param {*} valor Valor (o ficheros)
 	 * @param {string} accion Acción
-	 * @returns {boolean} Resultado del método
+	 * @returns {true|false|string} true si es correcto; false (se usa el código de error de la
+	 *   estructura) o un código de error propio devuelto por el método
 	 */
 	ejecutarPersonalizada(atributo, valor, accion) {
 		const metodo = 'personalized_' + atributo;
@@ -758,7 +768,8 @@ class AbstractEntidad {
 			console.error('Falta el método ' + metodo + ' en la clase de la entidad ' + this.nombreentidad);
 			return false;
 		}
-		return this[metodo](valor, accion) === true;
+		const resultado = this[metodo](valor, accion);
+		return (resultado === true || (typeof resultado === 'string' && resultado !== '')) ? resultado : false;
 	}
 
 	/**
@@ -796,7 +807,7 @@ class AbstractEntidad {
 				correcto = false;
 			}
 		}
-		setLang();
+		idioma.aplicar();
 		return correcto;
 	}
 

@@ -268,13 +268,17 @@ const estructura_persona = {
 			},
 			rules: {
 				validations: {
+					// personalized va la primera para que la longitud del nombre (códigos propios
+					// nuevo_foto_persona_min_name_file_KO / _max_name_file_KO) se compruebe antes que el formato
 					ADD: {
+						personalized: [true, 'nuevo_foto_persona_personalized_KO'],
 						exist_file: [true, 'nuevo_foto_persona_exist_file_KO'],
 						format_name_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_format_name_file_KO'],
 						max_size_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_max_size_file_KO'],
 						type_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_type_file_KO']
 					},
 					EDIT: {
+						personalized: [true, 'nuevo_foto_persona_personalized_KO'],
 						format_name_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_format_name_file_KO'],
 						max_size_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_max_size_file_KO'],
 						type_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_type_file_KO']

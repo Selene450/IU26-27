@@ -161,7 +161,13 @@ class Test_entidad {
 			pruebas.push({ regla: 'type_file', valor: { format_name_file: nombreValido, type_file: 'application/x-prueba', max_size_file: tamanoValido }, esperado: v.codigoRegla(reglas.type_file) });
 		}
 		if (formato !== undefined) {
-			const nombreIncorrecto = ['#.#', '1.x', 'a b.zz'].find((n) => !v.format(n, formato));
+			// si personalized va la primera, el nombre de prueba además tiene que superarla
+			// (si no, fallaría antes con el código de personalized)
+			const personalizadaPrimero = Object.keys(reglas)[0] === 'personalized';
+			const superaPersonalizada = (n) => !personalizadaPrimero ||
+				this.entidad.ejecutarPersonalizada(atributo, [{ name: n, type: tipoValido, size: tamanoValido }], accion) === true;
+			const nombreIncorrecto = ['#.#', '1.x', 'a b.zz', 'fichero#.#', 'foto1.x', 'a b c d.zz']
+				.find((n) => !v.format(n, formato) && superaPersonalizada(n));
 			if (nombreIncorrecto) {
 				pruebas.push({ regla: 'format_name_file', valor: { format_name_file: nombreIncorrecto, type_file: tipoValido, max_size_file: tamanoValido }, esperado: v.codigoRegla(reglas.format_name_file) });
 			}
@@ -297,7 +303,7 @@ class Test_entidad {
 		tabla.append(thead, tbody);
 		seccion.append(tabla);
 		this.entidad.dom.show_element('Div_IU_test');
-		setLang();
+		idioma.aplicar();
 		seccion.parentElement.scrollTop = 0;
 	}
 

@@ -22,7 +22,7 @@
 
 	<nav id="api_indice" class="bordeado">
 		<h2>Índice</h2>
-		<p>14 clases y grupos de funciones, 146 métodos documentados.</p>
+		<p>13 clases y grupos de funciones, 149 métodos documentados.</p>
 		<ul>
 <li><a href="#grupo_Clase_general">Clase general</a>
 <ul>
@@ -48,13 +48,12 @@
 </li>
 <li><a href="#grupo_Idioma">Idioma</a>
 <ul>
-<li><a href="#Funciones_de_idioma_js"><code>Funciones de idioma.js</code></a> <span class="api_cuenta">4</span></li>
-<li><a href="#idioma"><code>idioma</code></a> <span class="api_cuenta">2</span></li>
+<li><a href="#Idioma"><code>Idioma</code></a> <span class="api_cuenta">8</span></li>
 </ul>
 </li>
 <li><a href="#grupo_Entidades_app_">Entidades (app)</a>
 <ul>
-<li><a href="#persona"><code>persona</code></a> <span class="api_cuenta">7</span></li>
+<li><a href="#persona"><code>persona</code></a> <span class="api_cuenta">8</span></li>
 <li><a href="#usuario"><code>usuario</code></a> <span class="api_cuenta">1</span></li>
 </ul>
 </li>
@@ -678,7 +677,7 @@
 </article>
 <article class="api_metodo" id="AbstractEntidad_validarCampo">
 <h4><code><span class="api_nombre">validarCampo</span>(accion, atributo, marcar = true)</code></h4>
-<p>Valida un campo para una acción con las reglas de la estructura, en este orden: min_size, max_size, exp_reg, exist_file, max_size_file, type_file, format_name_file, personalized. Si el campo está vacío y la estructura permite nulo en la acción, es correcto.</p>
+<p>Valida un campo para una acción con las reglas de la estructura, en este orden: min_size, max_size, exp_reg, exist_file, max_size_file, type_file, format_name_file, personalized. Si en la estructura <code>personalized</code> es la primera regla de la acción, se ejecuta la primera. Si el campo está vacío y la estructura permite nulo en la acción, es correcto. El código de error es el de la regla en la estructura, salvo que el método personalized devuelva uno propio.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -700,7 +699,8 @@
 <tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> Resultado del método</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">true|false|string</code> true si es correcto; false (se usa el código de error de la
+  estructura) o un código de error propio devuelto por el método</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_metodosPersonalizadosNecesarios">
 <h4><code><span class="api_nombre">metodosPersonalizadosNecesarios</span>()</code></h4>
@@ -1733,91 +1733,101 @@ trae por cada atributo su id y su valor</td></tr>
 
 <section class="api_grupo" id="grupo_Idioma">
 <h2>Idioma</h2>
-<section class="api_clase bordeado" id="Funciones_de_idioma_js">
-<h3><code>Funciones de idioma.js</code></h3>
-<p class="api_fichero">Fichero: <code>locale/idioma.js</code></p>
+<section class="api_clase bordeado" id="Idioma">
+<h3>Clase <code>Idioma</code></h3>
+<p class="api_fichero">Fichero: <code>locale/Idioma_Class.js</code></p>
+<p>Clase de gestión de idiomas.</p>
+<ul><li>Guarda el idioma elegido en una cookie.</li><li>Traduce en tiempo real los textos de interfaz: cualquier elemento cuya clase coincida con una clave del diccionario (textos_ES, textos_EN) recibe el texto traducido.</li><li>Genera en tiempo real los textos de cada entidad (menú, título de página y títulos de formulario) a partir de las plantillas <code>plantilla_*</code> de los ficheros de textos, porque desde JS no se pueden escribir ficheros de traducción.</li><li>No traduce nombres de atributo ni mensajes de error: los códigos de error se muestran como <code>codigo-ES</code> o <code>codigo-EN</code> y cambian al cambiar de idioma.</li></ul>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
-<tr><td><a href="#Funciones_de_idioma_js_setLang"><code>setLang</code></a></td><td>funcion de idioma Si no hay idioma establecido lo establece por defecto crea la cookie del idioma seleccionado carga la variable de traducciones correspondiente al idioma seleccionado recorre todos los elementos buscando un class que exista en las traducciones para aplicar el texto de idioma</td></tr>
-<tr><td><a href="#Funciones_de_idioma_js_cambiarLang"><code>cambiarLang</code></a></td><td>Cambia el idioma.</td></tr>
-<tr><td><a href="#Funciones_de_idioma_js_setCookie"><code>setCookie</code></a></td><td>Guarda una cookie con el nombre y el valor indicados.</td></tr>
-<tr><td><a href="#Funciones_de_idioma_js_getCookie"><code>getCookie</code></a></td><td>Lee el valor de una cookie.</td></tr>
+<tr><td><a href="#Idioma_constructor"><code>constructor</code></a></td><td>Lee el idioma de la cookie (ES por defecto) y prepara el almacén de textos generados.</td></tr>
+<tr><td><a href="#Idioma_actual"><code>actual</code></a></td><td>Devuelve el idioma actual.</td></tr>
+<tr><td><a href="#Idioma_diccionario"><code>diccionario</code></a></td><td>Devuelve el diccionario completo de un idioma.</td></tr>
+<tr><td><a href="#Idioma_registrarEntidad"><code>registrarEntidad</code></a></td><td>Genera en tiempo real los textos de interfaz de una entidad a partir de las plantillas de cada idioma.</td></tr>
+<tr><td><a href="#Idioma_textoError"><code>textoError</code></a></td><td>Devuelve el texto de un código de error en el idioma actual.</td></tr>
+<tr><td><a href="#Idioma_aplicar"><code>aplicar</code></a></td><td>Cambia (si se indica) el idioma y traduce toda la página.</td></tr>
+<tr><td><a href="#Idioma_escribirCookie"><code>escribirCookie</code></a></td><td>Guarda una cookie.</td></tr>
+<tr><td><a href="#Idioma_leerCookie"><code>leerCookie</code></a></td><td>Lee una cookie.</td></tr>
 </tbody>
 </table>
-<article class="api_metodo" id="Funciones_de_idioma_js_setLang">
-<h4><code>function <span class="api_nombre">setLang</span>(lang='')</code></h4>
-<p>funcion de idioma Si no hay idioma establecido lo establece por defecto crea la cookie del idioma seleccionado carga la variable de traducciones correspondiente al idioma seleccionado recorre todos los elementos buscando un class que exista en las traducciones para aplicar el texto de idioma</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>lang</code></td><td><code class="api_tipo">String</code></td><td>Indicación del idioma mediante dos letras (ES, EN, GA..)</td></tr>
-</tbody>
-</table>
+<article class="api_metodo" id="Idioma_constructor">
+<h4><code><span class="api_nombre">new Idioma</span>()</code></h4>
+<p>Lee el idioma de la cookie (ES por defecto) y prepara el almacén de textos generados.</p>
 </article>
-<article class="api_metodo" id="Funciones_de_idioma_js_cambiarLang">
-<h4><code>function <span class="api_nombre">cambiarLang</span>(lang)</code></h4>
-<p>Cambia el idioma: guarda la cookie <code>lang</code> y recarga la página para que se aplique.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>lang</code></td><td><code class="api_tipo">string</code></td><td>Idioma mediante dos letras (ES, EN…)</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="Funciones_de_idioma_js_setCookie">
-<h4><code>function <span class="api_nombre">setCookie</span>(name, value, days)</code></h4>
-<p>Guarda una cookie con el nombre y el valor indicados.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>name</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la cookie</td></tr>
-<tr><td><code>value</code></td><td><code class="api_tipo">string</code></td><td>Valor de la cookie</td></tr>
-<tr><td><code>days</code></td><td><code class="api_tipo">number</code></td><td>Días que dura la cookie (si no se indica, dura hasta cerrar el navegador)</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="Funciones_de_idioma_js_getCookie">
-<h4><code>function <span class="api_nombre">getCookie</span>(name)</code></h4>
-<p>Lee el valor de una cookie.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>name</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la cookie</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string|null</code> Valor de la cookie; null si no existe</p>
-</article>
-</section>
-
-<section class="api_clase bordeado" id="idioma">
-<h3>Objeto <code>idioma</code></h3>
-<p class="api_fichero">Fichero: <code>locale/idioma.js</code></p>
-<p>Utilidades de idioma que usan las clases de Core.</p>
-<table class="api_tabla api_resumen">
-<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
-<tbody>
-<tr><td><a href="#idioma_actual"><code>actual</code></a></td><td>Idioma activo según las traducciones cargadas por setLang.</td></tr>
-<tr><td><a href="#idioma_textoError"><code>textoError</code></a></td><td>Texto de un código de error.</td></tr>
-</tbody>
-</table>
-<article class="api_metodo" id="idioma_actual">
+<article class="api_metodo" id="Idioma_actual">
 <h4><code><span class="api_nombre">actual</span>()</code></h4>
-<p>Idioma activo según las traducciones cargadas por setLang.</p>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> 'ES' o 'EN'</p>
+<p>Devuelve el idioma actual.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Código del idioma ('ES' o 'EN')</p>
 </article>
-<article class="api_metodo" id="idioma_textoError">
-<h4><code><span class="api_nombre">textoError</span>(codigo)</code></h4>
-<p>Texto de un código de error: su traducción si existe; si no, codigo-ES / codigo-EN.</p>
+<article class="api_metodo" id="Idioma_diccionario">
+<h4><code><span class="api_nombre">diccionario</span>(lang = this.lang)</code></h4>
+<p>Devuelve el diccionario completo de un idioma: textos fijos + textos generados.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
-<tr><td><code>codigo</code></td><td><code class="api_tipo">string</code></td><td>Código de error</td></tr>
+<tr><td><code>lang</code> <span class="api_opcional">opcional, por defecto <code>this.lang</code></span></td><td><code class="api_tipo">string</code></td><td>Código de idioma (ES, EN)</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Texto a mostrar</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object&lt;string, string&gt;</code> Diccionario clave → texto</p>
+</article>
+<article class="api_metodo" id="Idioma_registrarEntidad">
+<h4><code><span class="api_nombre">registrarEntidad</span>(entidad)</code></h4>
+<p>Genera en tiempo real los textos de interfaz de una entidad a partir de las plantillas de cada idioma: text_menu_X, text_titulo_page_X y text_titulo_form_X_ACCION. Si falta una plantilla se usa el nombre de la entidad.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>entidad</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la entidad</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="Idioma_textoError">
+<h4><code><span class="api_nombre">textoError</span>(codigo)</code></h4>
+<p>Devuelve el texto de un código de error en el idioma actual: el propio código seguido de -ES o -EN (los mensajes de error no se traducen).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>codigo</code></td><td><code class="api_tipo">string</code></td><td>Código de error (p. ej. dni_format_KO)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Código con sufijo de idioma (p. ej. dni_format_KO-ES)</p>
+</article>
+<article class="api_metodo" id="Idioma_aplicar">
+<h4><code><span class="api_nombre">aplicar</span>(lang = '')</code></h4>
+<p>Cambia (si se indica) el idioma y traduce toda la página:</p>
+<ul><li>elementos con clase = clave: IMG recibe title y alt; INPUT, placeholder y title; el resto, el texto;</li><li>elementos con atributo data-titulo = clave: reciben el title (p. ej. el botón del calendario);</li><li>elementos con clase codigo_error y atributo data-codigo: muestran codigo-IDIOMA.</li></ul>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>lang</code> <span class="api_opcional">opcional, por defecto <code>''</code></span></td><td><code class="api_tipo">string</code></td><td>Idioma (ES, EN). Si está vacío se mantiene el actual.</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="Idioma_escribirCookie">
+<h4><code><span class="api_nombre">escribirCookie</span>(nombre, valor, dias)</code></h4>
+<p>Guarda una cookie.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>nombre</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la cookie</td></tr>
+<tr><td><code>valor</code></td><td><code class="api_tipo">string</code></td><td>Valor</td></tr>
+<tr><td><code>dias</code></td><td><code class="api_tipo">number</code></td><td>Días de validez</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="Idioma_leerCookie">
+<h4><code><span class="api_nombre">leerCookie</span>(nombre)</code></h4>
+<p>Lee una cookie.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>nombre</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la cookie</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string|null</code> Valor de la cookie o null si no existe</p>
 </article>
 </section>
 </section>
@@ -1840,6 +1850,7 @@ trae por cada atributo su id y su valor</td></tr>
 <tr><td><a href="#persona_personalized_dni"><code>personalized_dni</code></a></td><td>Validación personalized de <code>dni</code> (ADD).</td></tr>
 <tr><td><a href="#persona_personalized_fechaNacimiento_persona"><code>personalized_fechaNacimiento_persona</code></a></td><td>Validación personalized de <code>fechaNacimiento_persona</code>.</td></tr>
 <tr><td><a href="#persona_personalized_telefono_persona"><code>personalized_telefono_persona</code></a></td><td>Validación personalized de <code>telefono_persona</code>.</td></tr>
+<tr><td><a href="#persona_personalized_nuevo_foto_persona"><code>personalized_nuevo_foto_persona</code></a></td><td>Validación personalized de <code>nuevo_foto_persona</code>.</td></tr>
 </tbody>
 </table>
 <article class="api_metodo" id="persona_configurar">
@@ -1919,6 +1930,18 @@ trae por cada atributo su id y su valor</td></tr>
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si empieza por 6, 7 o 9</p>
+</article>
+<article class="api_metodo" id="persona_personalized_nuevo_foto_persona">
+<h4><code><span class="api_nombre">personalized_nuevo_foto_persona</span>(valor, accion)</code></h4>
+<p>Validación personalized de <code>nuevo_foto_persona</code>: longitud del nombre del fichero sin la extensión (entre 3 y 15 caracteres). Devuelve códigos de error propios. Sin fichero es correcta (que exista lo comprueba exist_file).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">File[]</code></td><td>Ficheros elegidos</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">true|string</code> true; 'nuevo_foto_persona_min_name_file_KO' o 'nuevo_foto_persona_max_name_file_KO'</p>
 </article>
 </section>
 

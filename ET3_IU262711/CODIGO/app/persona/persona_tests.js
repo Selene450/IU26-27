@@ -174,16 +174,16 @@ var persona_pruebas = [
     //fechaNacimiento_persona
     //ADD
     ['persona', 'fechaNacimiento_persona', 23, 45, 'ADD', {'fechaNacimiento_persona': ''}, 'fechaNacimiento_persona_min_size_KO'],
-    ['persona', 'fechaNacimiento_persona', 24, 46, 'ADD', {'fechaNacimiento_persona': '2020-09-23'}, true],
-    ['persona', 'fechaNacimiento_persona', 25, 47, 'ADD', {'fechaNacimiento_persona': `${new Date().getFullYear() + 1}-01-01`}, 'fechaNacimiento_persona_future_KO'],
+    ['persona', 'fechaNacimiento_persona', 24, 46, 'ADD', {'fechaNacimiento_persona': '23/09/2020'}, true],
+    ['persona', 'fechaNacimiento_persona', 25, 47, 'ADD', {'fechaNacimiento_persona': `01/01/${new Date().getFullYear() + 1}`}, 'fechaNacimiento_persona_future_KO'],
     //EDIT
     ['persona', 'fechaNacimiento_persona', 26, 48, 'EDIT', {'fechaNacimiento_persona': ''}, 'fechaNacimiento_persona_min_size_KO'],
-    ['persona', 'fechaNacimiento_persona', 27, 49, 'EDIT', {'fechaNacimiento_persona': '2020-09-23'}, true],
-    ['persona', 'fechaNacimiento_persona', 28, 50, 'EDIT', {'fechaNacimiento_persona': `${new Date().getFullYear() + 1}-01-01`}, 'fechaNacimiento_persona_future_KO'],
+    ['persona', 'fechaNacimiento_persona', 27, 49, 'EDIT', {'fechaNacimiento_persona': '23/09/2020'}, true],
+    ['persona', 'fechaNacimiento_persona', 28, 50, 'EDIT', {'fechaNacimiento_persona': `01/01/${new Date().getFullYear() + 1}`}, 'fechaNacimiento_persona_future_KO'],
     //SEARCH
-    ['persona', 'fechaNacimiento_persona', 29, 51, 'SEARCH', {'fechaNacimiento_persona': `${new Date().getFullYear() + 1}-01-01`}, 'fechaNacimiento_persona_future_KO'],
+    ['persona', 'fechaNacimiento_persona', 29, 51, 'SEARCH', {'fechaNacimiento_persona': `01/01/${new Date().getFullYear() + 1}`}, 'fechaNacimiento_persona_future_KO'],
     ['persona', 'fechaNacimiento_persona', 30, 52, 'SEARCH', {'fechaNacimiento_persona': ''}, true],
-    ['persona', 'fechaNacimiento_persona', 30, 53, 'SEARCH', {'fechaNacimiento_persona': '2020-09-23'}, true],
+    ['persona', 'fechaNacimiento_persona', 30, 53, 'SEARCH', {'fechaNacimiento_persona': '23/09/2020'}, true],
     //direccion_persona
     //ADD
     ['persona', 'direccion_persona', 31, 54, 'ADD', {'direccion_persona': 'Calle 1'},'direccion_persona_min_size_KO'],

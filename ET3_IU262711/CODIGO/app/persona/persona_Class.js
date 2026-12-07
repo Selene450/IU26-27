@@ -147,4 +147,26 @@ class persona extends AbstractEntidad {
 	personalized_telefono_persona(valor, accion) {
 		return /^[679][0-9]{8}$/.test(String(valor));
 	}
+
+	/**
+	 * Validación personalized de `nuevo_foto_persona`: longitud del nombre del fichero sin la
+	 * extensión (entre 3 y 15 caracteres). Devuelve códigos de error propios. Sin fichero es
+	 * correcta (que exista lo comprueba exist_file).
+	 * @param {File[]} valor Ficheros elegidos
+	 * @param {string} accion Acción
+	 * @returns {true|string} true; 'nuevo_foto_persona_min_name_file_KO' o 'nuevo_foto_persona_max_name_file_KO'
+	 */
+	personalized_nuevo_foto_persona(valor, accion) {
+		if (!valor || valor.length === 0) {
+			return true;
+		}
+		const nombre = String(valor[0].name).replace(/\.[^.]*$/, '');
+		if (nombre.length < 3) {
+			return 'nuevo_foto_persona_min_name_file_KO';
+		}
+		if (nombre.length > 15) {
+			return 'nuevo_foto_persona_max_name_file_KO';
+		}
+		return true;
+	}
 }
