@@ -98,9 +98,6 @@
 			</section>
 
 			<section id="IU_manage_table"></section>
-
-			<!-- Resultado de los tests de la entidad -->
-			<section id="IU_test_result" class="oculto bordeado"></section>
 		</section>
 	</main>
 
@@ -112,6 +109,14 @@
 			</div>
 			<div id="contenedor_IU_form"></div>
 			<img src="./iconos/BACK.png" class="icono text_icono_BACK" onclick="entidad.cerrarFormulario();" />
+		</div>
+	</section>
+
+	<!-- Resultado de los tests de la entidad (modal) -->
+	<section id="Div_IU_test" class="div_IU_form oculto">
+		<div class="contenidoForm" id="contenidoTest">
+			<div id="IU_test_result"></div>
+			<img src="./iconos/BACK.png" class="icono text_icono_BACK" onclick="new dom_fields().hide_element('Div_IU_test');" />
 		</div>
 	</section>
 

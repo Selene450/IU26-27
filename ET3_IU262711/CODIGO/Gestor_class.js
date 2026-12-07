@@ -298,9 +298,9 @@ class Gestor {
 
 		document.querySelectorAll('#menu_entidades a').forEach((a) => a.classList.toggle('activo', a.id === 'menu_' + nombre));
 		document.getElementById('text_title_page').className = 'text_titulo_page_' + nombre;
-		dom.ocultar('IU_test_result');
-		dom.mostrar('IU_manage_entity');
-		dom.ocultar('Div_IU_form');
+		dom.hide_element('Div_IU_test');
+		dom.show_element('IU_manage_entity');
+		dom.hide_element('Div_IU_form');
 		document.getElementById('botonADD').classList.toggle('oculto', !entidad.accionDisponible('ADD'));
 		setLang();
 
@@ -312,8 +312,8 @@ class Gestor {
 	}
 
 	/**
-	 * Avisa de que la estructura usa validaciones personalized sin los métodos necesarios
-	 * y deja en la consola una plantilla de la clase para rellenar.
+	 * Avisa en el modal de error de que la estructura usa validaciones personalized cuyos
+	 * métodos no existen en la clase de la entidad, y ofrece una plantilla de la clase para rellenar.
 	 * @param {string} nombre Nombre de la entidad
 	 * @param {Object} estructura Estructura de la entidad
 	 * @param {string[]} faltan Métodos personalized_ATRIBUTO que faltan
@@ -321,12 +321,17 @@ class Gestor {
 	 */
 	avisarPersonalizacion(nombre, estructura, faltan) {
 		const metodos = faltan.map((metodo) =>
-			'\t/**\n\t * @param {*} valor Valor del campo (o ficheros)\n\t * @param {string} accion Acción\n' +
-			'\t * @returns {true|false|string} true si es correcto; false o un código de error si no\n\t */\n' +
+			'\t/**\n' +
+			'\t * @param {*} valor Valor del campo (o ficheros)\n' +
+			'\t * @param {string} accion Acción\n' +
+			'\t * @returns {true|false|string} true si es correcto; false o un código de error si no\n' +
+			'\t */\n' +
 			'\t' + metodo + '(valor, accion) {\n\t\treturn true;\n\t}\n').join('\n');
-		console.warn('La entidad ' + nombre + ' necesita los métodos: ' + faltan.join(', ') +
-			'\nPlantilla para app/' + nombre + '/' + nombre + '_Class.js:\n\n' +
-			'class ' + nombre + ' extends AbstractEntidad {\n\n' + metodos + '}\n');
-		new dom_fields().abrirModalError('text_error_personalizadas', [nombre, faltan.join(', ')]);
+		const plantilla = document.createElement('pre');
+		plantilla.className = 'plantilla_clase';
+		plantilla.textContent = '// app/' + nombre + '/' + nombre + '_Class.js\n' +
+			'class ' + nombre + ' extends AbstractEntidad {\n\n' + metodos + '}\n';
+		new dom_fields().abrirModalError('text_error_personalizadas', faltan, plantilla);
 	}
+
 }

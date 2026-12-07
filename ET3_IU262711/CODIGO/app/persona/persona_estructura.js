@@ -1,6 +1,6 @@
 /**
  * Estructura de la entidad `persona`: atributos, datos de la BD y validaciones por acción.
- * La fecha de nacimiento se trata como texto `dd/mm/aaaa` (no como tipo date).
+ * La fecha de nacimiento es un campo de fecha (type date) que se valida y se envía como texto `dd/mm/aaaa`.
  * @type {Object}
  */
 const estructura_persona = {
@@ -100,15 +100,15 @@ const estructura_persona = {
 		fechaNacimiento_persona: {
 			html: {
 				tag: 'input',
-				// texto dd/mm/aaaa, no input date
-				type: 'text',
+				// campo de fecha: se escribe y se muestra como dd/mm/aaaa y lleva calendario
+				type: 'date',
 				component_visible_size: 10
 			},
 			db: {
 				is_null: {
 					SEARCH: true
 				},
-				// se guarda y se envía como cadena dd/mm/aaaa, no como date
+				// se guarda y se envía como cadena dd/mm/aaaa
 				type: 'string'
 			},
 			rules: {

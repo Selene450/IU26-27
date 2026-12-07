@@ -8,7 +8,9 @@
  * Puntos de personalización (una clase de entidad que extienda esta clase puede redefinirlos):
  *  - configurar(): ajustar columnasamostrar, mostrarespecial, etc. al crear la entidad
  *  - personalized_ATRIBUTO(valor, accion): validación `personalized` de un atributo
- *  - personalized_form_ATRIBUTO(control, accion, fila): cambiar el campo de un formulario
+ *  - personalized_html_ATRIBUTO(html, accion): cambiar la definición de un campo antes de crearlo
+ *  - personalized_form_ATRIBUTO(control, accion, fila): cambiar el campo de un formulario ya creado
+ *  - personalized_calendario_ATRIBUTO(calendario, accion): cambiar el calendario de una fecha al abrirlo
  *  - cambiarmostrarespecial(columna, valor): cómo se muestra un valor en la tabla
  *  - modoCampo(atributo, accion): si un campo es editable, de solo lectura u oculto
  *  - opcionesForaneas(atributo, accion): opciones de un select de clave foránea
@@ -225,8 +227,9 @@ class AbstractEntidad {
 	 * @returns {string} Fecha dd/mm/aaaa
 	 */
 	fechaADDMMAAAA(fecha) {
-		const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(fecha ?? ''));
-		return partes ? partes[3] + '/' + partes[2] + '/' + partes[1] : String(fecha ?? '');
+		const texto = String(fecha ?? '').substring(0, 10);
+		const convertida = this.dom.iso_a_fecha(texto);
+		return convertida !== '' ? convertida : String(fecha ?? '');
 	}
 
 	/**
@@ -432,8 +435,8 @@ class AbstractEntidad {
 	 * @returns {Promise<void>|void}
 	 */
 	crearTablaDatos(datos) {
-		this.dom.mostrar('seleccioncolumnas');
-		this.dom.mostrar('label_seleccioncolumnas');
+		this.dom.show_element('seleccioncolumnas');
+		this.dom.show_element('label_seleccioncolumnas');
 		if (datos.length === 0) {
 			this.dom.mostrarSinResultados('IU_manage_table');
 			return;
@@ -454,11 +457,11 @@ class AbstractEntidad {
 			.map((accion) => ({ accion, manejador: (tupla) => this.createForm(accion, tupla) }));
 
 		this.dom.crearTabla('IU_manage_table', columnas, filas, datos, acciones);
-		this.dom.crearSelectorColumnas(columnas, this.columnasamostrar, (seleccion) => {
+		this.dom.crearSeleccionablecolumnas(this.columnasamostrar, columnas, (seleccion) => {
 			this.columnasamostrar = seleccion;
-			this.dom.aplicarColumnasVisibles(columnas, this.columnasamostrar);
+			this.dom.mostrarocultarcolumnas(this.columnasamostrar, columnas);
 		});
-		this.dom.aplicarColumnasVisibles(columnas, this.columnasamostrar);
+		this.dom.mostrarocultarcolumnas(this.columnasamostrar, columnas);
 	}
 
 	/**
@@ -541,10 +544,11 @@ class AbstractEntidad {
 	 * Opciones estáticas de la estructura (html.options). Admite:
 	 * ['a', 'b'], [{value, text}], [{valor, texto}] o {valor: texto}.
 	 * @param {string} atributo Nombre del atributo
+	 * @param {Object} [html] Parte html del atributo (por defecto, la de la estructura)
 	 * @returns {Array<{valor:string, texto:string}>} Opciones normalizadas
 	 */
-	opcionesEstaticas(atributo) {
-		const opciones = this.definicion(atributo).html.options;
+	opcionesEstaticas(atributo, html = this.definicion(atributo).html) {
+		const opciones = html.options;
 		if (!opciones) {
 			return [];
 		}
@@ -580,7 +584,7 @@ class AbstractEntidad {
 			}
 		}
 		this.construirFormulario(accion, fila, false);
-		this.dom.mostrar('Div_IU_form');
+		this.dom.show_element('Div_IU_form');
 		setLang();
 	}
 
@@ -605,9 +609,10 @@ class AbstractEntidad {
 			if (modoPrueba && modo === 'editable') {
 				modo = 'prueba';
 			}
-			const { html } = this.definicion(atributo);
-			const opciones = this.opcionesFormulario[atributo] || this.opcionesEstaticas(atributo);
-			const control = this.dom.crearCampo(formulario, atributo, html, modo, opciones, this.valorInicial(atributo, fila, modo));
+			const html = this.htmlCampo(atributo, accion);
+			const opciones = this.opcionesFormulario[atributo] || this.opcionesEstaticas(atributo, html);
+			const control = this.dom.crearCampo(formulario, atributo, html, modo, opciones,
+				this.valorInicial(atributo, fila, modo), this.funcionCalendario(atributo, accion));
 
 			if (modo === 'editable' && !['DELETE', 'SHOWCURRENT'].includes(accion)) {
 				this.dom.engancharValidacion(control, () => this.validarCampo(accion, atributo));
@@ -623,6 +628,36 @@ class AbstractEntidad {
 			});
 		}
 		return formulario;
+	}
+
+	/**
+	 * Definición html con la que se crea el campo en una acción (punto de personalización).
+	 * Parte de una copia de la estructura; si la clase de entidad tiene el método
+	 * personalized_html_ATRIBUTO(html, accion), lo llama para que la cambie (tag, type,
+	 * options, rows, calendario…). La estructura original no se modifica.
+	 * @param {string} atributo Nombre del atributo
+	 * @param {string} accion Acción
+	 * @returns {Object} Parte html con la que se crea el campo
+	 */
+	htmlCampo(atributo, accion) {
+		const html = structuredClone(this.definicion(atributo).html);
+		const metodo = 'personalized_html_' + atributo;
+		if (typeof this[metodo] === 'function') {
+			return this[metodo](html, accion) || html;
+		}
+		return html;
+	}
+
+	/**
+	 * Si la clase de entidad tiene el método personalized_calendario_ATRIBUTO(calendario, accion),
+	 * devuelve la función que lo llama al abrir el calendario de esa fecha; si no, null.
+	 * @param {string} atributo Nombre del atributo
+	 * @param {string} accion Acción
+	 * @returns {Function|null} Función (calendario) => void o null
+	 */
+	funcionCalendario(atributo, accion) {
+		const metodo = 'personalized_calendario_' + atributo;
+		return typeof this[metodo] === 'function' ? (calendario) => this[metodo](calendario, accion) : null;
 	}
 
 	/**
@@ -662,7 +697,7 @@ class AbstractEntidad {
 	 * @returns {void}
 	 */
 	cerrarFormulario() {
-		this.dom.ocultar('Div_IU_form');
+		this.dom.hide_element('Div_IU_form');
 		const contenedor = document.getElementById('contenedor_IU_form');
 		if (contenedor) { contenedor.innerHTML = ''; }
 		this.accion = null;
@@ -694,18 +729,17 @@ class AbstractEntidad {
 					continue;
 				}
 				const definicion = reglas[regla];
-				const resultado = regla === 'personalized'
+				const correcto = regla === 'personalized'
 					? this.ejecutarPersonalizada(atributo, valor, accion)
 					: this.validaciones.ejecutarRegla(regla, definicion, valor);
-				if (resultado !== true) {
-					// un método personalized puede devolver su propio código de error
-					const codigo = typeof resultado === 'string' ? resultado : this.validaciones.codigoRegla(definicion);
-					if (marcar) { this.dom.marcarError(atributo, codigo); }
+				if (!correcto) {
+					const codigo = this.validaciones.codigoRegla(definicion);
+					if (marcar) { this.dom.mostrar_error_campo(atributo, codigo); }
 					return codigo;
 				}
 			}
 		}
-		if (marcar) { this.dom.marcarExito(atributo); }
+		if (marcar) { this.dom.mostrar_exito_campo(atributo); }
 		return true;
 	}
 
@@ -713,12 +747,10 @@ class AbstractEntidad {
 	 * Ejecuta la validación personalized de un atributo llamando al método
 	 * personalized_ATRIBUTO(valor, accion) de la clase de entidad.
 	 * Si el método no existe, la validación falla (la estructura pide una clase que no está).
-	 * El método devuelve true si es correcto, false (se usa el código de la estructura)
-	 * o un código de error propio.
 	 * @param {string} atributo Nombre del atributo
 	 * @param {*} valor Valor (o ficheros)
 	 * @param {string} accion Acción
-	 * @returns {true|false|string} true, false o código de error
+	 * @returns {boolean} Resultado del método
 	 */
 	ejecutarPersonalizada(atributo, valor, accion) {
 		const metodo = 'personalized_' + atributo;
@@ -726,8 +758,7 @@ class AbstractEntidad {
 			console.error('Falta el método ' + metodo + ' en la clase de la entidad ' + this.nombreentidad);
 			return false;
 		}
-		const resultado = this[metodo](valor, accion);
-		return (resultado === true || typeof resultado === 'string') ? resultado : false;
+		return this[metodo](valor, accion) === true;
 	}
 
 	/**

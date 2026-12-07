@@ -11,7 +11,7 @@
 function setLang(lang=''){
 
     if (lang=='') {
-        if (getCookie('lang') != '') {
+        if (getCookie('lang') && getCookie('lang') != 'null') {
           lang = getCookie('lang');
         } else {    
             lang= 'ES';
@@ -87,7 +87,11 @@ function setLang(lang=''){
 	}
 }
 
-/**Función para cambiar el idioma*/
+/**
+ * Cambia el idioma: guarda la cookie `lang` y recarga la página para que se aplique.
+ * @param {string} lang Idioma mediante dos letras (ES, EN…)
+ * @returns {void}
+ */
 function cambiarLang(lang) {
 
     setCookie('lang',lang,5);
@@ -95,7 +99,13 @@ function cambiarLang(lang) {
 
 }
 
-/*Función para establecer el valor de la cookie*/
+/**
+ * Guarda una cookie con el nombre y el valor indicados.
+ * @param {string} name Nombre de la cookie
+ * @param {string} value Valor de la cookie
+ * @param {number} days Días que dura la cookie (si no se indica, dura hasta cerrar el navegador)
+ * @returns {void}
+ */
 function setCookie(name, value, days) {
 
     var expires = "";
@@ -110,7 +120,11 @@ function setCookie(name, value, days) {
     document.cookie += "; Secure; SameSite=none; path=/";
 }
 
-/*Función para obtener el valor de la cookie*/
+/**
+ * Lee el valor de una cookie.
+ * @param {string} name Nombre de la cookie
+ * @returns {string|null} Valor de la cookie; null si no existe
+ */
 function getCookie(name) {
 
     var nameEQ = name + "=";
@@ -125,3 +139,26 @@ function getCookie(name) {
     return null;
 
 }
+
+/**
+ * Utilidades de idioma que usan las clases de Core.
+ */
+var idioma = {
+
+    /**
+     * Idioma activo según las traducciones cargadas por setLang.
+     * @returns {string} 'ES' o 'EN'
+     */
+    actual() {
+        return (typeof textos_EN !== 'undefined' && window.traduccion === textos_EN) ? 'EN' : 'ES';
+    },
+
+    /**
+     * Texto de un código de error: su traducción si existe; si no, codigo-ES / codigo-EN.
+     * @param {string} codigo Código de error
+     * @returns {string} Texto a mostrar
+     */
+    textoError(codigo) {
+        return (window.traduccion && window.traduccion[codigo]) || (codigo + '-' + this.actual());
+    }
+};

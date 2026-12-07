@@ -1,4 +1,1957 @@
 <!DOCTYPE html>
 <html lang="es">
-    
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>API - ET3 - Interfaces de Usuario - IU262711</title>
+
+	<!-- css: todas las reglas de estilo están en IU.css (las de esta página empiezan por api_) -->
+	<link rel="stylesheet" type="text/css" href="./Base/css/IU.css" />
+</head>
+
+<!-- Página generada a partir de los comentarios JSDoc del código (clases de Core, Base, Gestor, idioma y app). -->
+<body class="api_pagina">
+
+	<header id="header_page" class="bordeado">
+		<h1>API de la aplicación · ET3 IU262711</h1>
+		<div id="iconos_cabecera">
+			<a href="./index.html" id="enlace_inicio">Volver a la aplicación</a>
+		</div>
+	</header>
+
+	<nav id="api_indice" class="bordeado">
+		<h2>Índice</h2>
+		<p>14 clases y grupos de funciones, 146 métodos documentados.</p>
+		<ul>
+<li><a href="#grupo_Clase_general">Clase general</a>
+<ul>
+<li><a href="#Gestor"><code>Gestor</code></a> <span class="api_cuenta">10</span></li>
+</ul>
+</li>
+<li><a href="#grupo_Base">Base</a>
+<ul>
+<li><a href="#AbstractEntidad"><code>AbstractEntidad</code></a> <span class="api_cuenta">47</span></li>
+</ul>
+</li>
+<li><a href="#grupo_Core">Core</a>
+<ul>
+<li><a href="#dom_table"><code>dom_table</code></a> <span class="api_cuenta">6</span></li>
+<li><a href="#dom"><code>dom</code></a> <span class="api_cuenta">15</span></li>
+<li><a href="#Funciones_de_Dom_Class_js"><code>Funciones de Dom_Class.js</code></a> <span class="api_cuenta">1</span></li>
+<li><a href="#dom_form"><code>dom_form</code></a> <span class="api_cuenta">9</span></li>
+<li><a href="#dom_fields"><code>dom_fields</code></a> <span class="api_cuenta">20</span></li>
+<li><a href="#Validations"><code>Validations</code></a> <span class="api_cuenta">12</span></li>
+<li><a href="#ExternalAccess"><code>ExternalAccess</code></a> <span class="api_cuenta">2</span></li>
+<li><a href="#Test_entidad"><code>Test_entidad</code></a> <span class="api_cuenta">10</span></li>
+</ul>
+</li>
+<li><a href="#grupo_Idioma">Idioma</a>
+<ul>
+<li><a href="#Funciones_de_idioma_js"><code>Funciones de idioma.js</code></a> <span class="api_cuenta">4</span></li>
+<li><a href="#idioma"><code>idioma</code></a> <span class="api_cuenta">2</span></li>
+</ul>
+</li>
+<li><a href="#grupo_Entidades_app_">Entidades (app)</a>
+<ul>
+<li><a href="#persona"><code>persona</code></a> <span class="api_cuenta">7</span></li>
+<li><a href="#usuario"><code>usuario</code></a> <span class="api_cuenta">1</span></li>
+</ul>
+</li>
+		</ul>
+	</nav>
+
+	<main id="api_contenido">
+		<section class="api_grupo bordeado" id="api_intro">
+			<h2>Cómo leer esta página</h2>
+			<p>Cada clase muestra primero una tabla resumen de sus métodos y después el detalle de cada uno:
+			su firma, qué hace, sus parámetros (nombre, tipo y descripción) y lo que devuelve.
+			La información sale de los comentarios JSDoc del código.</p>
+			<p>Jerarquía de las clases de interfaz: <code>dom_table</code> → <code>dom</code> → <code>dom_form</code> → <code>dom_fields</code>.
+			Las clases de entidad de <code>app/</code> extienden <code>AbstractEntidad</code>.</p>
+		</section>
+
+<section class="api_grupo" id="grupo_Clase_general">
+<h2>Clase general</h2>
+<section class="api_clase bordeado" id="Gestor">
+<h3>Clase <code>Gestor</code></h3>
+<p class="api_fichero">Fichero: <code>Gestor_class.js</code></p>
+<p>Clase general que se instancia en el onload de index.html.</p>
+<p>Responsabilidades:</p>
+<ul><li>Mostrar los datos de los alumnos leídos de def_datos_IU262711 (ET3_Datos_IU262711.js).</li><li>Recorrer los directorios de ./app/ y crear el menú con una opción por entidad (cada entidad está en app/ENTIDAD/ con ENTIDAD_estructura.js y, opcionalmente, ENTIDAD_Class.js y ENTIDAD_tests.js; también se admite ENTIDAD_estructura.js suelto en app/).</li><li>Cargar dinámicamente (sin declararlos en el head) los ficheros de la entidad elegida.</li><li>Comprobar si existe la clase de la entidad: si existe la instancia; si no, instancia AbstractEntidad.</li><li>Avisar si la estructura usa validaciones personalized sin la clase/métodos necesarios y ofrecer una plantilla de la clase para rellenar.</li></ul>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#Gestor_constructor"><code>constructor</code></a></td><td>Muestra los datos del grupo y construye el menú de entidades.</td></tr>
+<tr><td><a href="#Gestor_mostrarDatosAlumnos"><code>mostrarDatosAlumnos</code></a></td><td>Pinta la tabla de alumnos a partir de def_datos_IU262711 (array de objetos {entrega, nombre, dni, horas}).</td></tr>
+<tr><td><a href="#Gestor_listarDirectorio"><code>listarDirectorio</code></a></td><td>Lee el listado de un directorio que genera el servidor web y devuelve los nombres de subdirectorios y ficheros (vale para Apache, nginx, Live Server, python -m http.server…).</td></tr>
+<tr><td><a href="#Gestor_descubrirEntidades"><code>descubrirEntidades</code></a></td><td>Recorre ./app/ y localiza las entidades.</td></tr>
+<tr><td><a href="#Gestor_construirMenu"><code>construirMenu</code></a></td><td>Construye el menú con una opción por entidad encontrada en ./app/.</td></tr>
+<tr><td><a href="#Gestor_cargarScript"><code>cargarScript</code></a></td><td>Carga un fichero JS añadiendo un elemento script al head (una sola vez por fichero).</td></tr>
+<tr><td><a href="#Gestor_obtenerGlobal"><code>obtenerGlobal</code></a></td><td>Devuelve el valor de un identificador global (también los declarados con const/let/class, que no quedan en window).</td></tr>
+<tr><td><a href="#Gestor_localizarEstructura"><code>localizarEstructura</code></a></td><td>Localiza la variable de estructura de una entidad ya cargada.</td></tr>
+<tr><td><a href="#Gestor_cargarEntidad"><code>cargarEntidad</code></a></td><td>Carga la estructura de la entidad y su clase (si existe) e instancia la entidad en la variable global <code>entidad</code>.</td></tr>
+<tr><td><a href="#Gestor_avisarPersonalizacion"><code>avisarPersonalizacion</code></a></td><td>Avisa en el modal de error de que la estructura usa validaciones personalized cuyos métodos no existen en la clase de la entidad, y ofrece una plantilla de la clase para rellenar.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="Gestor_constructor">
+<h4><code><span class="api_nombre">new Gestor</span>()</code></h4>
+<p>Muestra los datos del grupo y construye el menú de entidades.</p>
+</article>
+<article class="api_metodo" id="Gestor_mostrarDatosAlumnos">
+<h4><code><span class="api_nombre">mostrarDatosAlumnos</span>()</code></h4>
+<p>Pinta la tabla de alumnos a partir de def_datos_IU262711 (array de objetos {entrega, nombre, dni, horas}). Las cabeceras son claves de traducción text_alumno_CAMPO.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="Gestor_listarDirectorio">
+<h4><code>async <span class="api_nombre">listarDirectorio</span>(ruta)</code></h4>
+<p>Lee el listado de un directorio que genera el servidor web y devuelve los nombres de subdirectorios y ficheros (vale para Apache, nginx, Live Server, python -m http.server…).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>ruta</code></td><td><code class="api_tipo">string</code></td><td>Ruta del directorio (acabada en /)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;{directorios:string[], ficheros:string[]}&gt;</code> Contenido del directorio</p>
+<p class="api_devuelve"><strong>Lanza:</strong> <code class="api_tipo">Error</code> Si el servidor no devuelve el listado</p>
+</article>
+<article class="api_metodo" id="Gestor_descubrirEntidades">
+<h4><code>async <span class="api_nombre">descubrirEntidades</span>()</code></h4>
+<p>Recorre ./app/ y localiza las entidades:</p>
+<ul><li>app/ENTIDAD/ENTIDAD_estructura.js (+ ENTIDAD_Class.js, ENTIDAD_tests.js si existen)</li><li>app/ENTIDAD_estructura.js (+ app/ENTIDAD_Class.js, app/ENTIDAD_tests.js si existen)</li></ul>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code> Rellena this.entidades</p>
+</article>
+<article class="api_metodo" id="Gestor_construirMenu">
+<h4><code>async <span class="api_nombre">construirMenu</span>()</code></h4>
+<p>Construye el menú con una opción por entidad encontrada en ./app/.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="Gestor_cargarScript">
+<h4><code><span class="api_nombre">cargarScript</span>(ruta)</code></h4>
+<p>Carga un fichero JS añadiendo un elemento script al head (una sola vez por fichero).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>ruta</code></td><td><code class="api_tipo">string</code></td><td>Ruta relativa del fichero</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> true si está cargado, false si no existe o falla</p>
+</article>
+<article class="api_metodo" id="Gestor_obtenerGlobal">
+<h4><code><span class="api_nombre">obtenerGlobal</span>(identificador)</code></h4>
+<p>Devuelve el valor de un identificador global (también los declarados con const/let/class, que no quedan en window).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>identificador</code></td><td><code class="api_tipo">string</code></td><td>Nombre del identificador</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">*</code> Valor o undefined si no existe</p>
+</article>
+<article class="api_metodo" id="Gestor_localizarEstructura">
+<h4><code>async <span class="api_nombre">localizarEstructura</span>(nombre, ruta)</code></h4>
+<p>Localiza la variable de estructura de una entidad ya cargada. Prueba los nombres habituales (estructura_X, X_estructura, estructura) y, si no, busca en el texto del fichero la primera variable declarada que sea un objeto con <code>attributes</code>.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>nombre</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la entidad</td></tr>
+<tr><td><code>ruta</code></td><td><code class="api_tipo">string</code></td><td>Ruta del fichero de estructura</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Object|undefined&gt;</code> Estructura o undefined</p>
+</article>
+<article class="api_metodo" id="Gestor_cargarEntidad">
+<h4><code>async <span class="api_nombre">cargarEntidad</span>(nombre)</code></h4>
+<p>Carga la estructura de la entidad y su clase (si existe) e instancia la entidad en la variable global <code>entidad</code>: la clase de la entidad si existe y extiende AbstractEntidad; si no, AbstractEntidad. Después busca y muestra los datos.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>nombre</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la entidad</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="Gestor_avisarPersonalizacion">
+<h4><code><span class="api_nombre">avisarPersonalizacion</span>(nombre, estructura, faltan)</code></h4>
+<p>Avisa en el modal de error de que la estructura usa validaciones personalized cuyos métodos no existen en la clase de la entidad, y ofrece una plantilla de la clase para rellenar.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>nombre</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la entidad</td></tr>
+<tr><td><code>estructura</code></td><td><code class="api_tipo">Object</code></td><td>Estructura de la entidad</td></tr>
+<tr><td><code>faltan</code></td><td><code class="api_tipo">string[]</code></td><td>Métodos personalized_ATRIBUTO que faltan</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+</section>
+</section>
+
+<section class="api_grupo" id="grupo_Base">
+<h2>Base</h2>
+<section class="api_clase bordeado" id="AbstractEntidad">
+<h3>Clase <code>AbstractEntidad</code></h3>
+<p class="api_fichero">Fichero: <code>Base/AbstractEntidad_Class.js</code></p>
+<p>Clase que gestiona cualquier entidad a partir de su estructura.</p>
+<p>Se llama &quot;abstracta&quot; porque es la base de todas las clases de entidad, pero se puede instanciar: el Gestor la usa directamente cuando la entidad no tiene clase propia. Toda la información sale de la estructura (atributos, tipo de campo, claves, validaciones).</p>
+<p>Puntos de personalización (una clase de entidad que extienda esta clase puede redefinirlos):</p>
+<ul><li>configurar(): ajustar columnasamostrar, mostrarespecial, etc. al crear la entidad</li><li>personalized_ATRIBUTO(valor, accion): validación <code>personalized</code> de un atributo</li><li>personalized_html_ATRIBUTO(html, accion): cambiar la definición de un campo antes de crearlo</li><li>personalized_form_ATRIBUTO(control, accion, fila): cambiar el campo de un formulario ya creado</li><li>personalized_calendario_ATRIBUTO(calendario, accion): cambiar el calendario de una fecha al abrirlo</li><li>cambiarmostrarespecial(columna, valor): cómo se muestra un valor en la tabla</li><li>modoCampo(atributo, accion): si un campo es editable, de solo lectura u oculto</li><li>opcionesForaneas(atributo, accion): opciones de un select de clave foránea</li><li>crearTablaDatos(datos): cómo se presenta la tabla (p. ej. matriz de una entidad débil)</li></ul>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#AbstractEntidad_constructor"><code>constructor</code></a></td><td>Crea una instancia de AbstractEntidad.</td></tr>
+<tr><td><a href="#AbstractEntidad_configurar"><code>configurar</code></a></td><td>Punto de personalización que se ejecuta al final del constructor.</td></tr>
+<tr><td><a href="#AbstractEntidad_nombresAtributos"><code>nombresAtributos</code></a></td><td>Nombres de los atributos en el orden de la estructura.</td></tr>
+<tr><td><a href="#AbstractEntidad_definicion"><code>definicion</code></a></td><td>Definición completa de un atributo (html, db, rules).</td></tr>
+<tr><td><a href="#AbstractEntidad_esFichero"><code>esFichero</code></a></td><td>Indica si el atributo es un campo de subida de fichero.</td></tr>
+<tr><td><a href="#AbstractEntidad_esFecha"><code>esFecha</code></a></td><td>Indica si el atributo es una fecha (html.type date).</td></tr>
+<tr><td><a href="#AbstractEntidad_claveForanea"><code>claveForanea</code></a></td><td>Definición de clave foránea del atributo (db.foreign_key) o null.</td></tr>
+<tr><td><a href="#AbstractEntidad_reglas"><code>reglas</code></a></td><td>Validaciones de un atributo para una acción.</td></tr>
+<tr><td><a href="#AbstractEntidad_tieneValidaciones"><code>tieneValidaciones</code></a></td><td>Indica si el atributo tiene alguna validación en alguna acción.</td></tr>
+<tr><td><a href="#AbstractEntidad_permiteNulo"><code>permiteNulo</code></a></td><td>Indica si el atributo admite valor vacío en la acción (db.is_null[accion]).</td></tr>
+<tr><td><a href="#AbstractEntidad_clavesPrimarias"><code>clavesPrimarias</code></a></td><td>Atributos clave primaria.</td></tr>
+<tr><td><a href="#AbstractEntidad_columnasTabla"><code>columnasTabla</code></a></td><td>Columnas de la tabla de datos.</td></tr>
+<tr><td><a href="#AbstractEntidad_columnasEspecialesPorDefecto"><code>columnasEspecialesPorDefecto</code></a></td><td>Columnas que por defecto se muestran transformadas.</td></tr>
+<tr><td><a href="#AbstractEntidad_modoCampo"><code>modoCampo</code></a></td><td>Decide cómo aparece un atributo en el formulario de una acción (punto de personalización).</td></tr>
+<tr><td><a href="#AbstractEntidad_accionDisponible"><code>accionDisponible</code></a></td><td>Indica si la acción tiene algún campo editable (si no, no se ofrece; p.</td></tr>
+<tr><td><a href="#AbstractEntidad_fechaADDMMAAAA"><code>fechaADDMMAAAA</code></a></td><td>Pasa una fecha aaaa-mm-dd a dd/mm/aaaa (si ya está en dd/mm/aaaa la devuelve igual).</td></tr>
+<tr><td><a href="#AbstractEntidad_valorClave"><code>valorClave</code></a></td><td>Valor &quot;clave&quot; de un atributo de una tupla.</td></tr>
+<tr><td><a href="#AbstractEntidad_valorParaValidar"><code>valorParaValidar</code></a></td><td>Valor de un atributo tal como se valida y se envía al back (las fechas ya están en el campo como dd/mm/aaaa).</td></tr>
+<tr><td><a href="#AbstractEntidad_valorInicial"><code>valorInicial</code></a></td><td>Valor inicial de un campo del formulario a partir de la tupla.</td></tr>
+<tr><td><a href="#AbstractEntidad_peticion"><code>peticion</code></a></td><td>Hace una petición al back para esta entidad.</td></tr>
+<tr><td><a href="#AbstractEntidad_buscarRegistros"><code>buscarRegistros</code></a></td><td>Busca todos los registros (o los filtrados) de una entidad del back.</td></tr>
+<tr><td><a href="#AbstractEntidad_datosFormulario"><code>datosFormulario</code></a></td><td>Recoge los datos del formulario abierto para enviarlos al back.</td></tr>
+<tr><td><a href="#AbstractEntidad_SEARCH"><code>SEARCH</code></a></td><td>Busca en el back (con filtros o todo) y muestra el resultado en la tabla.</td></tr>
+<tr><td><a href="#AbstractEntidad_ADD"><code>ADD</code></a></td><td>Envía el alta del formulario abierto.</td></tr>
+<tr><td><a href="#AbstractEntidad_EDIT"><code>EDIT</code></a></td><td>Envía la modificación del formulario abierto.</td></tr>
+<tr><td><a href="#AbstractEntidad_DELETE"><code>DELETE</code></a></td><td>Envía el borrado del formulario abierto.</td></tr>
+<tr><td><a href="#AbstractEntidad_enviarFormulario"><code>enviarFormulario</code></a></td><td>Envía al back la acción del formulario.</td></tr>
+<tr><td><a href="#AbstractEntidad_cambiarRelacion"><code>cambiarRelacion</code></a></td><td>Añade (marcado = true) o borra (marcado = false) una tupla sin formulario.</td></tr>
+<tr><td><a href="#AbstractEntidad_existeTupla"><code>existeTupla</code></a></td><td>Indica si existe en this.datos una tupla con esos valores de atributo.</td></tr>
+<tr><td><a href="#AbstractEntidad_crearTablaDatos"><code>crearTablaDatos</code></a></td><td>Crea la tabla de datos (punto de personalización.</td></tr>
+<tr><td><a href="#AbstractEntidad_cambiarmostrarespecial"><code>cambiarmostrarespecial</code></a></td><td>Transforma un valor para mostrarlo en la tabla (punto de personalización).</td></tr>
+<tr><td><a href="#AbstractEntidad_escaparHTML"><code>escaparHTML</code></a></td><td>Escapa un valor para escribirlo como HTML.</td></tr>
+<tr><td><a href="#AbstractEntidad_opcionesForaneas"><code>opcionesForaneas</code></a></td><td>Opciones de un atributo de clave foránea (punto de personalización).</td></tr>
+<tr><td><a href="#AbstractEntidad_cargarForaneas"><code>cargarForaneas</code></a></td><td>Carga los valores de todas las claves foráneas (para mostrar nombres en la tabla).</td></tr>
+<tr><td><a href="#AbstractEntidad_opcionesEstaticas"><code>opcionesEstaticas</code></a></td><td>Opciones estáticas de la estructura (html.options).</td></tr>
+<tr><td><a href="#AbstractEntidad_createForm"><code>createForm</code></a></td><td>Crea el formulario de una acción a partir de la estructura y lo muestra.</td></tr>
+<tr><td><a href="#AbstractEntidad_construirFormulario"><code>construirFormulario</code></a></td><td>Construye (sin pedir nada al back) el formulario de una acción.</td></tr>
+<tr><td><a href="#AbstractEntidad_htmlCampo"><code>htmlCampo</code></a></td><td>Definición html con la que se crea el campo en una acción (punto de personalización).</td></tr>
+<tr><td><a href="#AbstractEntidad_funcionCalendario"><code>funcionCalendario</code></a></td><td>Si la clase de entidad tiene el método personalized_calendario_ATRIBUTO(calendario, accion), devuelve la función que lo llama al abrir el calendario de esa fecha; si no, null.</td></tr>
+<tr><td><a href="#AbstractEntidad_personalizarCampo"><code>personalizarCampo</code></a></td><td>Comprueba si la clase de entidad tiene el método personalized_form_ATRIBUTO y, si lo tiene, lo llama para que cambie el campo (punto de personalización).</td></tr>
+<tr><td><a href="#AbstractEntidad_submit"><code>submit</code></a></td><td>Submit del formulario.</td></tr>
+<tr><td><a href="#AbstractEntidad_cerrarFormulario"><code>cerrarFormulario</code></a></td><td>Cierra y vacía el formulario.</td></tr>
+<tr><td><a href="#AbstractEntidad_validarCampo"><code>validarCampo</code></a></td><td>Valida un campo para una acción con las reglas de la estructura, en este orden.</td></tr>
+<tr><td><a href="#AbstractEntidad_ejecutarPersonalizada"><code>ejecutarPersonalizada</code></a></td><td>Ejecuta la validación personalized de un atributo llamando al método personalized_ATRIBUTO(valor, accion) de la clase de entidad.</td></tr>
+<tr><td><a href="#AbstractEntidad_metodosPersonalizadosNecesarios"><code>metodosPersonalizadosNecesarios</code></a></td><td>Métodos personalized_ATRIBUTO que pide la estructura y no existen en la clase.</td></tr>
+<tr><td><a href="#AbstractEntidad_validarSubmit"><code>validarSubmit</code></a></td><td>Validación de submit.</td></tr>
+<tr><td><a href="#AbstractEntidad_TEST"><code>TEST</code></a></td><td>Ejecuta los tests de la entidad (automáticos de validaciones estándar + fichero de tests) y muestra el resultado.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="AbstractEntidad_constructor">
+<h4><code><span class="api_nombre">new AbstractEntidad</span>(nombreentidad, estructura)</code></h4>
+<p>Crea una instancia de <code>AbstractEntidad</code>.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>nombreentidad</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la entidad (el del directorio de app/)</td></tr>
+<tr><td><code>estructura</code></td><td><code class="api_tipo">Object</code></td><td>Estructura de la entidad ({entity, attributes})</td></tr>
+</tbody>
+</table>
+</article>
+<article class="api_metodo" id="AbstractEntidad_configurar">
+<h4><code><span class="api_nombre">configurar</span>()</code></h4>
+<p>Punto de personalización que se ejecuta al final del constructor. Por defecto no hace nada.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_nombresAtributos">
+<h4><code><span class="api_nombre">nombresAtributos</span>()</code></h4>
+<p>Nombres de los atributos en el orden de la estructura.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Atributos</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_definicion">
+<h4><code><span class="api_nombre">definicion</span>(atributo)</code></h4>
+<p>Definición completa de un atributo (html, db, rules).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">{html:Object, db:Object, rules:Object}</code> Definición (con partes vacías si faltan)</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_esFichero">
+<h4><code><span class="api_nombre">esFichero</span>(atributo)</code></h4>
+<p>Indica si el atributo es un campo de subida de fichero.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si es input file</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_esFecha">
+<h4><code><span class="api_nombre">esFecha</span>(atributo)</code></h4>
+<p>Indica si el atributo es una fecha (html.type date): se muestra, valida y envía como dd/mm/aaaa.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si es una fecha</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_claveForanea">
+<h4><code><span class="api_nombre">claveForanea</span>(atributo)</code></h4>
+<p>Definición de clave foránea del atributo (db.foreign_key) o null. Formato: {entity: 'rol', attribute: 'id_rol', show: 'rol_name'}</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">{entity:string, attribute:string, show:string}|null</code> Clave foránea</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_reglas">
+<h4><code><span class="api_nombre">reglas</span>(atributo, accion)</code></h4>
+<p>Validaciones de un atributo para una acción.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción (ADD, EDIT, SEARCH…)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object</code> Reglas {min_size: [..], …} (vacío si no hay)</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_tieneValidaciones">
+<h4><code><span class="api_nombre">tieneValidaciones</span>(atributo)</code></h4>
+<p>Indica si el atributo tiene alguna validación en alguna acción.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si tiene validaciones</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_permiteNulo">
+<h4><code><span class="api_nombre">permiteNulo</span>(atributo, accion)</code></h4>
+<p>Indica si el atributo admite valor vacío en la acción (db.is_null[accion]).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si admite vacío</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_clavesPrimarias">
+<h4><code><span class="api_nombre">clavesPrimarias</span>()</code></h4>
+<p>Atributos clave primaria.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Atributos con db.is_pk</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_columnasTabla">
+<h4><code><span class="api_nombre">columnasTabla</span>()</code></h4>
+<p>Columnas de la tabla de datos: todos los atributos salvo los de subida de fichero.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Columnas</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_columnasEspecialesPorDefecto">
+<h4><code><span class="api_nombre">columnasEspecialesPorDefecto</span>()</code></h4>
+<p>Columnas que por defecto se muestran transformadas: claves foráneas y fechas.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Columnas</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_modoCampo">
+<h4><code><span class="api_nombre">modoCampo</span>(atributo, accion)</code></h4>
+<p>Decide cómo aparece un atributo en el formulario de una acción (punto de personalización).</p>
+<ul><li>DELETE y SHOWCURRENT: todo de solo lectura (los input file no se muestran).</li><li>SEARCH: todo editable salvo los input file.</li><li>ADD: se ocultan los autoincrementales y los atributos que solo se validan en otras acciones.</li><li>EDIT: la clave primaria, de solo lectura; también los atributos que solo se validan en SEARCH (p. ej. el nombre de un fichero ya subido). El resto, editable.</li></ul>
+<p>Un atributo sin ninguna validación se considera editable en ADD/EDIT.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">'editable'|'lectura'|'oculto'</code> Modo del campo</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_accionDisponible">
+<h4><code><span class="api_nombre">accionDisponible</span>(accion)</code></h4>
+<p>Indica si la acción tiene algún campo editable (si no, no se ofrece; p. ej. EDIT en una entidad cuyos atributos son todos clave).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si hay algún campo editable</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_fechaADDMMAAAA">
+<h4><code><span class="api_nombre">fechaADDMMAAAA</span>(fecha)</code></h4>
+<p>Pasa una fecha aaaa-mm-dd a dd/mm/aaaa (si ya está en dd/mm/aaaa la devuelve igual). Así la interfaz siempre usa dd/mm/aaaa aunque un back devolviese la fecha en formato ISO.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>fecha</code></td><td><code class="api_tipo">string</code></td><td>Fecha</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Fecha dd/mm/aaaa</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_valorClave">
+<h4><code><span class="api_nombre">valorClave</span>(atributo, valor)</code></h4>
+<p>Valor &quot;clave&quot; de un atributo de una tupla. El back puede devolver una clave foránea como objeto ({id_rol: 1, rol_name: 'admin'}): en ese caso se toma su atributo clave.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor de la tupla</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">*</code> Valor escalar</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_valorParaValidar">
+<h4><code><span class="api_nombre">valorParaValidar</span>(atributo)</code></h4>
+<p>Valor de un atributo tal como se valida y se envía al back (las fechas ya están en el campo como dd/mm/aaaa).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Valor</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_valorInicial">
+<h4><code><span class="api_nombre">valorInicial</span>(atributo, fila, modo)</code></h4>
+<p>Valor inicial de un campo del formulario a partir de la tupla.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>fila</code></td><td><code class="api_tipo">Object|null</code></td><td>Tupla (null en ADD/SEARCH)</td></tr>
+<tr><td><code>modo</code></td><td><code class="api_tipo">string</code></td><td>Modo del campo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">*</code> Valor inicial</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_peticion">
+<h4><code><span class="api_nombre">peticion</span>(accion, datos = {}, entidad = this.nombreentidad)</code></h4>
+<p>Hace una petición al back para esta entidad.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+<tr><td><code>datos</code> <span class="api_opcional">opcional, por defecto <code>{}</code></span></td><td><code class="api_tipo">Object</code></td><td>Datos a enviar (valores o File)</td></tr>
+<tr><td><code>entidad</code> <span class="api_opcional">opcional, por defecto <code>this.nombreentidad</code></span></td><td><code class="api_tipo">string</code></td><td>Controlador del back</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Object&gt;</code> Respuesta del back ({ok, code, resource})</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_buscarRegistros">
+<h4><code>async <span class="api_nombre">buscarRegistros</span>(entidad, filtros = {})</code></h4>
+<p>Busca todos los registros (o los filtrados) de una entidad del back.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>entidad</code></td><td><code class="api_tipo">string</code></td><td>Controlador del back</td></tr>
+<tr><td><code>filtros</code> <span class="api_opcional">opcional, por defecto <code>{}</code></span></td><td><code class="api_tipo">Object</code></td><td>Filtros</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Array&lt;Object&gt;&gt;</code> Registros (vacío si RECORDSET_VACIO)</p>
+<p class="api_devuelve"><strong>Lanza:</strong> <code class="api_tipo">Error</code> Si el back devuelve otro código (el mensaje es el código)</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_datosFormulario">
+<h4><code><span class="api_nombre">datosFormulario</span>(accion)</code></h4>
+<p>Recoge los datos del formulario abierto para enviarlos al back. Multiselección → valores separados por comas; fichero → objeto File; fecha → dd/mm/aaaa.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción del formulario</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object</code> Datos {atributo: valor}</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_SEARCH">
+<h4><code>async <span class="api_nombre">SEARCH</span>(filtros = {})</code></h4>
+<p>Busca en el back (con filtros o todo) y muestra el resultado en la tabla.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>filtros</code> <span class="api_opcional">opcional, por defecto <code>{}</code></span></td><td><code class="api_tipo">Object</code></td><td>Filtros de búsqueda (vacío = todos)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_ADD">
+<h4><code><span class="api_nombre">ADD</span>()</code></h4>
+<p>Envía el alta del formulario abierto.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_EDIT">
+<h4><code><span class="api_nombre">EDIT</span>()</code></h4>
+<p>Envía la modificación del formulario abierto.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_DELETE">
+<h4><code><span class="api_nombre">DELETE</span>()</code></h4>
+<p>Envía el borrado del formulario abierto.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_enviarFormulario">
+<h4><code>async <span class="api_nombre">enviarFormulario</span>(accion)</code></h4>
+<p>Envía al back la acción del formulario. Si va bien cierra el formulario y vuelve a buscar; si no, muestra el código de error del back en el modal.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>ADD, EDIT o DELETE</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_cambiarRelacion">
+<h4><code>async <span class="api_nombre">cambiarRelacion</span>(tupla, marcado)</code></h4>
+<p>Añade (marcado = true) o borra (marcado = false) una tupla sin formulario. Lo usan las tablas matriz de las entidades débiles. Si va bien actualiza this.datos; si no, muestra el error.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>tupla</code></td><td><code class="api_tipo">Object</code></td><td>Valores de la tupla {atributo: valor}</td></tr>
+<tr><td><code>marcado</code></td><td><code class="api_tipo">boolean</code></td><td>true = ADD, false = DELETE</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> true si el back lo aceptó</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_existeTupla">
+<h4><code><span class="api_nombre">existeTupla</span>(tupla)</code></h4>
+<p>Indica si existe en this.datos una tupla con esos valores de atributo.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>tupla</code></td><td><code class="api_tipo">Object</code></td><td>Valores {atributo: valor}</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si existe</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_crearTablaDatos">
+<h4><code><span class="api_nombre">crearTablaDatos</span>(datos)</code></h4>
+<p>Crea la tabla de datos (punto de personalización: las entidades débiles la redefinen). Aplica cambiarmostrarespecial a las columnas de mostrarespecial y pone los iconos EDIT, DELETE y SHOWCURRENT en cada fila.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>datos</code></td><td><code class="api_tipo">Array&lt;Object&gt;</code></td><td>Tuplas recibidas del back</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;|void</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_cambiarmostrarespecial">
+<h4><code><span class="api_nombre">cambiarmostrarespecial</span>(columna, valor)</code></h4>
+<p>Transforma un valor para mostrarlo en la tabla (punto de personalización). Por defecto, según el tipo de columna:</p>
+<ul><li>clave foránea → texto del registro relacionado (db.foreign_key.show)</li><li>fecha → dd/mm/aaaa</li></ul>
+<p>Una clase de entidad puede redefinirlo con un switch por columna y llamar a super para el resto.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>columna</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la columna</td></tr>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor de la tupla</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> HTML a mostrar</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_escaparHTML">
+<h4><code><span class="api_nombre">escaparHTML</span>(valor)</code></h4>
+<p>Escapa un valor para escribirlo como HTML.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Texto escapado</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_opcionesForaneas">
+<h4><code>async <span class="api_nombre">opcionesForaneas</span>(atributo, accion = null)</code></h4>
+<p>Opciones de un atributo de clave foránea (punto de personalización). Por defecto: todos los registros de la entidad relacionada.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code> <span class="api_opcional">opcional, por defecto <code>null</code></span></td><td><code class="api_tipo">string|null</code></td><td>Acción del formulario (null = para la tabla)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Array&lt;{valor:string, texto:string}&gt;&gt;</code> Opciones</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_cargarForaneas">
+<h4><code>async <span class="api_nombre">cargarForaneas</span>()</code></h4>
+<p>Carga los valores de todas las claves foráneas (para mostrar nombres en la tabla). Si el back falla, se muestran los valores tal cual.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_opcionesEstaticas">
+<h4><code><span class="api_nombre">opcionesEstaticas</span>(atributo, html = this.definicion(atributo).html)</code></h4>
+<p>Opciones estáticas de la estructura (html.options). Admite: ['a', 'b'], [{value, text}], [{valor, texto}] o {valor: texto}.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>html</code> <span class="api_opcional">opcional</span></td><td><code class="api_tipo">Object</code></td><td>Parte html del atributo (por defecto, la de la estructura)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Array&lt;{valor:string, texto:string}&gt;</code> Opciones normalizadas</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_createForm">
+<h4><code>async <span class="api_nombre">createForm</span>(accion, fila = null)</code></h4>
+<p>Crea el formulario de una acción a partir de la estructura y lo muestra. Carga antes las opciones de las claves foráneas.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>ADD, EDIT, DELETE, SHOWCURRENT o SEARCH</td></tr>
+<tr><td><code>fila</code> <span class="api_opcional">opcional, por defecto <code>null</code></span></td><td><code class="api_tipo">Object|null</code></td><td>Tupla (EDIT, DELETE, SHOWCURRENT)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_construirFormulario">
+<h4><code><span class="api_nombre">construirFormulario</span>(accion, fila, modoPrueba = false)</code></h4>
+<p>Construye (sin pedir nada al back) el formulario de una acción. En modo prueba todos los campos que no son fichero se crean como input text para poder escribir cualquier valor de test.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+<tr><td><code>fila</code></td><td><code class="api_tipo">Object|null</code></td><td>Tupla o null</td></tr>
+<tr><td><code>modoPrueba</code> <span class="api_opcional">opcional, por defecto <code>false</code></span></td><td><code class="api_tipo">boolean</code></td><td>true para los tests</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLFormElement</code> Formulario creado</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_htmlCampo">
+<h4><code><span class="api_nombre">htmlCampo</span>(atributo, accion)</code></h4>
+<p>Definición html con la que se crea el campo en una acción (punto de personalización). Parte de una copia de la estructura; si la clase de entidad tiene el método personalized_html_ATRIBUTO(html, accion), lo llama para que la cambie (tag, type, options, rows, calendario…). La estructura original no se modifica.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object</code> Parte html con la que se crea el campo</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_funcionCalendario">
+<h4><code><span class="api_nombre">funcionCalendario</span>(atributo, accion)</code></h4>
+<p>Si la clase de entidad tiene el método personalized_calendario_ATRIBUTO(calendario, accion), devuelve la función que lo llama al abrir el calendario de esa fecha; si no, null.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Function|null</code> Función (calendario) =&gt; void o null</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_personalizarCampo">
+<h4><code><span class="api_nombre">personalizarCampo</span>(atributo, accion, control, fila)</code></h4>
+<p>Comprueba si la clase de entidad tiene el método personalized_form_ATRIBUTO y, si lo tiene, lo llama para que cambie el campo (punto de personalización).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+<tr><td><code>control</code></td><td><code class="api_tipo">HTMLElement</code></td><td>Control creado</td></tr>
+<tr><td><code>fila</code></td><td><code class="api_tipo">Object|null</code></td><td>Tupla o null</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_submit">
+<h4><code>async <span class="api_nombre">submit</span>(accion)</code></h4>
+<p>Submit del formulario: valida todos los campos de la acción y, si son correctos, ejecuta la acción.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_cerrarFormulario">
+<h4><code><span class="api_nombre">cerrarFormulario</span>()</code></h4>
+<p>Cierra y vacía el formulario.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_validarCampo">
+<h4><code><span class="api_nombre">validarCampo</span>(accion, atributo, marcar = true)</code></h4>
+<p>Valida un campo para una acción con las reglas de la estructura, en este orden: min_size, max_size, exp_reg, exist_file, max_size_file, type_file, format_name_file, personalized. Si el campo está vacío y la estructura permite nulo en la acción, es correcto.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>marcar</code> <span class="api_opcional">opcional, por defecto <code>true</code></span></td><td><code class="api_tipo">boolean</code></td><td>Marcar el campo en rojo/verde</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">true|string</code> true si es correcto; si no, el código de error</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_ejecutarPersonalizada">
+<h4><code><span class="api_nombre">ejecutarPersonalizada</span>(atributo, valor, accion)</code></h4>
+<p>Ejecuta la validación personalized de un atributo llamando al método personalized_ATRIBUTO(valor, accion) de la clase de entidad. Si el método no existe, la validación falla (la estructura pide una clase que no está).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor (o ficheros)</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> Resultado del método</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_metodosPersonalizadosNecesarios">
+<h4><code><span class="api_nombre">metodosPersonalizadosNecesarios</span>()</code></h4>
+<p>Métodos personalized_ATRIBUTO que pide la estructura y no existen en la clase.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Nombres de los métodos que faltan</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_validarSubmit">
+<h4><code><span class="api_nombre">validarSubmit</span>(accion)</code></h4>
+<p>Validación de submit: valida todos los campos editables de la acción.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si todos son correctos</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_TEST">
+<h4><code>async <span class="api_nombre">TEST</span>()</code></h4>
+<p>Ejecuta los tests de la entidad (automáticos de validaciones estándar + fichero de tests) y muestra el resultado.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+</section>
+</section>
+
+<section class="api_grupo" id="grupo_Core">
+<h2>Core</h2>
+<section class="api_clase bordeado" id="dom_table">
+<h3>Clase <code>dom_table</code></h3>
+<p class="api_fichero">Fichero: <code>Core/Dom_table_Class.js</code></p>
+<p>Primera clase de la cadena de creación de tablas y formularios (dom_table → dom → dom_form → dom_fields): tablas de datos, selector de columnas y tabla matriz de las entidades débiles.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#dom_table_constructor"><code>constructor</code></a></td><td>No necesita inicialización.</td></tr>
+<tr><td><a href="#dom_table_construyefila"><code>construyefila</code></a></td><td>Recibe datos en un objeto con clave asociativa lo recorre para construir las columnas de la fila recibe un parametro tag para saber si utilizar un th o un td en el tr</td></tr>
+<tr><td><a href="#dom_table_showData"><code>showData</code></a></td><td>Muestra en una tabla un array de objetos (una columna por clave).</td></tr>
+<tr><td><a href="#dom_table_crearTabla"><code>crearTabla</code></a></td><td>Crea la tabla de datos.</td></tr>
+<tr><td><a href="#dom_table_crearTablaMatriz"><code>crearTablaMatriz</code></a></td><td>Crea una tabla matriz de casillas (para entidades débiles).</td></tr>
+<tr><td><a href="#dom_table_mostrarSinResultados"><code>mostrarSinResultados</code></a></td><td>Muestra en el contenedor de la tabla el mensaje de búsqueda sin resultados.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="dom_table_constructor">
+<h4><code><span class="api_nombre">new dom_table</span>()</code></h4>
+<p>No necesita inicialización.</p>
+</article>
+<article class="api_metodo" id="dom_table_construyefila">
+<h4><code><span class="api_nombre">construyefila</span>(datosfila, tag)</code></h4>
+<p>Recibe datos en un objeto con clave asociativa lo recorre para construir las columnas de la fila recibe un parametro tag para saber si utilizar un th o un td en el tr</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>datosfila</code></td><td><code class="api_tipo">Array</code></td><td>Valores de la fila</td></tr>
+<tr><td><code>tag</code></td><td><code class="api_tipo">string</code></td><td>'th' o 'td'</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLTableRowElement</code> Fila creada</p>
+</article>
+<article class="api_metodo" id="dom_table_showData">
+<h4><code><span class="api_nombre">showData</span>(idcomponente, test_result, marked=null)</code></h4>
+<p>Muestra en una tabla un array de objetos (una columna por clave).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>idcomponente</code></td><td><code class="api_tipo">string</code></td><td>id where the table is placed</td></tr>
+<tr><td><code>test_result</code></td><td><code class="api_tipo">object</code></td><td>iterable object with object with associatives keys and data</td></tr>
+<tr><td><code>marked</code></td><td><code class="api_tipo">object</code></td><td>[to implement] iterable object with information for changing the aspect of a column</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_table_crearTabla">
+<h4><code><span class="api_nombre">crearTabla</span>(idcontenedor, columnas, filas, originales, acciones = [], idtabla = 'tabla_datos')</code></h4>
+<p>Crea la tabla de datos. Las celdas se escriben con innerHTML para admitir los valores transformados por cambiarmostrarespecial (enlaces, etc.). Cada fila puede llevar iconos de acción que llaman a su manejador con los datos originales de la fila (sin meter JSON en el HTML).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>idcontenedor</code></td><td><code class="api_tipo">string</code></td><td>Id del contenedor de la tabla</td></tr>
+<tr><td><code>columnas</code></td><td><code class="api_tipo">string[]</code></td><td>Columnas en orden (nombres de atributo)</td></tr>
+<tr><td><code>filas</code></td><td><code class="api_tipo">Array&lt;Object&gt;</code></td><td>Filas ya transformadas para mostrar (clave = columna)</td></tr>
+<tr><td><code>originales</code></td><td><code class="api_tipo">Array&lt;Object&gt;</code></td><td>Filas originales (se pasan a los manejadores)</td></tr>
+<tr><td><code>acciones</code> <span class="api_opcional">opcional, por defecto <code>[</code></span></td><td><code class="api_tipo">Array&lt;{accion:string, manejador:Function}&gt;</code></td><td>] Iconos de acción por fila</td></tr>
+<tr><td><code>idtabla</code> <span class="api_opcional">opcional, por defecto <code>'tabla_datos'</code></span></td><td><code class="api_tipo">string</code></td><td>Id de la tabla</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLTableElement</code> Tabla creada</p>
+</article>
+<article class="api_metodo" id="dom_table_crearTablaMatriz">
+<h4><code><span class="api_nombre">crearTablaMatriz</span>(idcontenedor, config)</code></h4>
+<p>Crea una tabla matriz de casillas (para entidades débiles): una fila por cada elemento de <code>filas</code>, una columna por cada elemento de <code>columnas</code> y un checkbox en cada cruce. Al marcar/desmarcar se llama a alCambiar; si devuelve false se deshace el cambio.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>idcontenedor</code></td><td><code class="api_tipo">string</code></td><td>Id del contenedor</td></tr>
+<tr><td><code>config</code></td><td><code class="api_tipo">Object</code></td><td>Configuración</td></tr>
+<tr><td><code>config.claseTituloFilas</code></td><td><code class="api_tipo">string</code></td><td>Clave de traducción de la cabecera de la primera columna</td></tr>
+<tr><td><code>config.filas</code></td><td><code class="api_tipo">Array&lt;{clave:*, texto:string}&gt;</code></td><td>Filas</td></tr>
+<tr><td><code>config.columnas</code></td><td><code class="api_tipo">Array&lt;{clave:*, texto:string}&gt;</code></td><td>Columnas</td></tr>
+<tr><td><code>config.marcado</code></td><td><code class="api_tipo">Function</code></td><td>(fila, columna) =&gt; boolean</td></tr>
+<tr><td><code>config.alCambiar</code></td><td><code class="api_tipo">Function</code></td><td>async (fila, columna, marcado) =&gt; boolean</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLTableElement</code> Tabla creada</p>
+</article>
+<article class="api_metodo" id="dom_table_mostrarSinResultados">
+<h4><code><span class="api_nombre">mostrarSinResultados</span>(idcontenedor)</code></h4>
+<p>Muestra en el contenedor de la tabla el mensaje de búsqueda sin resultados.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>idcontenedor</code></td><td><code class="api_tipo">string</code></td><td>Id del contenedor</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+</section>
+
+<section class="api_clase bordeado" id="dom">
+<h3>Clase <code>dom</code> <span class="api_extiende">extiende <a href="#dom_table"><code>dom_table</code></a></span></h3>
+<p class="api_fichero">Fichero: <code>Core/Dom_Class.js</code></p>
+<p>Manipulación de elementos del DOM: mostrar/ocultar (clase <code>oculto</code> de IU.css), marcado de campos con error o correctos, modal de error y columnas visibles de la tabla.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#dom_constructor"><code>constructor</code></a></td><td>Llama al constructor de dom_table.</td></tr>
+<tr><td><a href="#dom_hide_element_form"><code>hide_element_form</code></a></td><td>Oculta el id y el label_id elementos de un formulario relacionado con un atributo</td></tr>
+<tr><td><a href="#dom_fillHtmlContent"><code>fillHtmlContent</code></a></td><td>coloca el contenido html en un contenedor visible inline</td></tr>
+<tr><td><a href="#dom_fillform"><code>fillform</code></a></td><td>coloca el contenido html en el div</td></tr>
+<tr><td><a href="#dom_assign_property_value"><code>assign_property_value</code></a></td><td>se indica el id de un elemento, se pasa un atributo a modificar y el valor que quiere que tenga</td></tr>
+<tr><td><a href="#dom_vaciarDiv"><code>vaciarDiv</code></a></td><td>vacia el contenido de un div</td></tr>
+<tr><td><a href="#dom_colocarelemento"><code>colocarelemento</code></a></td><td>coloca el elemento en el contenedor con el div indicado</td></tr>
+<tr><td><a href="#dom_show_element"><code>show_element</code></a></td><td>Muestra un elemento quitándole la clase <code>oculto</code> de IU.css.</td></tr>
+<tr><td><a href="#dom_hide_element"><code>hide_element</code></a></td><td>Oculta un elemento poniéndole la clase <code>oculto</code> de IU.css.</td></tr>
+<tr><td><a href="#dom_mostrar_error_campo"><code>mostrar_error_campo</code></a></td><td>Marca un campo con error.</td></tr>
+<tr><td><a href="#dom_mostrar_exito_campo"><code>mostrar_exito_campo</code></a></td><td>Marca un campo como correcto.</td></tr>
+<tr><td><a href="#dom_abrirModalError"><code>abrirModalError</code></a></td><td>Abre el modal de error.</td></tr>
+<tr><td><a href="#dom_cerrarModalError"><code>cerrarModalError</code></a></td><td>Cierra el modal de error.</td></tr>
+<tr><td><a href="#dom_crearSeleccionablecolumnas"><code>crearSeleccionablecolumnas</code></a></td><td>Rellena el select múltiple de columnas a mostrar.</td></tr>
+<tr><td><a href="#dom_mostrarocultarcolumnas"><code>mostrarocultarcolumnas</code></a></td><td>Muestra solo las columnas visibles de la tabla de datos (clase <code>oculto</code> en th y td).</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="dom_constructor">
+<h4><code><span class="api_nombre">new dom</span>()</code></h4>
+<p>Llama al constructor de dom_table.</p>
+</article>
+<article class="api_metodo" id="dom_hide_element_form">
+<h4><code><span class="api_nombre">hide_element_form</span>(id)</code></h4>
+<p>Oculta el id y el label_id elementos de un formulario relacionado con un atributo</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code class="api_tipo">String</code></td><td>id del atributo (se ocultan id y label_id)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_fillHtmlContent">
+<h4><code><span class="api_nombre">fillHtmlContent</span>(contenido, idcontenedor)</code></h4>
+<p>coloca el contenido html en un contenedor visible inline</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>contenido</code></td><td><code class="api_tipo">string</code></td><td>html</td></tr>
+<tr><td><code>idcontenedor</code></td><td><code class="api_tipo">string</code></td><td>id del contenedor donde colocar el contenido</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_fillform">
+<h4><code><span class="api_nombre">fillform</span>(formdata, idform)</code></h4>
+<p>coloca el contenido html en el div</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>formdata</code></td><td><code class="api_tipo">string</code></td><td>html</td></tr>
+<tr><td><code>idform</code></td><td><code class="api_tipo">string</code></td><td>id del div donde colocar el contenido</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_assign_property_value">
+<h4><code><span class="api_nombre">assign_property_value</span>(id, propiedad, valor)</code></h4>
+<p>se indica el id de un elemento, se pasa un atributo a modificar y el valor que quiere que tenga</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code class="api_tipo">String</code></td><td>id del elemento</td></tr>
+<tr><td><code>propiedad</code></td><td><code class="api_tipo">String</code></td><td>atributo HTML a modificar</td></tr>
+<tr><td><code>valor</code></td><td><code class="api_tipo">String</code></td><td>valor del atributo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_vaciarDiv">
+<h4><code><span class="api_nombre">vaciarDiv</span>(iddiv)</code></h4>
+<p>vacia el contenido de un div</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>iddiv</code></td><td><code class="api_tipo">string</code></td><td>id del un contenedor div</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_colocarelemento">
+<h4><code><span class="api_nombre">colocarelemento</span>(elemento, divdestino)</code></h4>
+<p>coloca el elemento en el contenedor con el div indicado</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>elemento</code></td><td><code class="api_tipo">object</code></td><td>elemento DOM a colocar</td></tr>
+<tr><td><code>divdestino</code></td><td><code class="api_tipo">string</code></td><td>id del contenedor donde se va colocar el elemento</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_show_element">
+<h4><code><span class="api_nombre">show_element</span>(id)</code></h4>
+<p>Muestra un elemento quitándole la clase <code>oculto</code> de IU.css.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code class="api_tipo">string</code></td><td>Id del elemento</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_hide_element">
+<h4><code><span class="api_nombre">hide_element</span>(id)</code></h4>
+<p>Oculta un elemento poniéndole la clase <code>oculto</code> de IU.css.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code class="api_tipo">string</code></td><td>Id del elemento</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_mostrar_error_campo">
+<h4><code><span class="api_nombre">mostrar_error_campo</span>(atributo, codigo)</code></h4>
+<p>Marca un campo con error: contorno rojo (clase campo_KO, también en input file) y código de error. La zona de error tiene altura fija en IU.css para que el formulario no se mueva al aparecer el mensaje. El texto del código lo pone Idioma (codigo-ES / codigo-EN).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Id del campo</td></tr>
+<tr><td><code>codigo</code></td><td><code class="api_tipo">string</code></td><td>Código de error</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_mostrar_exito_campo">
+<h4><code><span class="api_nombre">mostrar_exito_campo</span>(atributo)</code></h4>
+<p>Marca un campo como correcto: contorno verde (clase campo_OK) y sin mensaje de error.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Id del campo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_abrirModalError">
+<h4><code><span class="api_nombre">abrirModalError</span>(codigo, detalles = [], extra = null)</code></h4>
+<p>Abre el modal de error. El código se muestra como codigo-ES / codigo-EN. Opcionalmente añade una lista de detalles (p. ej. métodos que faltan) y un nodo extra (p. ej. un botón).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>codigo</code></td><td><code class="api_tipo">string</code></td><td>Código de error o clave de traducción de interfaz (si empieza por text_)</td></tr>
+<tr><td><code>detalles</code> <span class="api_opcional">opcional, por defecto <code>[</code></span></td><td><code class="api_tipo">string[]</code></td><td>] Líneas de detalle que se muestran tal cual</td></tr>
+<tr><td><code>extra</code> <span class="api_opcional">opcional, por defecto <code>null</code></span></td><td><code class="api_tipo">HTMLElement|null</code></td><td>Elemento a añadir al final</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_cerrarModalError">
+<h4><code><span class="api_nombre">cerrarModalError</span>()</code></h4>
+<p>Cierra el modal de error.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_crearSeleccionablecolumnas">
+<h4><code><span class="api_nombre">crearSeleccionablecolumnas</span>(columnasamostrar, atributos, alCambiar)</code></h4>
+<p>Rellena el select múltiple de columnas a mostrar. Al cambiar la selección llama a alCambiar con la lista de columnas seleccionadas.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>columnasamostrar</code></td><td><code class="api_tipo">string[]</code></td><td>Columnas visibles</td></tr>
+<tr><td><code>atributos</code></td><td><code class="api_tipo">string[]</code></td><td>Todas las columnas</td></tr>
+<tr><td><code>alCambiar</code></td><td><code class="api_tipo">Function</code></td><td>Función (columnasSeleccionadas: string[]) =&gt; void</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_mostrarocultarcolumnas">
+<h4><code><span class="api_nombre">mostrarocultarcolumnas</span>(columnasamostrar, atributos)</code></h4>
+<p>Muestra solo las columnas visibles de la tabla de datos (clase <code>oculto</code> en th y td).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>columnasamostrar</code></td><td><code class="api_tipo">string[]</code></td><td>Columnas a mostrar</td></tr>
+<tr><td><code>atributos</code></td><td><code class="api_tipo">string[]</code></td><td>Todas las columnas</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+</section>
+
+<section class="api_clase bordeado" id="Funciones_de_Dom_Class_js">
+<h3><code>Funciones de Dom_Class.js</code></h3>
+<p class="api_fichero">Fichero: <code>Core/Dom_Class.js</code></p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#Funciones_de_Dom_Class_js_switch_display_mode"><code>switch_display_mode</code></a></td><td>if id and mode switch the state of display of html element(id) to 'none' or 'block'/'inline' if 'on'/'off' force html element (id) to show or hide</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="Funciones_de_Dom_Class_js_switch_display_mode">
+<h4><code>function <span class="api_nombre">switch_display_mode</span>(id, mode, ponerestado=null)</code></h4>
+<p>if id and mode switch the state of display of html element(id) to 'none' or 'block'/'inline' if 'on'/'off' force html element (id) to show or hide</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td><code class="api_tipo">string</code></td><td>id of html element to show/hide</td></tr>
+<tr><td><code>mode</code></td><td><code class="api_tipo">string</code></td><td>'block'/'inline'</td></tr>
+<tr><td><code>ponerestado</code></td><td><code class="api_tipo">string</code></td><td>'on'/'off'</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+</section>
+
+<section class="api_clase bordeado" id="dom_form">
+<h3>Clase <code>dom_form</code> <span class="api_extiende">extiende <a href="#dom"><code>dom</code></a></span></h3>
+<p class="api_fichero">Fichero: <code>Core/Dom_form_Class.js</code></p>
+<p>Manipulación de formularios: crear el formulario, su botón de submit y enganchar la validación de cada campo.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#dom_form_constructor"><code>constructor</code></a></td><td>Llama al constructor de dom.</td></tr>
+<tr><td><a href="#dom_form_colocarvalidaciones"><code>colocarvalidaciones</code></a></td><td>Coloca en el formulario para cada elemento de entrada un evento (dependiente del tipo de elemento) al cual enlaza la validacion de ese campo para la accion que se le indica</td></tr>
+<tr><td><a href="#dom_form_colocarboton"><code>colocarboton</code></a></td><td>Construye un boton de submit con el icono correspondiente</td></tr>
+<tr><td><a href="#dom_form_rellenarvaloresform"><code>rellenarvaloresform</code></a></td><td>rellena cada elemento del formulario con el valor que viene en la fila</td></tr>
+<tr><td><a href="#dom_form_colocartodosreadonly"><code>colocartodosreadonly</code></a></td><td>Pone de solo lectura todos los elementos de un formulario.</td></tr>
+<tr><td><a href="#dom_form_validarsubmit"><code>validarsubmit</code></a></td><td>Traduce el resultado de una validación de submit a booleano.</td></tr>
+<tr><td><a href="#dom_form_prepararFormulario"><code>prepararFormulario</code></a></td><td>Vacía el contenedor del formulario, pone el título (clave de traducción) y crea el form.</td></tr>
+<tr><td><a href="#dom_form_colocarBotonSubmit"><code>colocarBotonSubmit</code></a></td><td>Añade el botón de submit con el icono de la acción.</td></tr>
+<tr><td><a href="#dom_form_engancharValidacion"><code>engancharValidacion</code></a></td><td>Engancha la validación de un campo al evento adecuado.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="dom_form_constructor">
+<h4><code><span class="api_nombre">new dom_form</span>()</code></h4>
+<p>Llama al constructor de dom.</p>
+</article>
+<article class="api_metodo" id="dom_form_colocarvalidaciones">
+<h4><code><span class="api_nombre">colocarvalidaciones</span>(idform, accion)</code></h4>
+<p>Coloca en el formulario para cada elemento de entrada un evento (dependiente del tipo de elemento) al cual enlaza la validacion de ese campo para la accion que se le indica</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>idform</code></td><td><code class="api_tipo">String</code></td><td>id del formulario</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">String</code></td><td>accion a realizar en el formulario</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_form_colocarboton">
+<h4><code><span class="api_nombre">colocarboton</span>(accion)</code></h4>
+<p>Construye un boton de submit con el icono correspondiente</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">String</code></td><td>accion a realizar</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_form_rellenarvaloresform">
+<h4><code><span class="api_nombre">rellenarvaloresform</span>(parametros)</code></h4>
+<p>rellena cada elemento del formulario con el valor que viene en la fila</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>parametros</code></td><td><code class="api_tipo">Object</code></td><td>el objeto con la información de la fila
+trae por cada atributo su id y su valor</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_form_colocartodosreadonly">
+<h4><code><span class="api_nombre">colocartodosreadonly</span>(idform)</code></h4>
+<p>Pone de solo lectura todos los elementos de un formulario.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>idform</code></td><td><code class="api_tipo">String</code></td><td>id del formulario en donde se van a colocar todos sus elementos a readlonly true</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_form_validarsubmit">
+<h4><code><span class="api_nombre">validarsubmit</span>(value)</code></h4>
+<p>Traduce el resultado de una validación de submit a booleano.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>value</code></td><td><code class="api_tipo">boolean|Object</code></td><td>true si es correcto u objeto con los errores si no</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si value es true; false si es un objeto</p>
+</article>
+<article class="api_metodo" id="dom_form_prepararFormulario">
+<h4><code><span class="api_nombre">prepararFormulario</span>(claveTitulo, idcontenedor = 'contenedor_IU_form')</code></h4>
+<p>Vacía el contenedor del formulario, pone el título (clave de traducción) y crea el form.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>claveTitulo</code></td><td><code class="api_tipo">string</code></td><td>Clave de traducción del título (text_titulo_form_ENTIDAD_ACCION)</td></tr>
+<tr><td><code>idcontenedor</code> <span class="api_opcional">opcional, por defecto <code>'contenedor_IU_form'</code></span></td><td><code class="api_tipo">string</code></td><td>Contenedor donde se crea el formulario</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLFormElement</code> Formulario creado (id form_iu)</p>
+</article>
+<article class="api_metodo" id="dom_form_colocarBotonSubmit">
+<h4><code><span class="api_nombre">colocarBotonSubmit</span>(formulario, accion)</code></h4>
+<p>Añade el botón de submit con el icono de la acción.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>formulario</code></td><td><code class="api_tipo">HTMLFormElement</code></td><td>Formulario</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción (ADD, EDIT, DELETE, SEARCH)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_form_engancharValidacion">
+<h4><code><span class="api_nombre">engancharValidacion</span>(control, validar)</code></h4>
+<p>Engancha la validación de un campo al evento adecuado: blur para input de texto y textarea, change para el resto (select, radio, checkbox, file). Los campos de fecha validan con los dos (al escribir y al elegir en el calendario).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>control</code></td><td><code class="api_tipo">HTMLElement</code></td><td>Control del campo</td></tr>
+<tr><td><code>validar</code></td><td><code class="api_tipo">Function</code></td><td>Función que valida el campo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+</section>
+
+<section class="api_clase bordeado" id="dom_fields">
+<h3>Clase <code>dom_fields</code> <span class="api_extiende">extiende <a href="#dom_form"><code>dom_form</code></a></span></h3>
+<p class="api_fichero">Fichero: <code>Core/Dom_fields_Class.js</code></p>
+<p>Clase de creación de campos de formulario (última de la cadena, la que instancia AbstractEntidad): cualquier tipo de campo, lectura y escritura de valores y el calendario de los campos de fecha. Todo el aspecto visual sale de IU.css.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#dom_fields_constructor"><code>constructor</code></a></td><td>Llama al constructor de dom_form.</td></tr>
+<tr><td><a href="#dom_fields_crearElementoHtml"><code>crearElementoHtml</code></a></td><td>crea un elemento del DOM y lo devuelve</td></tr>
+<tr><td><a href="#dom_fields_createInput"><code>createInput</code></a></td><td>crea un elemento input proporcionandole su nombre y su tipo</td></tr>
+<tr><td><a href="#dom_fields_fillElementValue"><code>fillElementValue</code></a></td><td>rellena el valor de un objeto simple del DOM</td></tr>
+<tr><td><a href="#dom_fields_fillElementFile"><code>fillElementFile</code></a></td><td>Rellena el valor de un objeto file para ponerselo a un elemento DOM input file</td></tr>
+<tr><td><a href="#dom_fields_crearCampo"><code>crearCampo</code></a></td><td>Crea la fila de formulario de un atributo.</td></tr>
+<tr><td><a href="#dom_fields_tipoControl"><code>tipoControl</code></a></td><td>Deduce el tipo de control a partir de la parte html de la estructura.</td></tr>
+<tr><td><a href="#dom_fields_crearControl"><code>crearControl</code></a></td><td>Crea el control editable de un atributo según su tipo.</td></tr>
+<tr><td><a href="#dom_fields_crearCampoFecha"><code>crearCampoFecha</code></a></td><td>Crea un campo de fecha que siempre muestra dd/mm/aaaa (el input date nativo muestra el formato del navegador).</td></tr>
+<tr><td><a href="#dom_fields_colocarCalendario"><code>colocarCalendario</code></a></td><td>Añade al lado de un campo de fecha el calendario.</td></tr>
+<tr><td><a href="#dom_fields_fecha_a_iso"><code>fecha_a_iso</code></a></td><td>dd/mm/aaaa -&gt; aaaa-mm-dd</td></tr>
+<tr><td><a href="#dom_fields_iso_a_fecha"><code>iso_a_fecha</code></a></td><td>aaaa-mm-dd -&gt; dd/mm/aaaa</td></tr>
+<tr><td><a href="#dom_fields_resolver_limite"><code>resolver_limite</code></a></td><td>Convierte un límite del calendario en fecha aaaa-mm-dd.</td></tr>
+<tr><td><a href="#dom_fields_activar_calendario"><code>activar_calendario</code></a></td><td>muestra el icono del calendario</td></tr>
+<tr><td><a href="#dom_fields_abrir_calendario"><code>abrir_calendario</code></a></td><td>abre el calendario en la fecha del campo, con los límites de data-min y data-max y, si la clase de la entidad lo personaliza, con sus cambios</td></tr>
+<tr><td><a href="#dom_fields_elegir_fecha_calendario"><code>elegir_fecha_calendario</code></a></td><td>pasa la fecha elegida al campo y lo valida</td></tr>
+<tr><td><a href="#dom_fields_escribirValor"><code>escribirValor</code></a></td><td>Escribe un valor en un control de cualquier tipo.</td></tr>
+<tr><td><a href="#dom_fields_leerValor"><code>leerValor</code></a></td><td>Lee el valor de un atributo del formulario sea cual sea su control.</td></tr>
+<tr><td><a href="#dom_fields_leerFicheros"><code>leerFicheros</code></a></td><td>Devuelve los ficheros elegidos en un input file (lista vacía si no es un input file).</td></tr>
+<tr><td><a href="#dom_fields_escribirFicheroPrueba"><code>escribirFicheroPrueba</code></a></td><td>Coloca en un input file un fichero simulado para los tests.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="dom_fields_constructor">
+<h4><code><span class="api_nombre">new dom_fields</span>()</code></h4>
+<p>Llama al constructor de dom_form.</p>
+</article>
+<article class="api_metodo" id="dom_fields_crearElementoHtml">
+<h4><code><span class="api_nombre">crearElementoHtml</span>(contenedor, tag, nombrecampo, valores, extra=null)</code></h4>
+<p>crea un elemento del DOM y lo devuelve</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>contenedor</code></td><td><code class="api_tipo">string</code></td><td>componente donde esta colocado o debe colocarse el elemento a tratar</td></tr>
+<tr><td><code>tag</code></td><td><code class="api_tipo">string</code></td><td>html a crear</td></tr>
+<tr><td><code>nombrecampo</code></td><td><code class="api_tipo">string</code></td><td>name e id del tag html a crear</td></tr>
+<tr><td><code>valores</code></td><td><code class="api_tipo">object</code></td><td>objeto con los valores a colocar en el tad</td></tr>
+<tr><td><code>extra</code></td><td><code class="api_tipo">object</code></td><td>objeto opcional con los valores que se consideren necesarios para crear o manipular
+ objetos hmtl</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_fields_createInput">
+<h4><code><span class="api_nombre">createInput</span>(nombre, tipo)</code></h4>
+<p>crea un elemento input proporcionandole su nombre y su tipo</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>nombre</code></td><td><code class="api_tipo">string</code></td><td>nombre el elemento input, se usa tambien como id</td></tr>
+<tr><td><code>tipo</code></td><td><code class="api_tipo">string</code></td><td>del input</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLInputElement</code> elemento input creado</p>
+</article>
+<article class="api_metodo" id="dom_fields_fillElementValue">
+<h4><code><span class="api_nombre">fillElementValue</span>(elemento, valor)</code></h4>
+<p>rellena el valor de un objeto simple del DOM</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>elemento</code></td><td><code class="api_tipo">object</code></td><td>se le pasa el objeto del DOM</td></tr>
+<tr><td><code>valor</code></td><td><code class="api_tipo">string</code></td><td>valor a colocar en el objeto DOM</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_fields_fillElementFile">
+<h4><code><span class="api_nombre">fillElementFile</span>(elemento, valores)</code></h4>
+<p>Rellena el valor de un objeto file para ponerselo a un elemento DOM input file</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>elemento</code></td><td><code class="api_tipo">*</code></td><td>elemento input file DOM</td></tr>
+<tr><td><code>valores</code></td><td><code class="api_tipo">Object</code></td><td>del fichero que se incluye en el elemento.</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_fields_crearCampo">
+<h4><code><span class="api_nombre">crearCampo</span>(formulario, atributo, html, modo, opciones, valor, antesDeAbrirCalendario = null)</code></h4>
+<p>Crea la fila de formulario de un atributo: etiqueta, control y zona de error (span_error_ATRIBUTO con un enlace error_ATRIBUTO donde se escribe el código).</p>
+<p>Tipos soportados (html.tag / html.type de la estructura):</p>
+<ul><li>input con cualquier type (text, password, number, email, file…)</li><li>fecha (type date): campo de texto dd/mm/aaaa con botón de calendario</li><li>textarea (rows, columns)</li><li>select simple o múltiple (html.multiple)</li><li>radio y checkbox: tag 'radio'/'checkbox' o input con type radio/checkbox. Con varias opciones se crea un grupo; sin opciones, un único control.</li></ul>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>formulario</code></td><td><code class="api_tipo">HTMLFormElement</code></td><td>Formulario donde se coloca</td></tr>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo (será name e id del control)</td></tr>
+<tr><td><code>html</code></td><td><code class="api_tipo">Object</code></td><td>Parte html de la estructura del atributo</td></tr>
+<tr><td><code>modo</code></td><td><code class="api_tipo">string</code></td><td>'editable', 'lectura' (se muestra como texto de solo lectura) o 'prueba' (input text para los tests)</td></tr>
+<tr><td><code>opciones</code></td><td><code class="api_tipo">Array&lt;{valor:string, texto:string}&gt;</code></td><td>Opciones para select/radio/checkbox</td></tr>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor inicial</td></tr>
+<tr><td><code>antesDeAbrirCalendario</code> <span class="api_opcional">opcional, por defecto <code>null</code></span></td><td><code class="api_tipo">Function|null</code></td><td>Solo fechas: función (calendario) que se ejecuta al abrir el calendario</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLElement</code> Control creado (o contenedor del grupo de opciones)</p>
+</article>
+<article class="api_metodo" id="dom_fields_tipoControl">
+<h4><code><span class="api_nombre">tipoControl</span>(html = {})</code></h4>
+<p>Deduce el tipo de control a partir de la parte html de la estructura.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>html</code></td><td><code class="api_tipo">Object</code></td><td>Parte html del atributo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> 'textarea', 'select', 'radio', 'checkbox', 'file' u otro type de input</p>
+</article>
+<article class="api_metodo" id="dom_fields_crearControl">
+<h4><code><span class="api_nombre">crearControl</span>(atributo, html, tipo, opciones = [])</code></h4>
+<p>Crea el control editable de un atributo según su tipo.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>html</code></td><td><code class="api_tipo">Object</code></td><td>Parte html de la estructura</td></tr>
+<tr><td><code>tipo</code></td><td><code class="api_tipo">string</code></td><td>Tipo devuelto por tipoControl</td></tr>
+<tr><td><code>opciones</code></td><td><code class="api_tipo">Array&lt;{valor:string, texto:string}&gt;</code></td><td>Opciones disponibles</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLElement</code> Control creado</p>
+</article>
+<article class="api_metodo" id="dom_fields_crearCampoFecha">
+<h4><code><span class="api_nombre">crearCampoFecha</span>(atributo)</code></h4>
+<p>Crea un campo de fecha que siempre muestra dd/mm/aaaa (el input date nativo muestra el formato del navegador). Es un input text dd/mm/aaaa con un botón que abre un calendario; al elegir un día se escribe en dd/mm/aaaa y se lanza change para validarlo. El botón y el calendario se añaden junto al campo cuando este se coloca en el formulario.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo (id del input text)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLInputElement</code> Input text de la fecha</p>
+</article>
+<article class="api_metodo" id="dom_fields_colocarCalendario">
+<h4><code><span class="api_nombre">colocarCalendario</span>(texto, config = {}, antesDeAbrir = null)</code></h4>
+<p>Añade al lado de un campo de fecha el calendario: un contenedor selector_calendario_ID (oculto hasta activar_calendario) con el botón boton_calendario_ID y el input date calendario_ID, que solo se usa para elegir el día (clase selector_fecha de IU.css). El valor que se valida y se envía es siempre el del campo de texto (dd/mm/aaaa). Los límites (html.calendario de la estructura) se guardan en data-min y data-max del calendario: así se pueden cambiar también desde personalized_form_ATRIBUTO.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>texto</code></td><td><code class="api_tipo">HTMLInputElement</code></td><td>Campo de texto de la fecha</td></tr>
+<tr><td><code>config</code> <span class="api_opcional">opcional, por defecto <code>{}</code></span></td><td><code class="api_tipo">{min:string, max:string}</code></td><td>Límites: 'hoy', 'aaaa-mm-dd' o 'dd/mm/aaaa' (vacío = sin límite)</td></tr>
+<tr><td><code>antesDeAbrir</code> <span class="api_opcional">opcional, por defecto <code>null</code></span></td><td><code class="api_tipo">Function|null</code></td><td>Función (calendario) que se ejecuta al abrirlo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_fields_fecha_a_iso">
+<h4><code><span class="api_nombre">fecha_a_iso</span>(texto)</code></h4>
+<p>dd/mm/aaaa -&gt; aaaa-mm-dd</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>texto</code></td><td><code class="api_tipo">string</code></td><td>fecha d/m/aaaa</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> fecha aaaa-mm-dd; vacia si no es valida</p>
+</article>
+<article class="api_metodo" id="dom_fields_iso_a_fecha">
+<h4><code><span class="api_nombre">iso_a_fecha</span>(iso)</code></h4>
+<p>aaaa-mm-dd -&gt; dd/mm/aaaa</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>iso</code></td><td><code class="api_tipo">string</code></td><td>fecha aaaa-mm-dd</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> fecha dd/mm/aaaa; vacia si no tiene formato aaaa-mm-dd</p>
+</article>
+<article class="api_metodo" id="dom_fields_resolver_limite">
+<h4><code><span class="api_nombre">resolver_limite</span>(limite)</code></h4>
+<p>Convierte un límite del calendario en fecha aaaa-mm-dd.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>limite</code></td><td><code class="api_tipo">string</code></td><td>'hoy', fecha aaaa-mm-dd, fecha dd/mm/aaaa o vacío</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> fecha aaaa-mm-dd; vacia si no hay límite</p>
+</article>
+<article class="api_metodo" id="dom_fields_activar_calendario">
+<h4><code><span class="api_nombre">activar_calendario</span>(idcampo)</code></h4>
+<p>muestra el icono del calendario</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>idcampo</code></td><td><code class="api_tipo">string</code></td><td>id del campo de fecha</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_fields_abrir_calendario">
+<h4><code><span class="api_nombre">abrir_calendario</span>(idcampo)</code></h4>
+<p>abre el calendario en la fecha del campo, con los límites de data-min y data-max y, si la clase de la entidad lo personaliza, con sus cambios</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>idcampo</code></td><td><code class="api_tipo">string</code></td><td>id del campo de fecha</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_fields_elegir_fecha_calendario">
+<h4><code><span class="api_nombre">elegir_fecha_calendario</span>(idcampo)</code></h4>
+<p>pasa la fecha elegida al campo y lo valida</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>idcampo</code></td><td><code class="api_tipo">string</code></td><td>id del campo de fecha</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_fields_escribirValor">
+<h4><code><span class="api_nombre">escribirValor</span>(control, valor)</code></h4>
+<p>Escribe un valor en un control de cualquier tipo. Para grupos y select múltiple acepta un array o una cadena separada por comas.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>control</code></td><td><code class="api_tipo">HTMLElement</code></td><td>Control (o contenedor de grupo)</td></tr>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor a escribir</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="dom_fields_leerValor">
+<h4><code><span class="api_nombre">leerValor</span>(atributo)</code></h4>
+<p>Lee el valor de un atributo del formulario sea cual sea su control.</p>
+<ul><li>grupo o select múltiple: valores marcados separados por comas</li><li>checkbox/radio simple: su value si está marcado, '' si no</li><li>file: el nombre del primer fichero ('' si no hay)</li></ul>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Id del control</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Valor</p>
+</article>
+<article class="api_metodo" id="dom_fields_leerFicheros">
+<h4><code><span class="api_nombre">leerFicheros</span>(atributo)</code></h4>
+<p>Devuelve los ficheros elegidos en un input file (lista vacía si no es un input file).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Id del input file</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">FileList|File[]</code> Ficheros</p>
+</article>
+<article class="api_metodo" id="dom_fields_escribirFicheroPrueba">
+<h4><code><span class="api_nombre">escribirFicheroPrueba</span>(atributo, datos)</code></h4>
+<p>Coloca en un input file un fichero simulado para los tests.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Id del input file</td></tr>
+<tr><td><code>datos</code></td><td><code class="api_tipo">{format_name_file:string, type_file:string, max_size_file:number}|null</code></td><td>Nombre, tipo y tamaño (null = sin fichero)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+</section>
+
+<section class="api_clase bordeado" id="Validations">
+<h3>Clase <code>Validations</code></h3>
+<p class="api_fichero">Fichero: <code>Core/Validations_Class.js</code></p>
+<p>Clase de validaciones generales.</p>
+<p>Las validaciones trabajan sobre el valor (o la lista de ficheros) y no sobre el id de un elemento del DOM. Así sirven igual para cualquier tipo de campo (input, textarea, select, radio, checkbox) y para los tests. Son las validaciones estándar que aparecen en las estructuras.</p>
+<p>Cada validación devuelve true si el valor es correcto y false si no.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#Validations_constructor"><code>constructor</code></a></td><td>Define el orden en que se aplican las validaciones.</td></tr>
+<tr><td><a href="#Validations_min_size"><code>min_size</code></a></td><td>Comprueba la longitud mínima.</td></tr>
+<tr><td><a href="#Validations_max_size"><code>max_size</code></a></td><td>Comprueba la longitud máxima.</td></tr>
+<tr><td><a href="#Validations_format"><code>format</code></a></td><td>Comprueba una expresión regular (en la estructura se llama exp_reg).</td></tr>
+<tr><td><a href="#Validations_exp_reg"><code>exp_reg</code></a></td><td>Alias de format con el nombre de la regla de la estructura.</td></tr>
+<tr><td><a href="#Validations_exist_file"><code>exist_file</code></a></td><td>Comprueba que se ha elegido al menos un fichero.</td></tr>
+<tr><td><a href="#Validations_max_size_file"><code>max_size_file</code></a></td><td>Comprueba el tamaño máximo del fichero.</td></tr>
+<tr><td><a href="#Validations_type_file"><code>type_file</code></a></td><td>Comprueba el tipo MIME del fichero.</td></tr>
+<tr><td><a href="#Validations_format_name_file"><code>format_name_file</code></a></td><td>Comprueba el nombre del fichero con una expresión regular.</td></tr>
+<tr><td><a href="#Validations_codigoRegla"><code>codigoRegla</code></a></td><td>Devuelve el código de error de una regla de la estructura (el último elemento del array).</td></tr>
+<tr><td><a href="#Validations_parametroRegla"><code>parametroRegla</code></a></td><td>Devuelve el parámetro de una regla de la estructura.</td></tr>
+<tr><td><a href="#Validations_ejecutarRegla"><code>ejecutarRegla</code></a></td><td>Ejecuta una regla estándar sobre un valor.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="Validations_constructor">
+<h4><code><span class="api_nombre">new Validations</span>()</code></h4>
+<p>Define el orden en que se aplican las validaciones.</p>
+</article>
+<article class="api_metodo" id="Validations_min_size">
+<h4><code><span class="api_nombre">min_size</span>(valor, minsize)</code></h4>
+<p>Comprueba la longitud mínima.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor del campo</td></tr>
+<tr><td><code>minsize</code></td><td><code class="api_tipo">number</code></td><td>Longitud mínima</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si la longitud es &gt;= minsize</p>
+</article>
+<article class="api_metodo" id="Validations_max_size">
+<h4><code><span class="api_nombre">max_size</span>(valor, maxsize)</code></h4>
+<p>Comprueba la longitud máxima.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor del campo</td></tr>
+<tr><td><code>maxsize</code></td><td><code class="api_tipo">number</code></td><td>Longitud máxima</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si la longitud es &lt;= maxsize</p>
+</article>
+<article class="api_metodo" id="Validations_format">
+<h4><code><span class="api_nombre">format</span>(valor, exprreg)</code></h4>
+<p>Comprueba una expresión regular (en la estructura se llama exp_reg).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor del campo</td></tr>
+<tr><td><code>exprreg</code></td><td><code class="api_tipo">string</code></td><td>Expresión regular</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si el valor cumple la expresión</p>
+</article>
+<article class="api_metodo" id="Validations_exp_reg">
+<h4><code><span class="api_nombre">exp_reg</span>(valor, exprreg)</code></h4>
+<p>Alias de format con el nombre de la regla de la estructura.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor del campo</td></tr>
+<tr><td><code>exprreg</code></td><td><code class="api_tipo">string</code></td><td>Expresión regular</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si el valor cumple la expresión</p>
+</article>
+<article class="api_metodo" id="Validations_exist_file">
+<h4><code><span class="api_nombre">exist_file</span>(ficheros)</code></h4>
+<p>Comprueba que se ha elegido al menos un fichero.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>ficheros</code></td><td><code class="api_tipo">FileList|File[]</code></td><td>Ficheros del input file</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si hay fichero</p>
+</article>
+<article class="api_metodo" id="Validations_max_size_file">
+<h4><code><span class="api_nombre">max_size_file</span>(ficheros, maxsize)</code></h4>
+<p>Comprueba el tamaño máximo del fichero.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>ficheros</code></td><td><code class="api_tipo">FileList|File[]</code></td><td>Ficheros del input file</td></tr>
+<tr><td><code>maxsize</code></td><td><code class="api_tipo">number</code></td><td>Tamaño máximo en bytes</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si no hay fichero o si su tamaño es &lt;= maxsize</p>
+</article>
+<article class="api_metodo" id="Validations_type_file">
+<h4><code><span class="api_nombre">type_file</span>(ficheros, tipos)</code></h4>
+<p>Comprueba el tipo MIME del fichero.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>ficheros</code></td><td><code class="api_tipo">FileList|File[]</code></td><td>Ficheros del input file</td></tr>
+<tr><td><code>tipos</code></td><td><code class="api_tipo">string|string[]</code></td><td>Tipo o lista de tipos permitidos</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si no hay fichero o si su tipo está permitido</p>
+</article>
+<article class="api_metodo" id="Validations_format_name_file">
+<h4><code><span class="api_nombre">format_name_file</span>(ficheros, exprreg)</code></h4>
+<p>Comprueba el nombre del fichero con una expresión regular.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>ficheros</code></td><td><code class="api_tipo">FileList|File[]</code></td><td>Ficheros del input file</td></tr>
+<tr><td><code>exprreg</code></td><td><code class="api_tipo">string</code></td><td>Expresión regular del nombre</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si no hay fichero o si el nombre cumple la expresión</p>
+</article>
+<article class="api_metodo" id="Validations_codigoRegla">
+<h4><code><span class="api_nombre">codigoRegla</span>(definicion)</code></h4>
+<p>Devuelve el código de error de una regla de la estructura (el último elemento del array).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>definicion</code></td><td><code class="api_tipo">Array</code></td><td>Definición de la regla, p. ej. [45, 'nombre_max_size_KO']</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Código de error</p>
+</article>
+<article class="api_metodo" id="Validations_parametroRegla">
+<h4><code><span class="api_nombre">parametroRegla</span>(regla, definicion)</code></h4>
+<p>Devuelve el parámetro de una regla de la estructura. Admite los dos formatos usados:</p>
+<ul><li>simple: [valor, codigo]</li><li>de ficheros: [{max_size_file: n}, {type_file: t}, {format_name_file: r}, codigo] (se toma el objeto cuya clave coincide con la regla)</li></ul>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>regla</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la regla (min_size, type_file…)</td></tr>
+<tr><td><code>definicion</code></td><td><code class="api_tipo">Array</code></td><td>Definición de la regla</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">*</code> Parámetro de la regla</p>
+</article>
+<article class="api_metodo" id="Validations_ejecutarRegla">
+<h4><code><span class="api_nombre">ejecutarRegla</span>(regla, definicion, valor)</code></h4>
+<p>Ejecuta una regla estándar sobre un valor.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>regla</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la regla</td></tr>
+<tr><td><code>definicion</code></td><td><code class="api_tipo">Array</code></td><td>Definición de la regla en la estructura</td></tr>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor del campo (texto) o lista de ficheros (para reglas *_file)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si se cumple</p>
+</article>
+</section>
+
+<section class="api_clase bordeado" id="ExternalAccess">
+<h3>Clase <code>ExternalAccess</code></h3>
+<p class="api_fichero">Fichero: <code>Core/ExternalAccess_class.js</code></p>
+<p>Acceso al back: envía las peticiones de las entidades al servidor.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#ExternalAccess_constructor"><code>constructor</code></a></td><td>No necesita ninguna configuración.</td></tr>
+<tr><td><a href="#ExternalAccess_peticionBackGeneral"><code>peticionBackGeneral</code></a></td><td>Envía por POST (ajax) una petición al back con los datos de un formulario y/o datos sueltos, añadiendo el controlador (entidad) y la acción a realizar.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="ExternalAccess_constructor">
+<h4><code><span class="api_nombre">new ExternalAccess</span>()</code></h4>
+<p>No necesita ninguna configuración.</p>
+</article>
+<article class="api_metodo" id="ExternalAccess_peticionBackGeneral">
+<h4><code><span class="api_nombre">peticionBackGeneral</span>(formulario, controlador, action, datosextra=null)</code></h4>
+<p>Envía por POST (ajax) una petición al back con los datos de un formulario y/o datos sueltos, añadiendo el controlador (entidad) y la acción a realizar. Si la petición falla, muestra un alert con el estado HTTP y la promesa no se resuelve.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>formulario</code></td><td><code class="api_tipo">string</code></td><td>Id del formulario cuyos campos se envían ('' para no enviar ninguno)</td></tr>
+<tr><td><code>controlador</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la entidad del back (rol, usuario, persona…)</td></tr>
+<tr><td><code>action</code></td><td><code class="api_tipo">string</code></td><td>Acción a realizar (ADD, EDIT, DELETE, SEARCH…)</td></tr>
+<tr><td><code>datosextra</code> <span class="api_opcional">opcional, por defecto <code>null</code></span></td><td><code class="api_tipo">Object|null</code></td><td>Datos adicionales {clave: valor} (valores o ficheros File)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Object&gt;</code> Respuesta del back ({ok, code, resource})</p>
+</article>
+</section>
+
+<section class="api_clase bordeado" id="Test_entidad">
+<h3>Clase <code>Test_entidad</code></h3>
+<p class="api_fichero">Fichero: <code>Core/Test_Entidad_Class.js</code></p>
+<p>Tests de las validaciones de una entidad.</p>
+<p>Junta dos fuentes de pruebas: 1. Pruebas automáticas de las validaciones estándar, generadas a partir de la estructura (min_size, max_size, exp_reg y las de fichero), para que cualquier entidad nueva tenga tests. 2. Pruebas del fichero app/ENTIDAD/ENTIDAD_tests.js, si existe (variables ENTIDAD_def_tests y ENTIDAD_pruebas, mismo formato que en la ET2).</p>
+<p>Cada prueba construye el formulario de su acción en modo prueba, escribe el valor, llama a entidad.validarCampo(accion, atributo) y compara con el resultado esperado.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#Test_entidad_constructor"><code>constructor</code></a></td><td>Crea una instancia de Test_entidad.</td></tr>
+<tr><td><a href="#Test_entidad_ejecutar"><code>ejecutar</code></a></td><td>Genera y ejecuta todas las pruebas y muestra la tabla de resultados.</td></tr>
+<tr><td><a href="#Test_entidad_generarAutomaticas"><code>generarAutomaticas</code></a></td><td>Genera pruebas de las validaciones estándar de cada atributo y acción de la estructura.</td></tr>
+<tr><td><a href="#Test_entidad_pruebasTexto"><code>pruebasTexto</code></a></td><td>Pruebas de un campo de texto.</td></tr>
+<tr><td><a href="#Test_entidad_buscarValor"><code>buscarValor</code></a></td><td>Busca un valor de longitud entre min y max que cumpla una condición, probando valores típicos y repeticiones de caracteres habituales.</td></tr>
+<tr><td><a href="#Test_entidad_pruebasFichero"><code>pruebasFichero</code></a></td><td>Pruebas de un input file.</td></tr>
+<tr><td><a href="#Test_entidad_leerFichero"><code>leerFichero</code></a></td><td>Carga (si existe) el fichero de tests de la entidad y convierte sus pruebas.</td></tr>
+<tr><td><a href="#Test_entidad_ejecutarPrueba"><code>ejecutarPrueba</code></a></td><td>Ejecuta una prueba.</td></tr>
+<tr><td><a href="#Test_entidad_mostrar"><code>mostrar</code></a></td><td>Presenta los resultados en el modal de tests, Div_IU_test (filas incorrectas en rojo).</td></tr>
+<tr><td><a href="#Test_entidad_describirValor"><code>describirValor</code></a></td><td>Texto legible del valor de una prueba (los valores largos se resumen).</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="Test_entidad_constructor">
+<h4><code><span class="api_nombre">new Test_entidad</span>(entidad)</code></h4>
+<p>Crea una instancia de <code>Test_entidad</code>.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>entidad</code></td><td><code class="api_tipo">AbstractEntidad</code></td><td>Entidad a probar</td></tr>
+</tbody>
+</table>
+</article>
+<article class="api_metodo" id="Test_entidad_ejecutar">
+<h4><code>async <span class="api_nombre">ejecutar</span>()</code></h4>
+<p>Genera y ejecuta todas las pruebas y muestra la tabla de resultados.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Array&lt;Object&gt;&gt;</code> Resultados</p>
+</article>
+<article class="api_metodo" id="Test_entidad_generarAutomaticas">
+<h4><code><span class="api_nombre">generarAutomaticas</span>()</code></h4>
+<p>Genera pruebas de las validaciones estándar de cada atributo y acción de la estructura.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Array&lt;Object&gt;</code> Pruebas {origen, atributo, accion, regla, valor, esperado}</p>
+</article>
+<article class="api_metodo" id="Test_entidad_pruebasTexto">
+<h4><code><span class="api_nombre">pruebasTexto</span>(atributo, accion, reglas)</code></h4>
+<p>Pruebas de un campo de texto: tamaño mínimo, tamaño máximo, formato y un valor correcto.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Atributo</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+<tr><td><code>reglas</code></td><td><code class="api_tipo">Object</code></td><td>Reglas de la acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Array&lt;Object&gt;</code> Pruebas {regla, valor, esperado}</p>
+</article>
+<article class="api_metodo" id="Test_entidad_buscarValor">
+<h4><code><span class="api_nombre">buscarValor</span>(min, max, condicion, tipo = 'text')</code></h4>
+<p>Busca un valor de longitud entre min y max que cumpla una condición, probando valores típicos y repeticiones de caracteres habituales.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>min</code></td><td><code class="api_tipo">number</code></td><td>Longitud mínima</td></tr>
+<tr><td><code>max</code></td><td><code class="api_tipo">number</code></td><td>Longitud máxima</td></tr>
+<tr><td><code>condicion</code></td><td><code class="api_tipo">Function</code></td><td>(valor) =&gt; boolean</td></tr>
+<tr><td><code>tipo</code> <span class="api_opcional">opcional, por defecto <code>'text'</code></span></td><td><code class="api_tipo">string</code></td><td>Tipo de control (para probar primero valores típicos)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string|null</code> Valor encontrado o null</p>
+</article>
+<article class="api_metodo" id="Test_entidad_pruebasFichero">
+<h4><code><span class="api_nombre">pruebasFichero</span>(atributo, accion, reglas)</code></h4>
+<p>Pruebas de un input file: sin fichero, tamaño, tipo, nombre y un fichero correcto.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Atributo</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+<tr><td><code>reglas</code></td><td><code class="api_tipo">Object</code></td><td>Reglas de la acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Array&lt;Object&gt;</code> Pruebas {regla, valor, esperado} (valor: {format_name_file, type_file, max_size_file} o null)</p>
+</article>
+<article class="api_metodo" id="Test_entidad_leerFichero">
+<h4><code>async <span class="api_nombre">leerFichero</span>()</code></h4>
+<p>Carga (si existe) el fichero de tests de la entidad y convierte sus pruebas. Formato de ENTIDAD_pruebas: [entidad, atributo, nº def, nº prueba, accion, {atributo: valor}, esperado] Formato de ENTIDAD_def_tests: [entidad, atributo, tipo, nº def, descripción, regla, accion, esperado, mensaje]</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Array&lt;Object&gt;&gt;</code> Pruebas {origen, atributo, accion, regla, valor, esperado}</p>
+</article>
+<article class="api_metodo" id="Test_entidad_ejecutarPrueba">
+<h4><code><span class="api_nombre">ejecutarPrueba</span>(prueba, numero)</code></h4>
+<p>Ejecuta una prueba: formulario en modo prueba, valor, validación y comparación.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>prueba</code></td><td><code class="api_tipo">Object</code></td><td>Prueba</td></tr>
+<tr><td><code>numero</code></td><td><code class="api_tipo">number</code></td><td>Número de la prueba</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object</code> Resultado (prueba + obtenido + estado)</p>
+</article>
+<article class="api_metodo" id="Test_entidad_mostrar">
+<h4><code><span class="api_nombre">mostrar</span>(resultados)</code></h4>
+<p>Presenta los resultados en el modal de tests, Div_IU_test (filas incorrectas en rojo).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>resultados</code></td><td><code class="api_tipo">Array&lt;Object&gt;</code></td><td>Resultados</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="Test_entidad_describirValor">
+<h4><code><span class="api_nombre">describirValor</span>(valor)</code></h4>
+<p>Texto legible del valor de una prueba (los valores largos se resumen).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor de la prueba</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Descripción</p>
+</article>
+</section>
+</section>
+
+<section class="api_grupo" id="grupo_Idioma">
+<h2>Idioma</h2>
+<section class="api_clase bordeado" id="Funciones_de_idioma_js">
+<h3><code>Funciones de idioma.js</code></h3>
+<p class="api_fichero">Fichero: <code>locale/idioma.js</code></p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#Funciones_de_idioma_js_setLang"><code>setLang</code></a></td><td>funcion de idioma Si no hay idioma establecido lo establece por defecto crea la cookie del idioma seleccionado carga la variable de traducciones correspondiente al idioma seleccionado recorre todos los elementos buscando un class que exista en las traducciones para aplicar el texto de idioma</td></tr>
+<tr><td><a href="#Funciones_de_idioma_js_cambiarLang"><code>cambiarLang</code></a></td><td>Cambia el idioma.</td></tr>
+<tr><td><a href="#Funciones_de_idioma_js_setCookie"><code>setCookie</code></a></td><td>Guarda una cookie con el nombre y el valor indicados.</td></tr>
+<tr><td><a href="#Funciones_de_idioma_js_getCookie"><code>getCookie</code></a></td><td>Lee el valor de una cookie.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="Funciones_de_idioma_js_setLang">
+<h4><code>function <span class="api_nombre">setLang</span>(lang='')</code></h4>
+<p>funcion de idioma Si no hay idioma establecido lo establece por defecto crea la cookie del idioma seleccionado carga la variable de traducciones correspondiente al idioma seleccionado recorre todos los elementos buscando un class que exista en las traducciones para aplicar el texto de idioma</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>lang</code></td><td><code class="api_tipo">String</code></td><td>Indicación del idioma mediante dos letras (ES, EN, GA..)</td></tr>
+</tbody>
+</table>
+</article>
+<article class="api_metodo" id="Funciones_de_idioma_js_cambiarLang">
+<h4><code>function <span class="api_nombre">cambiarLang</span>(lang)</code></h4>
+<p>Cambia el idioma: guarda la cookie <code>lang</code> y recarga la página para que se aplique.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>lang</code></td><td><code class="api_tipo">string</code></td><td>Idioma mediante dos letras (ES, EN…)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="Funciones_de_idioma_js_setCookie">
+<h4><code>function <span class="api_nombre">setCookie</span>(name, value, days)</code></h4>
+<p>Guarda una cookie con el nombre y el valor indicados.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la cookie</td></tr>
+<tr><td><code>value</code></td><td><code class="api_tipo">string</code></td><td>Valor de la cookie</td></tr>
+<tr><td><code>days</code></td><td><code class="api_tipo">number</code></td><td>Días que dura la cookie (si no se indica, dura hasta cerrar el navegador)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="Funciones_de_idioma_js_getCookie">
+<h4><code>function <span class="api_nombre">getCookie</span>(name)</code></h4>
+<p>Lee el valor de una cookie.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la cookie</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string|null</code> Valor de la cookie; null si no existe</p>
+</article>
+</section>
+
+<section class="api_clase bordeado" id="idioma">
+<h3>Objeto <code>idioma</code></h3>
+<p class="api_fichero">Fichero: <code>locale/idioma.js</code></p>
+<p>Utilidades de idioma que usan las clases de Core.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#idioma_actual"><code>actual</code></a></td><td>Idioma activo según las traducciones cargadas por setLang.</td></tr>
+<tr><td><a href="#idioma_textoError"><code>textoError</code></a></td><td>Texto de un código de error.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="idioma_actual">
+<h4><code><span class="api_nombre">actual</span>()</code></h4>
+<p>Idioma activo según las traducciones cargadas por setLang.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> 'ES' o 'EN'</p>
+</article>
+<article class="api_metodo" id="idioma_textoError">
+<h4><code><span class="api_nombre">textoError</span>(codigo)</code></h4>
+<p>Texto de un código de error: su traducción si existe; si no, codigo-ES / codigo-EN.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>codigo</code></td><td><code class="api_tipo">string</code></td><td>Código de error</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Texto a mostrar</p>
+</article>
+</section>
+</section>
+
+<section class="api_grupo" id="grupo_Entidades_app_">
+<h2>Entidades (app)</h2>
+<section class="api_clase bordeado" id="persona">
+<h3>Clase <code>persona</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
+<p class="api_fichero">Fichero: <code>app/persona/persona_Class.js</code></p>
+<p>Entidad <code>persona</code>.</p>
+<p>La tabla, los formularios y las validaciones estándar salen de la estructura (persona_estructura.js). Esta clase añade:</p>
+<ul><li>las columnas visibles por defecto y cómo se muestra la foto;</li><li>el select de dni: en ADD solo los usuarios que aún no son persona;</li><li>las validaciones personalized de dni, fechaNacimiento_persona y telefono_persona;</li><li>un enlace a la foto actual en los formularios.</li></ul>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#persona_configurar"><code>configurar</code></a></td><td>Columnas visibles al principio y columnas que se muestran transformadas.</td></tr>
+<tr><td><a href="#persona_cambiarmostrarespecial"><code>cambiarmostrarespecial</code></a></td><td>La foto se muestra como enlace al fichero (la fecha ya la muestra AbstractEntidad como dd/mm/aaaa).</td></tr>
+<tr><td><a href="#persona_opcionesForaneas"><code>opcionesForaneas</code></a></td><td>Opciones del select de dni.</td></tr>
+<tr><td><a href="#persona_personalized_form_foto_persona"><code>personalized_form_foto_persona</code></a></td><td>Añade al campo foto_persona un enlace al fichero actual (EDIT, DELETE, SHOWCURRENT).</td></tr>
+<tr><td><a href="#persona_personalized_dni"><code>personalized_dni</code></a></td><td>Validación personalized de <code>dni</code> (ADD).</td></tr>
+<tr><td><a href="#persona_personalized_fechaNacimiento_persona"><code>personalized_fechaNacimiento_persona</code></a></td><td>Validación personalized de <code>fechaNacimiento_persona</code>.</td></tr>
+<tr><td><a href="#persona_personalized_telefono_persona"><code>personalized_telefono_persona</code></a></td><td>Validación personalized de <code>telefono_persona</code>.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="persona_configurar">
+<h4><code><span class="api_nombre">configurar</span>()</code></h4>
+<p>Columnas visibles al principio y columnas que se muestran transformadas.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="persona_cambiarmostrarespecial">
+<h4><code><span class="api_nombre">cambiarmostrarespecial</span>(columna, valor)</code></h4>
+<p>La foto se muestra como enlace al fichero (la fecha ya la muestra AbstractEntidad como dd/mm/aaaa).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>columna</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la columna</td></tr>
+<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor de la tupla</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> HTML a mostrar</p>
+</article>
+<article class="api_metodo" id="persona_opcionesForaneas">
+<h4><code>async <span class="api_nombre">opcionesForaneas</span>(atributo, accion = null)</code></h4>
+<p>Opciones del select de dni: los usuarios del back. En ADD se quitan los que ya son persona. Guarda los DNI ofrecidos para la validación personalized_dni.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code> <span class="api_opcional">opcional, por defecto <code>null</code></span></td><td><code class="api_tipo">string|null</code></td><td>Acción del formulario (null = para la tabla)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Array&lt;{valor:string, texto:string}&gt;&gt;</code> Opciones</p>
+</article>
+<article class="api_metodo" id="persona_personalized_form_foto_persona">
+<h4><code><span class="api_nombre">personalized_form_foto_persona</span>(control, accion, fila)</code></h4>
+<p>Añade al campo foto_persona un enlace al fichero actual (EDIT, DELETE, SHOWCURRENT).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>control</code></td><td><code class="api_tipo">HTMLElement</code></td><td>Campo foto_persona</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+<tr><td><code>fila</code></td><td><code class="api_tipo">Object|null</code></td><td>Tupla</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+</article>
+<article class="api_metodo" id="persona_personalized_dni">
+<h4><code><span class="api_nombre">personalized_dni</span>(valor, accion)</code></h4>
+<p>Validación personalized de <code>dni</code> (ADD): el DNI debe ser de un usuario que aún no es persona. Si la lista no se ha cargado (p. ej. en los tests) no se puede comprobar y se da por buena.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">string</code></td><td>DNI elegido</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si está disponible</p>
+</article>
+<article class="api_metodo" id="persona_personalized_fechaNacimiento_persona">
+<h4><code><span class="api_nombre">personalized_fechaNacimiento_persona</span>(valor, accion)</code></h4>
+<p>Validación personalized de <code>fechaNacimiento_persona</code>: la fecha (dd/mm/aaaa) debe existir y no puede ser futura.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">string</code></td><td>Fecha dd/mm/aaaa</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">true|false|string</code> true; false si la fecha no existe; 'fechaNacimiento_persona_future_KO' si es futura</p>
+</article>
+<article class="api_metodo" id="persona_personalized_telefono_persona">
+<h4><code><span class="api_nombre">personalized_telefono_persona</span>(valor, accion)</code></h4>
+<p>Validación personalized de <code>telefono_persona</code>: número español (empieza por 6, 7 o 9).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">string</code></td><td>Teléfono (9 cifras; el formato ya lo comprueba exp_reg)</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si empieza por 6, 7 o 9</p>
+</article>
+</section>
+
+<section class="api_clase bordeado" id="usuario">
+<h3>Clase <code>usuario</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
+<p class="api_fichero">Fichero: <code>app/usuario/usuario_Class.js</code></p>
+<p>Entidad <code>usuario</code>.</p>
+<p>La tabla, los formularios y las validaciones estándar salen de la estructura (usuario_estructura.js). El select de id_rol se rellena con los roles del back porque la estructura lo declara como clave foránea de rol. Esta clase solo añade la validación personalized del DNI.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#usuario_personalized_dni"><code>personalized_dni</code></a></td><td>Validación personalized de <code>dni</code>.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="usuario_personalized_dni">
+<h4><code><span class="api_nombre">personalized_dni</span>(valor, accion)</code></h4>
+<p>Validación personalized de <code>dni</code>: la letra debe corresponder al número.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>valor</code></td><td><code class="api_tipo">string</code></td><td>DNI (8 cifras y una letra; el formato ya lo comprueba exp_reg)</td></tr>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si la letra es correcta</p>
+</article>
+</section>
+</section>
+
+	</main>
+
+	<footer class="bordeado"><span>ET3 · Interfaces de Usuario · IU262711</span></footer>
+
+</body>
+
 </html>

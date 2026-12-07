@@ -3,7 +3,7 @@
  *
  * La tabla, los formularios y las validaciones estándar salen de la estructura
  * (persona_estructura.js). Esta clase añade:
- *  - las columnas visibles por defecto y cómo se muestran la foto y la fecha;
+ *  - las columnas visibles por defecto y cómo se muestra la foto;
  *  - el select de dni: en ADD solo los usuarios que aún no son persona;
  *  - las validaciones personalized de dni, fechaNacimiento_persona y telefono_persona;
  *  - un enlace a la foto actual en los formularios.
@@ -21,7 +21,7 @@ class persona extends AbstractEntidad {
 		/** DNI que se pueden elegir en el formulario abierto (null si no se han cargado). @type {Set<string>|null} */
 		this.dnisDisponibles = null;
 		this.columnasamostrar = ['dni', 'nombre_persona', 'foto_persona'];
-		this.mostrarespecial = [...this.mostrarespecial, 'foto_persona', 'fechaNacimiento_persona'];
+		this.mostrarespecial = [...this.mostrarespecial, 'foto_persona'];
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -29,7 +29,7 @@ class persona extends AbstractEntidad {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * La foto se muestra como enlace al fichero y la fecha como dd/mm/aaaa.
+	 * La foto se muestra como enlace al fichero (la fecha ya la muestra AbstractEntidad como dd/mm/aaaa).
 	 * @param {string} columna Nombre de la columna
 	 * @param {*} valor Valor de la tupla
 	 * @returns {string} HTML a mostrar
@@ -46,8 +46,6 @@ class persona extends AbstractEntidad {
 				enlace.textContent = valor;
 				return enlace.outerHTML;
 			}
-			case 'fechaNacimiento_persona':
-				return this.escaparHTML(this.fechaADDMMAAAA(valor));
 			default:
 				return super.cambiarmostrarespecial(columna, valor);
 		}
@@ -56,18 +54,6 @@ class persona extends AbstractEntidad {
 	/* ------------------------------------------------------------------ */
 	/* Formularios                                                         */
 	/* ------------------------------------------------------------------ */
-
-	/**
-	 * La fecha de nacimiento se escribe en el formulario como dd/mm/aaaa aunque el back la devuelva aaaa-mm-dd.
-	 * @param {string} atributo Nombre del atributo
-	 * @param {Object|null} fila Tupla (null en ADD/SEARCH)
-	 * @param {string} modo Modo del campo
-	 * @returns {*} Valor inicial
-	 */
-	valorInicial(atributo, fila, modo) {
-		const valor = super.valorInicial(atributo, fila, modo);
-		return atributo === 'fechaNacimiento_persona' && valor !== null ? this.fechaADDMMAAAA(valor) : valor;
-	}
 
 	/**
 	 * Opciones del select de dni: los usuarios del back. En ADD se quitan los que ya son persona.
