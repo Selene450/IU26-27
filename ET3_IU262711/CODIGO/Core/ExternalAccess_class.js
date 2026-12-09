@@ -17,7 +17,7 @@ class ExternalAccess{
      * @param {string} formulario Id del formulario cuyos campos se envían ('' para no enviar ninguno)
      * @param {string} controlador Nombre de la entidad del back (rol, usuario, persona…)
      * @param {string} action Acción a realizar (ADD, EDIT, DELETE, SEARCH…)
-     * @param {Object|null} [datosextra=null] Datos adicionales {clave: valor} (valores o ficheros File)
+     * @param {Object|null} [datosextra=null] Datos adicionales {clave: valor}, incluyendo arrays y ficheros File
      * @returns {Promise<Object>} Respuesta del back ({ok, code, resource})
      */
     peticionBackGeneral(formulario, controlador, action, datosextra=null){
@@ -38,7 +38,14 @@ class ExternalAccess{
         if (datosextra==null){}
         else{
             for(var clave in datosextra){
-                datos.append(clave, datosextra[clave]);
+                const valor = datosextra[clave];
+                if (Array.isArray(valor)) {
+                    for (const elemento of valor) {
+                        datos.append(clave + '[]', elemento);
+                    }
+                } else {
+                    datos.append(clave, valor);
+                }
             }
         }
         

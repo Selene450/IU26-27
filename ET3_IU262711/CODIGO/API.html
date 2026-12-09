@@ -22,11 +22,11 @@
 
 	<nav id="api_indice" class="bordeado">
 		<h2>Índice</h2>
-		<p>13 clases y grupos de funciones, 149 métodos documentados.</p>
+		<p>15 clases y grupos de funciones, 158 métodos documentados.</p>
 		<ul>
 <li><a href="#grupo_Clase_general">Clase general</a>
 <ul>
-<li><a href="#Gestor"><code>Gestor</code></a> <span class="api_cuenta">10</span></li>
+<li><a href="#Gestor"><code>Gestor</code></a> <span class="api_cuenta">12</span></li>
 </ul>
 </li>
 <li><a href="#grupo_Base">Base</a>
@@ -53,7 +53,9 @@
 </li>
 <li><a href="#grupo_Entidades_app_">Entidades (app)</a>
 <ul>
+<li><a href="#funcionalidad_accion"><code>funcionalidad_accion</code></a> <span class="api_cuenta">4</span></li>
 <li><a href="#persona"><code>persona</code></a> <span class="api_cuenta">8</span></li>
+<li><a href="#rolaccionfuncionalidad"><code>rolaccionfuncionalidad</code></a> <span class="api_cuenta">3</span></li>
 <li><a href="#usuario"><code>usuario</code></a> <span class="api_cuenta">1</span></li>
 </ul>
 </li>
@@ -70,6 +72,65 @@
 			Las clases de entidad de <code>app/</code> extienden <code>AbstractEntidad</code>.</p>
 		</section>
 
+		<section class="api_grupo bordeado" id="api_flujograma">
+			<h2>Flujograma de la aplicación</h2>
+			<svg viewBox="0 0 640 430" width="100%" role="img" aria-label="Flujograma de carga de entidades" font-family="sans-serif" font-size="13" text-anchor="middle">
+				<defs><marker id="fl" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+				<g fill="#eef" stroke="#333">
+					<rect x="190" y="5" width="260" height="40" rx="8"/><rect x="190" y="75" width="260" height="40" rx="8"/>
+					<rect x="190" y="145" width="260" height="40" rx="8"/><rect x="190" y="215" width="260" height="40" rx="8"/>
+					<rect x="20" y="300" width="270" height="40" rx="8"/><rect x="350" y="300" width="270" height="40" rx="8"/>
+					<rect x="190" y="385" width="260" height="40" rx="8"/>
+				</g>
+				<g fill="#333" stroke="none">
+					<text x="320" y="30">window.onload crea el Gestor</text>
+					<text x="320" y="100">Recorre ./app/ y construye el menú</text>
+					<text x="320" y="170">El usuario elige una entidad</text>
+					<text x="320" y="240">Carga estructura, clase y tests (script)</text>
+					<text x="155" y="325">Hay ENTIDAD_Class.js: new ENTIDAD()</text>
+					<text x="485" y="325">No hay clase: new AbstractEntidad()</text>
+					<text x="320" y="410">Tabla, formularios, validaciones y tests</text>
+				</g>
+				<g stroke="#333" fill="none" marker-end="url(#fl)">
+					<path d="M320,45 V73"/><path d="M320,115 V143"/><path d="M320,185 V213"/>
+					<path d="M260,255 L155,298"/><path d="M380,255 L485,298"/>
+					<path d="M155,340 L260,383"/><path d="M485,340 L380,383"/>
+				</g>
+			</svg>
+		</section>
+
+		<section class="api_grupo bordeado" id="api_personalizar">
+			<h2>Cómo hacer personalizable tu clase</h2>
+			<p>Si no se crea clase, la entidad usa <code>AbstractEntidad</code> con lo que dice la estructura.
+			Para cambiar algo, crea <code>app/ENTIDAD/ENTIDAD_Class.js</code> con una clase que extienda <code>AbstractEntidad</code>
+			y define solo los métodos que necesites; el gestor detecta cuáles existen:</p>
+			<ul>
+				<li><code>personalized_ATRIBUTO(valor, accion)</code>: validación de un atributo cuya regla es <code>personalized</code>. Si la estructura la pide y no existe, el gestor avisa y ofrece una plantilla de la clase.</li>
+				<li><code>personalized_html_ATRIBUTO(html, accion)</code>: cambia la definición de un campo del formulario antes de crearlo.</li>
+				<li><code>personalized_form_ATRIBUTO(control, accion, fila)</code>: cambia un campo del formulario ya creado.</li>
+				<li><code>personalized_calendario_ATRIBUTO(calendario, accion)</code>: cambia el calendario de una fecha.</li>
+				<li><code>configurar()</code>: ajusta <code>columnasamostrar</code> y el array <code>mostrarespecial</code>; para esas columnas se llama a <code>cambiarmostrarespecial(columna, valor)</code>, que usa un <code>switch</code> (útil para claves foráneas).</li>
+				<li><code>crearTablaDatos(datos)</code>: cambia cómo se muestra la tabla (p. ej. entidades débiles en forma de matriz).</li>
+			</ul>
+			<pre class="plantilla_clase">class persona extends AbstractEntidad {
+	configurar() {
+		this.mostrarespecial = [...this.mostrarespecial, 'rol'];
+	}
+	cambiarmostrarespecial(columna, valor) {
+		switch (columna) {
+			case 'rol': return valor + ' (rol)';
+			default: return super.cambiarmostrarespecial(columna, valor);
+		}
+	}
+	personalized_dni(valor, accion) {
+		return true; // o el código de error
+	}
+	personalized_form_foto(control, accion, fila) {
+		// modificar el campo ya creado
+	}
+}</pre>
+		</section>
+
 <section class="api_grupo" id="grupo_Clase_general">
 <h2>Clase general</h2>
 <section class="api_clase bordeado" id="Gestor">
@@ -84,8 +145,10 @@
 <tr><td><a href="#Gestor_constructor"><code>constructor</code></a></td><td>Muestra los datos del grupo y construye el menú de entidades.</td></tr>
 <tr><td><a href="#Gestor_mostrarDatosAlumnos"><code>mostrarDatosAlumnos</code></a></td><td>Pinta la tabla de alumnos a partir de def_datos_IU262711 (array de objetos {entrega, nombre, dni, horas}).</td></tr>
 <tr><td><a href="#Gestor_listarDirectorio"><code>listarDirectorio</code></a></td><td>Lee el listado de un directorio que genera el servidor web y devuelve los nombres de subdirectorios y ficheros (vale para Apache, nginx, Live Server, python -m http.server…).</td></tr>
+<tr><td><a href="#Gestor_listarDirectorioHtml"><code>listarDirectorioHtml</code></a></td><td>Interpreta el listado HTML de directorio que genera el servidor web.</td></tr>
 <tr><td><a href="#Gestor_descubrirEntidades"><code>descubrirEntidades</code></a></td><td>Recorre ./app/ y localiza las entidades.</td></tr>
 <tr><td><a href="#Gestor_construirMenu"><code>construirMenu</code></a></td><td>Construye el menú con una opción por entidad encontrada en ./app/.</td></tr>
+<tr><td><a href="#Gestor_mostrarMenuEntidades"><code>mostrarMenuEntidades</code></a></td><td>Dibuja las opciones del menú para las entidades descubiertas.</td></tr>
 <tr><td><a href="#Gestor_cargarScript"><code>cargarScript</code></a></td><td>Carga un fichero JS añadiendo un elemento script al head (una sola vez por fichero).</td></tr>
 <tr><td><a href="#Gestor_obtenerGlobal"><code>obtenerGlobal</code></a></td><td>Devuelve el valor de un identificador global (también los declarados con const/let/class, que no quedan en window).</td></tr>
 <tr><td><a href="#Gestor_localizarEstructura"><code>localizarEstructura</code></a></td><td>Localiza la variable de estructura de una entidad ya cargada.</td></tr>
@@ -114,6 +177,17 @@
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;{directorios:string[], ficheros:string[]}&gt;</code> Contenido del directorio</p>
 <p class="api_devuelve"><strong>Lanza:</strong> <code class="api_tipo">Error</code> Si el servidor no devuelve el listado</p>
 </article>
+<article class="api_metodo" id="Gestor_listarDirectorioHtml">
+<h4><code>async <span class="api_nombre">listarDirectorioHtml</span>(ruta)</code></h4>
+<p>Interpreta el listado HTML de directorio que genera el servidor web.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>ruta</code></td><td><code class="api_tipo">string</code></td><td>Ruta del directorio (acabada en /)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;{directorios:string[], ficheros:string[]}&gt;</code> Contenido del directorio</p>
+</article>
 <article class="api_metodo" id="Gestor_descubrirEntidades">
 <h4><code>async <span class="api_nombre">descubrirEntidades</span>()</code></h4>
 <p>Recorre ./app/ y localiza las entidades:</p>
@@ -124,6 +198,11 @@
 <h4><code>async <span class="api_nombre">construirMenu</span>()</code></h4>
 <p>Construye el menú con una opción por entidad encontrada en ./app/.</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="Gestor_mostrarMenuEntidades">
+<h4><code><span class="api_nombre">mostrarMenuEntidades</span>()</code></h4>
+<p>Dibuja las opciones del menú para las entidades descubiertas.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
 </article>
 <article class="api_metodo" id="Gestor_cargarScript">
 <h4><code><span class="api_nombre">cargarScript</span>(ruta)</code></h4>
@@ -419,7 +498,7 @@
 <tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Valor</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string|string[]</code> Valor</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_valorInicial">
 <h4><code><span class="api_nombre">valorInicial</span>(atributo, fila, modo)</code></h4>
@@ -462,14 +541,14 @@
 </article>
 <article class="api_metodo" id="AbstractEntidad_datosFormulario">
 <h4><code><span class="api_nombre">datosFormulario</span>(accion)</code></h4>
-<p>Recoge los datos del formulario abierto para enviarlos al back. Multiselección → valores separados por comas; fichero → objeto File; fecha → dd/mm/aaaa.</p>
+<p>Recoge los datos del formulario abierto para enviarlos al back. Multiselección → array de valores; fichero → objeto File; fecha → dd/mm/aaaa.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
 <tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción del formulario</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object</code> Datos {atributo: valor}</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object&lt;string, string|string[]|File&gt;</code> Datos {atributo: valor}</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_SEARCH">
 <h4><code>async <span class="api_nombre">SEARCH</span>(filtros = {})</code></h4>
@@ -941,7 +1020,7 @@
 </article>
 <article class="api_metodo" id="dom_mostrar_error_campo">
 <h4><code><span class="api_nombre">mostrar_error_campo</span>(atributo, codigo)</code></h4>
-<p>Marca un campo con error: contorno rojo (clase campo_KO, también en input file) y código de error. La zona de error tiene altura fija en IU.css para que el formulario no se mueva al aparecer el mensaje. El texto del código lo pone Idioma (codigo-ES / codigo-EN).</p>
+<p>Marca un campo con error: contorno rojo (clase campo_KO, también en input file) y código de error. La zona de error tiene altura fija en IU.css para que el formulario no se mueva al aparecer el mensaje. El texto del código lo pone Idioma (codigo_ES / codigo_EN).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -964,7 +1043,7 @@
 </article>
 <article class="api_metodo" id="dom_abrirModalError">
 <h4><code><span class="api_nombre">abrirModalError</span>(codigo, detalles = [], extra = null)</code></h4>
-<p>Abre el modal de error. El código se muestra como codigo-ES / codigo-EN. Opcionalmente añade una lista de detalles (p. ej. métodos que faltan) y un nodo extra (p. ej. un botón).</p>
+<p>Abre el modal de error. El código se muestra como codigo_ES / codigo_EN. Opcionalmente añade una lista de detalles (p. ej. métodos que faltan) y un nodo extra (p. ej. un botón).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -1382,14 +1461,14 @@ trae por cada atributo su id y su valor</td></tr>
 <article class="api_metodo" id="dom_fields_leerValor">
 <h4><code><span class="api_nombre">leerValor</span>(atributo)</code></h4>
 <p>Lee el valor de un atributo del formulario sea cual sea su control.</p>
-<ul><li>grupo o select múltiple: valores marcados separados por comas</li><li>checkbox/radio simple: su value si está marcado, '' si no</li><li>file: el nombre del primer fichero ('' si no hay)</li></ul>
+<ul><li>grupo o select múltiple: array con los valores marcados</li><li>checkbox/radio simple: su value si está marcado, '' si no</li><li>file: el nombre del primer fichero ('' si no hay)</li></ul>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
 <tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Id del control</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Valor</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string|string[]</code> Valor</p>
 </article>
 <article class="api_metodo" id="dom_fields_leerFicheros">
 <h4><code><span class="api_nombre">leerFicheros</span>(atributo)</code></h4>
@@ -1601,7 +1680,7 @@ trae por cada atributo su id y su valor</td></tr>
 <tr><td><code>formulario</code></td><td><code class="api_tipo">string</code></td><td>Id del formulario cuyos campos se envían ('' para no enviar ninguno)</td></tr>
 <tr><td><code>controlador</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la entidad del back (rol, usuario, persona…)</td></tr>
 <tr><td><code>action</code></td><td><code class="api_tipo">string</code></td><td>Acción a realizar (ADD, EDIT, DELETE, SEARCH…)</td></tr>
-<tr><td><code>datosextra</code> <span class="api_opcional">opcional, por defecto <code>null</code></span></td><td><code class="api_tipo">Object|null</code></td><td>Datos adicionales {clave: valor} (valores o ficheros File)</td></tr>
+<tr><td><code>datosextra</code> <span class="api_opcional">opcional, por defecto <code>null</code></span></td><td><code class="api_tipo">Object|null</code></td><td>Datos adicionales {clave: valor}, incluyendo arrays y ficheros File</td></tr>
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Object&gt;</code> Respuesta del back ({ok, code, resource})</p>
@@ -1737,7 +1816,7 @@ trae por cada atributo su id y su valor</td></tr>
 <h3>Clase <code>Idioma</code></h3>
 <p class="api_fichero">Fichero: <code>locale/Idioma_Class.js</code></p>
 <p>Clase de gestión de idiomas.</p>
-<ul><li>Guarda el idioma elegido en una cookie.</li><li>Traduce en tiempo real los textos de interfaz: cualquier elemento cuya clase coincida con una clave del diccionario (textos_ES, textos_EN) recibe el texto traducido.</li><li>Genera en tiempo real los textos de cada entidad (menú, título de página y títulos de formulario) a partir de las plantillas <code>plantilla_*</code> de los ficheros de textos, porque desde JS no se pueden escribir ficheros de traducción.</li><li>No traduce nombres de atributo ni mensajes de error: los códigos de error se muestran como <code>codigo-ES</code> o <code>codigo-EN</code> y cambian al cambiar de idioma.</li></ul>
+<ul><li>Guarda el idioma elegido en una cookie.</li><li>Traduce en tiempo real los textos de interfaz: cualquier elemento cuya clase coincida con una clave del diccionario (textos_ES, textos_EN) recibe el texto traducido.</li><li>Genera en tiempo real los textos de cada entidad (menú, título de página y títulos de formulario) a partir de las plantillas <code>plantilla_*</code> de los ficheros de textos, porque desde JS no se pueden escribir ficheros de traducción.</li><li>No traduce nombres de atributo ni mensajes de error: los códigos de error se muestran con sufijo <code>_ES</code> o <code>_EN</code> según el idioma actual.</li></ul>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
@@ -1784,19 +1863,19 @@ trae por cada atributo su id y su valor</td></tr>
 </article>
 <article class="api_metodo" id="Idioma_textoError">
 <h4><code><span class="api_nombre">textoError</span>(codigo)</code></h4>
-<p>Devuelve el texto de un código de error en el idioma actual: el propio código seguido de -ES o -EN (los mensajes de error no se traducen).</p>
+<p>Devuelve el texto de un código de error en el idioma actual: el propio código seguido de _ES o _EN. (los mensajes de error no se traducen).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
 <tr><td><code>codigo</code></td><td><code class="api_tipo">string</code></td><td>Código de error (p. ej. dni_format_KO)</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Código con sufijo de idioma (p. ej. dni_format_KO-ES)</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Código con sufijo de idioma (p. ej. dni_format_KO_ES)</p>
 </article>
 <article class="api_metodo" id="Idioma_aplicar">
 <h4><code><span class="api_nombre">aplicar</span>(lang = '')</code></h4>
 <p>Cambia (si se indica) el idioma y traduce toda la página:</p>
-<ul><li>elementos con clase = clave: IMG recibe title y alt; INPUT, placeholder y title; el resto, el texto;</li><li>elementos con atributo data-titulo = clave: reciben el title (p. ej. el botón del calendario);</li><li>elementos con clase codigo_error y atributo data-codigo: muestran codigo-IDIOMA.</li></ul>
+<ul><li>elementos con clase = clave: IMG recibe title y alt; INPUT, placeholder y title; el resto, el texto;</li><li>elementos con atributo data-titulo = clave: reciben el title (p. ej. el botón del calendario);</li><li>elementos con clase codigo_error y atributo data-codigo: muestran codigo_IDIOMA.</li></ul>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -1834,6 +1913,66 @@ trae por cada atributo su id y su valor</td></tr>
 
 <section class="api_grupo" id="grupo_Entidades_app_">
 <h2>Entidades (app)</h2>
+<section class="api_clase bordeado" id="funcionalidad_accion">
+<h3>Clase <code>funcionalidad_accion</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
+<p class="api_fichero">Fichero: <code>app/funcionalidad_accion/funcionalidad_accion_Class.js</code></p>
+<p>Entidad débil <code>funcionalidad_accion</code>: se presenta como una matriz de casillas funcionalidad × acción. Solo ofrece SEARCH (filtra filas y columnas) y TEST; marcar/desmarcar una casilla hace ADD/DELETE de la relación.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#funcionalidad_accion_accionDisponible"><code>accionDisponible</code></a></td><td>Una entidad débil no tiene formularios de alta ni de edición.</td></tr>
+<tr><td><a href="#funcionalidad_accion_crearTablaDatos"><code>crearTablaDatos</code></a></td><td>Presenta los datos como matriz de casillas en vez de como tabla.</td></tr>
+<tr><td><a href="#funcionalidad_accion_cambiarRelacion"><code>cambiarRelacion</code></a></td><td>Añade o borra la relación.</td></tr>
+<tr><td><a href="#funcionalidad_accion_borrarPermisosDependientes"><code>borrarPermisosDependientes</code></a></td><td>Borra los permisos de rolaccionfuncionalidad de la funcionalidad y acción indicadas.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="funcionalidad_accion_accionDisponible">
+<h4><code><span class="api_nombre">accionDisponible</span>(accion)</code></h4>
+<p>Una entidad débil no tiene formularios de alta ni de edición.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true solo para SEARCH</p>
+</article>
+<article class="api_metodo" id="funcionalidad_accion_crearTablaDatos">
+<h4><code>async <span class="api_nombre">crearTablaDatos</span>(datos)</code></h4>
+<p>Presenta los datos como matriz de casillas en vez de como tabla.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>datos</code></td><td><code class="api_tipo">Array&lt;Object&gt;</code></td><td>Relaciones recibidas del back</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="funcionalidad_accion_cambiarRelacion">
+<h4><code>async <span class="api_nombre">cambiarRelacion</span>(tupla, marcado)</code></h4>
+<p>Añade o borra la relación. Antes de desmarcarla borra los permisos de rolaccionfuncionalidad que dependen de ella.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>tupla</code></td><td><code class="api_tipo">Object</code></td><td>{id_funcionalidad, id_accion}</td></tr>
+<tr><td><code>marcado</code></td><td><code class="api_tipo">boolean</code></td><td>true = ADD, false = DELETE</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> true si el back lo aceptó</p>
+</article>
+<article class="api_metodo" id="funcionalidad_accion_borrarPermisosDependientes">
+<h4><code>async <span class="api_nombre">borrarPermisosDependientes</span>(tupla)</code></h4>
+<p>Borra los permisos de rolaccionfuncionalidad de la funcionalidad y acción indicadas.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>tupla</code></td><td><code class="api_tipo">Object</code></td><td>{id_funcionalidad, id_accion}</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> false si algún borrado falla (se muestra el error)</p>
+</article>
+</section>
+
 <section class="api_clase bordeado" id="persona">
 <h3>Clase <code>persona</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
 <p class="api_fichero">Fichero: <code>app/persona/persona_Class.js</code></p>
@@ -1942,6 +2081,54 @@ trae por cada atributo su id y su valor</td></tr>
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">true|string</code> true; 'nuevo_foto_persona_min_name_file_KO' o 'nuevo_foto_persona_max_name_file_KO'</p>
+</article>
+</section>
+
+<section class="api_clase bordeado" id="rolaccionfuncionalidad">
+<h3>Clase <code>rolaccionfuncionalidad</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
+<p class="api_fichero">Fichero: <code>app/rolaccionfuncionalidad/rolaccionfuncionalidad_Class.js</code></p>
+<p>Entidad débil <code>rolaccionfuncionalidad</code>: se presenta como la matriz de permisos de un rol (funcionalidad × acción). Solo ofrece SEARCH y TEST; marcar/desmarcar una casilla hace ADD/DELETE del permiso. El rol se elige en un selector sobre la matriz.</p>
+<table class="api_tabla api_resumen">
+<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><a href="#rolaccionfuncionalidad_accionDisponible"><code>accionDisponible</code></a></td><td>Una entidad débil no tiene formularios de alta ni de edición.</td></tr>
+<tr><td><a href="#rolaccionfuncionalidad_crearTablaDatos"><code>crearTablaDatos</code></a></td><td>Presenta los permisos del rol elegido como matriz de casillas.</td></tr>
+<tr><td><a href="#rolaccionfuncionalidad_crearSelectorRol"><code>crearSelectorRol</code></a></td><td>Crea el selector de rol; al cambiarlo se vuelve a buscar con ese rol.</td></tr>
+</tbody>
+</table>
+<article class="api_metodo" id="rolaccionfuncionalidad_accionDisponible">
+<h4><code><span class="api_nombre">accionDisponible</span>(accion)</code></h4>
+<p>Una entidad débil no tiene formularios de alta ni de edición.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true solo para SEARCH</p>
+</article>
+<article class="api_metodo" id="rolaccionfuncionalidad_crearTablaDatos">
+<h4><code>async <span class="api_nombre">crearTablaDatos</span>(datos)</code></h4>
+<p>Presenta los permisos del rol elegido como matriz de casillas.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>datos</code></td><td><code class="api_tipo">Array&lt;Object&gt;</code></td><td>Permisos recibidos del back</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="rolaccionfuncionalidad_crearSelectorRol">
+<h4><code><span class="api_nombre">crearSelectorRol</span>(roles, elegido)</code></h4>
+<p>Crea el selector de rol; al cambiarlo se vuelve a buscar con ese rol.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>roles</code></td><td><code class="api_tipo">Array&lt;Object&gt;</code></td><td>Roles del back</td></tr>
+<tr><td><code>elegido</code></td><td><code class="api_tipo">string</code></td><td>id_rol seleccionado</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLDivElement</code> Contenedor con la etiqueta y el selector</p>
 </article>
 </section>
 

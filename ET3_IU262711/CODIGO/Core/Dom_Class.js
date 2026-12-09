@@ -104,7 +104,7 @@ class dom extends dom_table {
 	/**
 	 * Marca un campo con error: contorno rojo (clase campo_KO, también en input file) y código de error.
 	 * La zona de error tiene altura fija en IU.css para que el formulario no se mueva al aparecer el mensaje.
-	 * El texto del código lo pone Idioma (codigo-ES / codigo-EN).
+	 * El texto del código lo pone Idioma (codigo_ES / codigo_EN).
 	 * @param {string} atributo Id del campo
 	 * @param {string} codigo Código de error
 	 * @returns {void}
@@ -137,7 +137,7 @@ class dom extends dom_table {
 	}
 
 	/**
-	 * Abre el modal de error. El código se muestra como codigo-ES / codigo-EN.
+	 * Abre el modal de error. El código se muestra como codigo_ES / codigo_EN.
 	 * Opcionalmente añade una lista de detalles (p. ej. métodos que faltan) y un nodo extra (p. ej. un botón).
 	 * @param {string} codigo Código de error o clave de traducción de interfaz (si empieza por text_)
 	 * @param {string[]} [detalles=[]] Líneas de detalle que se muestran tal cual
