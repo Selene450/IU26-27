@@ -9,7 +9,6 @@ var textos_ES = {
     text_icono_ADD: 'Añadir',
     text_icono_SEARCH: 'Buscar',
     text_icono_TEST: 'Ejecutar pruebas',
-    text_icono_BACK: 'Volver',
     text_icono_EDIT: 'Editar',
     text_icono_DELETE: 'Eliminar',
     text_icono_SHOWCURRENT: 'Ver detalles',

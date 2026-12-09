@@ -22,7 +22,7 @@
 
 	<nav id="api_indice" class="bordeado">
 		<h2>Índice</h2>
-		<p>15 clases y grupos de funciones, 157 métodos documentados.</p>
+		<p>14 clases y grupos de funciones, 139 métodos documentados.</p>
 		<ul>
 <li><a href="#grupo_Clase_general">Clase general</a>
 <ul>
@@ -31,16 +31,15 @@
 </li>
 <li><a href="#grupo_Base">Base</a>
 <ul>
-<li><a href="#AbstractEntidad"><code>AbstractEntidad</code></a> <span class="api_cuenta">47</span></li>
+<li><a href="#AbstractEntidad"><code>AbstractEntidad</code></a> <span class="api_cuenta">53</span></li>
 </ul>
 </li>
 <li><a href="#grupo_Core">Core</a>
 <ul>
-<li><a href="#dom_table"><code>dom_table</code></a> <span class="api_cuenta">6</span></li>
-<li><a href="#dom"><code>dom</code></a> <span class="api_cuenta">15</span></li>
-<li><a href="#Funciones_de_Dom_Class_js"><code>Funciones de Dom_Class.js</code></a> <span class="api_cuenta">1</span></li>
-<li><a href="#dom_form"><code>dom_form</code></a> <span class="api_cuenta">9</span></li>
-<li><a href="#dom_fields"><code>dom_fields</code></a> <span class="api_cuenta">20</span></li>
+<li><a href="#dom_table"><code>dom_table</code></a> <span class="api_cuenta">4</span></li>
+<li><a href="#dom"><code>dom</code></a> <span class="api_cuenta">9</span></li>
+<li><a href="#dom_form"><code>dom_form</code></a> <span class="api_cuenta">4</span></li>
+<li><a href="#dom_fields"><code>dom_fields</code></a> <span class="api_cuenta">17</span></li>
 <li><a href="#Validations"><code>Validations</code></a> <span class="api_cuenta">12</span></li>
 <li><a href="#ExternalAccess"><code>ExternalAccess</code></a> <span class="api_cuenta">2</span></li>
 <li><a href="#Test_entidad"><code>Test_entidad</code></a> <span class="api_cuenta">10</span></li>
@@ -53,9 +52,9 @@
 </li>
 <li><a href="#grupo_Entidades_app_">Entidades (app)</a>
 <ul>
-<li><a href="#funcionalidad_accion"><code>funcionalidad_accion</code></a> <span class="api_cuenta">4</span></li>
-<li><a href="#persona"><code>persona</code></a> <span class="api_cuenta">8</span></li>
-<li><a href="#rolaccionfuncionalidad"><code>rolaccionfuncionalidad</code></a> <span class="api_cuenta">2</span></li>
+<li><a href="#funcionalidad_accion"><code>funcionalidad_accion</code></a> <span class="api_cuenta">1</span></li>
+<li><a href="#persona"><code>persona</code></a> <span class="api_cuenta">5</span></li>
+<li><a href="#rolaccionfuncionalidad"><code>rolaccionfuncionalidad</code></a> <span class="api_cuenta">1</span></li>
 <li><a href="#usuario"><code>usuario</code></a> <span class="api_cuenta">1</span></li>
 </ul>
 </li>
@@ -70,6 +69,68 @@
 			La información sale de los comentarios JSDoc del código.</p>
 			<p>Jerarquía de las clases de interfaz: <code>dom_table</code> → <code>dom</code> → <code>dom_form</code> → <code>dom_fields</code>.
 			Las clases de entidad de <code>app/</code> extienden <code>AbstractEntidad</code>.</p>
+		</section>
+
+		<section class="api_grupo bordeado" id="api_directorios">
+			<h2>Estructura de directorios</h2>
+			<p>Los ficheros se agrupan según su responsabilidad: lo que es igual para cualquier entidad
+			(interfaz, validaciones, acceso al back, idioma) está separado de lo que es propio de cada entidad.
+			Así, añadir una entidad nueva no obliga a tocar nada fuera de su propio directorio.</p>
+			<pre>CODIGO/
+├── index.html                 página de la aplicación (único punto de entrada)
+├── API.html                   esta documentación
+├── Gestor_class.js            arranque: menú dinámico y carga de entidades
+├── ET3_Datos_IU262711.js      datos de los alumnos de la entrega
+├── Core/                      clases de uso general, independientes de las entidades
+│   ├── Dom_table_Class.js     ┐
+│   ├── Dom_Class.js           │ jerarquía de interfaz:
+│   ├── Dom_form_Class.js      │ dom_table → dom → dom_form → dom_fields
+│   ├── Dom_fields_Class.js    ┘
+│   ├── Validations_Class.js   validaciones estándar
+│   ├── ExternalAccess_class.js  peticiones al back
+│   └── Test_Entidad_Class.js  tests automáticos de una entidad
+├── Base/
+│   ├── AbstractEntidad_Class.js  clase base de todas las entidades
+│   └── css/IU.css             todo el aspecto visual
+├── locale/                    internacionalización
+│   ├── Idioma_Class.js
+│   ├── Textos_ES.js
+│   └── Textos_EN.js
+├── iconos/                    imágenes de los botones y banderas
+└── app/                       una carpeta por entidad
+    └── ENTIDAD/
+        ├── ENTIDAD_estructura.js  obligatorio
+        ├── ENTIDAD_tests.js       opcional
+        └── ENTIDAD_Class.js       opcional (solo métodos personalized_*)</pre>
+
+			<h3>Justificación</h3>
+			<ul>
+				<li><strong>Raíz</strong>: solo lo que arranca la aplicación (<code>index.html</code>, <code>Gestor_class.js</code>)
+				y los ficheros que pide la entrega (<code>ET3_Datos_IU262711.js</code>, <code>API.html</code>). Es lo primero que se
+				busca al abrir el proyecto.</li>
+				<li><strong><code>Core/</code></strong>: clases que no saben nada de ninguna entidad concreta. Trabajan con lo que
+				reciben (un id, una definición html, un valor, una regla), por lo que se pueden reutilizar en otro proyecto sin cambios.
+				Las cuatro clases de interfaz forman una cadena de herencia y cada una se ocupa de un nivel: tablas, elementos
+				sueltos y modales, formularios y campos.</li>
+				<li><strong><code>Base/</code></strong>: lo que une <code>Core</code> con las entidades. <code>AbstractEntidad</code>
+				lee una estructura y usa las clases de <code>Core</code> para crear la tabla, los formularios, las validaciones y los
+				tests; es la base de la que heredan las clases de <code>app/</code>. La hoja de estilos también está aquí porque es
+				común a toda la aplicación (y a esta página).</li>
+				<li><strong><code>locale/</code></strong>: los textos de cada idioma están separados del código. Añadir un idioma es
+				añadir un fichero <code>Textos_XX.js</code>, sin tocar ninguna clase.</li>
+				<li><strong><code>iconos/</code></strong>: recursos gráficos separados del código y del CSS.</li>
+				<li><strong><code>app/</code></strong>: una carpeta por entidad con un nombre fijo para cada fichero
+				(<code>ENTIDAD_estructura.js</code>, <code>ENTIDAD_tests.js</code>, <code>ENTIDAD_Class.js</code>). Gracias a esta
+				convención, el <code>Gestor</code> recorre <code>app/</code>, construye el menú y carga cada entidad sin que haya que
+				registrarla en ningún sitio: crear la carpeta con su estructura basta para que aparezca. La clase solo hace falta
+				cuando la entidad necesita métodos <code>personalized_*</code>; si no existe se usa <code>AbstractEntidad</code>.</li>
+			</ul>
+
+			<h3>Orden de carga</h3>
+			<p>La estructura también refleja las dependencias. <code>index.html</code> carga primero <code>Core/</code> (de la clase
+			padre a la hija), después <code>locale/</code>, luego <code>Base/</code> y <code>Test_Entidad_Class.js</code> (que usan
+			las anteriores) y por último el <code>Gestor</code>. Los ficheros de <code>app/</code> no aparecen en
+			<code>index.html</code>: el <code>Gestor</code> los carga cuando se elige la entidad en el menú.</p>
 		</section>
 
 		<section class="api_grupo bordeado" id="api_flujograma">
@@ -109,24 +170,109 @@
 				<li><code>personalized_html_ATRIBUTO(html, accion)</code>: cambia la definición de un campo del formulario antes de crearlo.</li>
 				<li><code>personalized_form_ATRIBUTO(control, accion, fila)</code>: cambia un campo del formulario ya creado.</li>
 				<li><code>personalized_calendario_ATRIBUTO(calendario, accion)</code>: cambia el calendario de una fecha.</li>
-				<li><code>configurar()</code>: ajusta <code>columnasamostrar</code> y el array <code>mostrarespecial</code>; para esas columnas se llama a <code>cambiarmostrarespecial(columna, valor)</code>, que usa un <code>switch</code> (útil para claves foráneas).</li>
-				<li><code>crearTablaDatos(datos)</code>: cambia cómo se muestra la tabla (p. ej. entidades débiles en forma de matriz).</li>
+				<li><code>personalized_matriz()</code>: muestra la entidad (débil) como matriz de casillas con la configuración que devuelve.</li>
 			</ul>
+			<p>Cómo se muestran la tabla y la matriz se configura en la estructura o con <code>personalized_matriz()</code> (ver <a href="#api_tablas">Personalización de tablas y matrices</a>).</p>
 			<pre class="plantilla_clase">class persona extends AbstractEntidad {
-	configurar() {
-		this.mostrarespecial = [...this.mostrarespecial, 'rol'];
-	}
-	cambiarmostrarespecial(columna, valor) {
-		switch (columna) {
-			case 'rol': return valor + ' (rol)';
-			default: return super.cambiarmostrarespecial(columna, valor);
-		}
-	}
 	personalized_dni(valor, accion) {
-		return true; // o el código de error
+		return true; // false o un código de error propio
 	}
-	personalized_form_foto(control, accion, fila) {
+	personalized_form_foto_persona(control, accion, fila) {
 		// modificar el campo ya creado
+	}
+}</pre>
+		</section>
+
+		<section class="api_grupo bordeado" id="api_tablas">
+			<h2>Personalización de tablas y matrices</h2>
+			<p>Tras cada SEARCH, <code>AbstractEntidad.crearTablaDatos(datos)</code> decide cómo presentar los datos:
+			si la estructura tiene <code>matrix</code> crea una matriz de casillas (<code>crearMatriz</code>); si no, una tabla
+			(<code>dom_table.crearTabla</code>). Todo sale de la estructura de la entidad o de <code>personalized_matriz()</code>.</p>
+
+			<h3>Tabla de datos</h3>
+			<ul>
+				<li><strong>Columnas</strong>: todos los atributos salvo los de subida de fichero (<code>columnasTabla</code>).</li>
+				<li><strong>Columnas visibles al cargar</strong>: las de <code>visible_columns</code>; si no existe, todas
+				(<code>columnasVisiblesPorDefecto</code> → <code>this.columnasamostrar</code>). El usuario puede cambiarlas
+				con el selector de columnas (<code>dom.crearSeleccionablecolumnas</code> y <code>dom.mostrarocultarcolumnas</code>).</li>
+				<li><strong>Columnas especiales</strong> (<code>this.mostrarespecial</code>, calculado por
+				<code>columnasEspecialesPorDefecto</code>): su valor se transforma con <code>cambiarmostrarespecial(columna, valor)</code>:
+					<ul>
+						<li>clave foránea (<code>db.foreign_key</code>) → texto del registro relacionado (<code>show</code>);</li>
+						<li>fecha (<code>html.type: 'date'</code>) → <code>dd/mm/aaaa</code>;</li>
+						<li>enlace (<code>html.link: 'ruta/'</code>) → <code>&lt;a href="ruta/valor" target="_blank"&gt;</code>.</li>
+					</ul>
+				El resto de valores se escapan como texto (<code>escaparHTML</code>).</li>
+				<li><strong>Iconos de cada fila</strong>: EDIT, DELETE y SHOWCURRENT; EDIT solo si la acción tiene algún campo
+				editable (<code>accionDisponible</code>).</li>
+			</ul>
+			<pre class="plantilla_clase">const estructura_persona = {
+	entity: 'persona',
+	visible_columns: ['dni', 'nombre_persona', 'foto_persona'],
+	attributes: {
+		dni: {
+			html: { tag: 'select', options: [] },
+			db: { is_pk: true, foreign_key: { entity: 'usuario', attribute: 'dni', show: 'dni', unused: true } }
+		},
+		foto_persona: {
+			html: { tag: 'input', type: 'text', link: 'http://193.147.87.202/ET2/filesuploaded/files_foto_persona/' }
+		}
+		// ...
+	}
+};</pre>
+			<p><code>foreign_key.unused: true</code> afecta al formulario: en ADD el select solo ofrece los valores que
+			todavía no usa ninguna tupla de la entidad (<code>opcionesForaneas</code>).</p>
+
+			<h3>Matriz de una entidad débil</h3>
+			<p>Con <code>matrix</code> (o <code>personalized_matriz()</code>) la entidad se muestra como una matriz de casillas y solo ofrece SEARCH (el botón ADD
+			y los formularios de alta/edición desaparecen). Cada casilla es la tupla fila + columna: está marcada si existe;
+			marcarla hace ADD y desmarcarla DELETE (<code>cambiarRelacion</code>). Los filtros del SEARCH quitan filas y columnas.</p>
+			<ul>
+				<li><code>title</code>: clave de traducción de la cabecera de las filas.</li>
+				<li><code>rows</code> / <code>columns</code>: <code>{entity, attributes}</code>: las filas (o columnas) son los
+				registros de <code>entity</code>; de cada uno se toman <code>attributes</code> y su texto es el de las claves
+				foráneas de la entidad, unidos con « / » (<code>elementosMatriz</code>, <code>textoForanea</code>).</li>
+				<li><code>delete_dependents</code> (opcional): entidades cuyas tuplas con esos valores se borran antes de
+				desmarcar una casilla (<code>borrarDependientes</code>).</li>
+			</ul>
+			<pre class="plantilla_clase">// ejemplo: funcionalidad × acción; al desmarcar se borran antes los permisos que dependen de ella
+matrix: {
+	title: 'text_matriz_funcionalidad',
+	rows: { entity: 'funcionalidad', attributes: ['id_funcionalidad'] },
+	columns: { entity: 'accion', attributes: ['id_accion'] },
+	delete_dependents: ['rolaccionfuncionalidad']
+}
+
+// ejemplo: filas = parejas funcionalidad/acción, columnas = roles
+matrix: {
+	title: 'text_matriz_funcionalidad',
+	rows: { entity: 'funcionalidad_accion', attributes: ['id_funcionalidad', 'id_accion'] },
+	columns: { entity: 'rol', attributes: ['id_rol'] }
+}</pre>
+			<h3>Matriz desde la clase de la entidad: <code>personalized_matriz()</code></h3>
+			<p>En lugar de poner <code>matrix</code> en la estructura, la clase de la entidad puede definir
+			<code>personalized_matriz()</code> y devolver la misma configuración. <code>AbstractEntidad.configMatriz()</code>
+			usa primero ese método y, si no existe, <code>estructura.matrix</code>; la matriz la sigue creando
+			<code>crearMatriz</code> (con <code>elementosMatriz</code>, <code>existeTupla</code>, <code>cambiarRelacion</code> y
+			<code>borrarDependientes</code>), así que la clase no repite código. Es lo que hacen las entidades débiles de esta aplicación:</p>
+			<pre class="plantilla_clase">class funcionalidad_accion extends AbstractEntidad {
+	personalized_matriz() {
+		return {
+			title: 'text_matriz_funcionalidad',
+			rows: { entity: 'funcionalidad', attributes: ['id_funcionalidad'] },
+			columns: { entity: 'accion', attributes: ['id_accion'] },
+			delete_dependents: ['rolaccionfuncionalidad']
+		};
+	}
+}
+
+class rolaccionfuncionalidad extends AbstractEntidad {
+	personalized_matriz() {
+		return {
+			title: 'text_matriz_funcionalidad',
+			rows: { entity: 'funcionalidad_accion', attributes: ['id_funcionalidad', 'id_accion'] },
+			columns: { entity: 'rol', attributes: ['id_rol'] }
+		};
 	}
 }</pre>
 		</section>
@@ -272,13 +418,14 @@
 <p class="api_fichero">Fichero: <code>Base/AbstractEntidad_Class.js</code></p>
 <p>Clase que gestiona cualquier entidad a partir de su estructura.</p>
 <p>Se llama &quot;abstracta&quot; porque es la base de todas las clases de entidad, pero se puede instanciar: el Gestor la usa directamente cuando la entidad no tiene clase propia. Toda la información sale de la estructura (atributos, tipo de campo, claves, validaciones).</p>
-<p>Puntos de personalización (una clase de entidad que extienda esta clase puede redefinirlos):</p>
-<ul><li>configurar(): ajustar columnasamostrar, mostrarespecial, etc. al crear la entidad</li><li>personalized_ATRIBUTO(valor, accion): validación <code>personalized</code> de un atributo</li><li>personalized_html_ATRIBUTO(html, accion): cambiar la definición de un campo antes de crearlo</li><li>personalized_form_ATRIBUTO(control, accion, fila): cambiar el campo de un formulario ya creado</li><li>personalized_calendario_ATRIBUTO(calendario, accion): cambiar el calendario de una fecha al abrirlo</li><li>cambiarmostrarespecial(columna, valor): cómo se muestra un valor en la tabla</li><li>modoCampo(atributo, accion): si un campo es editable, de solo lectura u oculto</li><li>opcionesForaneas(atributo, accion): opciones de un select de clave foránea</li><li>crearTablaDatos(datos): cómo se presenta la tabla (p. ej. matriz de una entidad débil)</li></ul>
+<p>Opciones de la estructura que cambian el comportamiento general (sin clase propia):</p>
+<ul><li>visible_columns: ['a', 'b']: columnas visibles al cargar la tabla (por defecto, todas)</li><li>attributes.X.html.link: 'ruta/': el valor se muestra en la tabla como enlace a ruta + valor</li><li>attributes.X.db.foreign_key.unused: true: en ADD el select solo ofrece los valores que aún no usa ninguna tupla de esta entidad</li><li>matrix: {title, rows, columns, delete_dependents}: la entidad (débil) se presenta como una matriz de casillas y solo ofrece SEARCH; ver crearMatriz (también puede darla la clase con personalized_matriz())</li></ul>
+<p>Las clases de entidad solo añaden métodos personalizados:</p>
+<ul><li>personalized_ATRIBUTO(valor, accion): validación <code>personalized</code> de un atributo</li><li>personalized_html_ATRIBUTO(html, accion): cambiar la definición de un campo antes de crearlo</li><li>personalized_form_ATRIBUTO(control, accion, fila): cambiar el campo de un formulario ya creado</li><li>personalized_calendario_ATRIBUTO(calendario, accion): cambiar el calendario de una fecha al abrirlo</li><li>personalized_matriz(): configuración de la matriz de una entidad débil (como estructura.matrix)</li></ul>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
 <tr><td><a href="#AbstractEntidad_constructor"><code>constructor</code></a></td><td>Crea una instancia de AbstractEntidad.</td></tr>
-<tr><td><a href="#AbstractEntidad_configurar"><code>configurar</code></a></td><td>Punto de personalización que se ejecuta al final del constructor.</td></tr>
 <tr><td><a href="#AbstractEntidad_nombresAtributos"><code>nombresAtributos</code></a></td><td>Nombres de los atributos en el orden de la estructura.</td></tr>
 <tr><td><a href="#AbstractEntidad_definicion"><code>definicion</code></a></td><td>Definición completa de un atributo (html, db, rules).</td></tr>
 <tr><td><a href="#AbstractEntidad_esFichero"><code>esFichero</code></a></td><td>Indica si el atributo es un campo de subida de fichero.</td></tr>
@@ -289,9 +436,11 @@
 <tr><td><a href="#AbstractEntidad_permiteNulo"><code>permiteNulo</code></a></td><td>Indica si el atributo admite valor vacío en la acción (db.is_null[accion]).</td></tr>
 <tr><td><a href="#AbstractEntidad_clavesPrimarias"><code>clavesPrimarias</code></a></td><td>Atributos clave primaria.</td></tr>
 <tr><td><a href="#AbstractEntidad_columnasTabla"><code>columnasTabla</code></a></td><td>Columnas de la tabla de datos.</td></tr>
+<tr><td><a href="#AbstractEntidad_columnasVisiblesPorDefecto"><code>columnasVisiblesPorDefecto</code></a></td><td>Columnas visibles al cargar la tabla.</td></tr>
 <tr><td><a href="#AbstractEntidad_columnasEspecialesPorDefecto"><code>columnasEspecialesPorDefecto</code></a></td><td>Columnas que por defecto se muestran transformadas.</td></tr>
+<tr><td><a href="#AbstractEntidad_rutaEnlace"><code>rutaEnlace</code></a></td><td>Ruta de enlace de un atributo (html.link de la estructura) o null.</td></tr>
 <tr><td><a href="#AbstractEntidad_modoCampo"><code>modoCampo</code></a></td><td>Decide cómo aparece un atributo en el formulario de una acción (punto de personalización).</td></tr>
-<tr><td><a href="#AbstractEntidad_accionDisponible"><code>accionDisponible</code></a></td><td>Indica si la acción tiene algún campo editable (si no, no se ofrece; p.</td></tr>
+<tr><td><a href="#AbstractEntidad_accionDisponible"><code>accionDisponible</code></a></td><td>Indica si la acción se ofrece.</td></tr>
 <tr><td><a href="#AbstractEntidad_fechaADDMMAAAA"><code>fechaADDMMAAAA</code></a></td><td>Pasa una fecha aaaa-mm-dd a dd/mm/aaaa (si ya está en dd/mm/aaaa la devuelve igual).</td></tr>
 <tr><td><a href="#AbstractEntidad_valorClave"><code>valorClave</code></a></td><td>Valor &quot;clave&quot; de un atributo de una tupla.</td></tr>
 <tr><td><a href="#AbstractEntidad_valorParaValidar"><code>valorParaValidar</code></a></td><td>Valor de un atributo tal como se valida y se envía al back (las fechas ya están en el campo como dd/mm/aaaa).</td></tr>
@@ -305,11 +454,16 @@
 <tr><td><a href="#AbstractEntidad_DELETE"><code>DELETE</code></a></td><td>Envía el borrado del formulario abierto.</td></tr>
 <tr><td><a href="#AbstractEntidad_enviarFormulario"><code>enviarFormulario</code></a></td><td>Envía al back la acción del formulario.</td></tr>
 <tr><td><a href="#AbstractEntidad_cambiarRelacion"><code>cambiarRelacion</code></a></td><td>Añade (marcado = true) o borra (marcado = false) una tupla sin formulario.</td></tr>
+<tr><td><a href="#AbstractEntidad_borrarDependientes"><code>borrarDependientes</code></a></td><td>Borra en las entidades de delete_dependents (configMatriz) las tuplas que contienen los valores de la tupla (p.</td></tr>
 <tr><td><a href="#AbstractEntidad_existeTupla"><code>existeTupla</code></a></td><td>Indica si existe en this.datos una tupla con esos valores de atributo.</td></tr>
-<tr><td><a href="#AbstractEntidad_crearTablaDatos"><code>crearTablaDatos</code></a></td><td>Crea la tabla de datos (punto de personalización.</td></tr>
-<tr><td><a href="#AbstractEntidad_cambiarmostrarespecial"><code>cambiarmostrarespecial</code></a></td><td>Transforma un valor para mostrarlo en la tabla (punto de personalización).</td></tr>
+<tr><td><a href="#AbstractEntidad_crearTablaDatos"><code>crearTablaDatos</code></a></td><td>Crea la tabla de datos.</td></tr>
+<tr><td><a href="#AbstractEntidad_configMatriz"><code>configMatriz</code></a></td><td>Configuración de la matriz de una entidad débil, o null si se muestra como tabla.</td></tr>
+<tr><td><a href="#AbstractEntidad_crearMatriz"><code>crearMatriz</code></a></td><td>Matriz de casillas de una entidad débil, según configMatriz().</td></tr>
+<tr><td><a href="#AbstractEntidad_elementosMatriz"><code>elementosMatriz</code></a></td><td>Filas o columnas de la matriz.</td></tr>
+<tr><td><a href="#AbstractEntidad_textoForanea"><code>textoForanea</code></a></td><td>Texto con el que se muestra el valor de una clave foránea (el de db.foreign_key.show), o el propio valor si no se encuentra.</td></tr>
+<tr><td><a href="#AbstractEntidad_cambiarmostrarespecial"><code>cambiarmostrarespecial</code></a></td><td>Transforma un valor para mostrarlo en la tabla, según el tipo de columna.</td></tr>
 <tr><td><a href="#AbstractEntidad_escaparHTML"><code>escaparHTML</code></a></td><td>Escapa un valor para escribirlo como HTML.</td></tr>
-<tr><td><a href="#AbstractEntidad_opcionesForaneas"><code>opcionesForaneas</code></a></td><td>Opciones de un atributo de clave foránea (punto de personalización).</td></tr>
+<tr><td><a href="#AbstractEntidad_opcionesForaneas"><code>opcionesForaneas</code></a></td><td>Opciones de un atributo de clave foránea.</td></tr>
 <tr><td><a href="#AbstractEntidad_cargarForaneas"><code>cargarForaneas</code></a></td><td>Carga los valores de todas las claves foráneas (para mostrar nombres en la tabla).</td></tr>
 <tr><td><a href="#AbstractEntidad_opcionesEstaticas"><code>opcionesEstaticas</code></a></td><td>Opciones estáticas de la estructura (html.options).</td></tr>
 <tr><td><a href="#AbstractEntidad_createForm"><code>createForm</code></a></td><td>Crea el formulario de una acción a partir de la estructura y lo muestra.</td></tr>
@@ -336,11 +490,6 @@
 <tr><td><code>estructura</code></td><td><code class="api_tipo">Object</code></td><td>Estructura de la entidad ({entity, attributes})</td></tr>
 </tbody>
 </table>
-</article>
-<article class="api_metodo" id="AbstractEntidad_configurar">
-<h4><code><span class="api_nombre">configurar</span>()</code></h4>
-<p>Punto de personalización que se ejecuta al final del constructor. Por defecto no hace nada.</p>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_nombresAtributos">
 <h4><code><span class="api_nombre">nombresAtributos</span>()</code></h4>
@@ -436,10 +585,26 @@
 <p>Columnas de la tabla de datos: todos los atributos salvo los de subida de fichero.</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Columnas</p>
 </article>
+<article class="api_metodo" id="AbstractEntidad_columnasVisiblesPorDefecto">
+<h4><code><span class="api_nombre">columnasVisiblesPorDefecto</span>()</code></h4>
+<p>Columnas visibles al cargar la tabla: las de estructura.visible_columns (si existe) o todas.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Columnas</p>
+</article>
 <article class="api_metodo" id="AbstractEntidad_columnasEspecialesPorDefecto">
 <h4><code><span class="api_nombre">columnasEspecialesPorDefecto</span>()</code></h4>
-<p>Columnas que por defecto se muestran transformadas: claves foráneas y fechas.</p>
+<p>Columnas que por defecto se muestran transformadas: claves foráneas, fechas y enlaces (html.link).</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Columnas</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_rutaEnlace">
+<h4><code><span class="api_nombre">rutaEnlace</span>(atributo)</code></h4>
+<p>Ruta de enlace de un atributo (html.link de la estructura) o null.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string|null</code> Ruta a la que se añade el valor</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_modoCampo">
 <h4><code><span class="api_nombre">modoCampo</span>(atributo, accion)</code></h4>
@@ -457,14 +622,14 @@
 </article>
 <article class="api_metodo" id="AbstractEntidad_accionDisponible">
 <h4><code><span class="api_nombre">accionDisponible</span>(accion)</code></h4>
-<p>Indica si la acción tiene algún campo editable (si no, no se ofrece; p. ej. EDIT en una entidad cuyos atributos son todos clave).</p>
+<p>Indica si la acción se ofrece. Una entidad que se muestra como matriz (configMatriz) solo ofrece SEARCH (se añade y borra marcando casillas). Si no, la acción se ofrece si tiene algún campo editable (p. ej. no hay EDIT en una entidad cuyos atributos son todos clave).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
 <tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si hay algún campo editable</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si se ofrece</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_fechaADDMMAAAA">
 <h4><code><span class="api_nombre">fechaADDMMAAAA</span>(fecha)</code></h4>
@@ -589,7 +754,7 @@
 </article>
 <article class="api_metodo" id="AbstractEntidad_cambiarRelacion">
 <h4><code>async <span class="api_nombre">cambiarRelacion</span>(tupla, marcado)</code></h4>
-<p>Añade (marcado = true) o borra (marcado = false) una tupla sin formulario. Lo usan las tablas matriz de las entidades débiles. Si va bien actualiza this.datos; si no, muestra el error.</p>
+<p>Añade (marcado = true) o borra (marcado = false) una tupla sin formulario. Lo usan las tablas matriz de las entidades débiles. Antes de borrar, borra las tuplas que dependen de ella (delete_dependents de configMatriz). Si va bien actualiza this.datos; si no, muestra el error.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -598,6 +763,17 @@
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> true si el back lo aceptó</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_borrarDependientes">
+<h4><code>async <span class="api_nombre">borrarDependientes</span>(tupla)</code></h4>
+<p>Borra en las entidades de delete_dependents (configMatriz) las tuplas que contienen los valores de la tupla (p. ej. los permisos de rolaccionfuncionalidad de una pareja funcionalidad/acción que se va a borrar).</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>tupla</code></td><td><code class="api_tipo">Object</code></td><td>Valores {atributo: valor}</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> false si algún borrado falla (se muestra el error)</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_existeTupla">
 <h4><code><span class="api_nombre">existeTupla</span>(tupla)</code></h4>
@@ -612,7 +788,7 @@
 </article>
 <article class="api_metodo" id="AbstractEntidad_crearTablaDatos">
 <h4><code><span class="api_nombre">crearTablaDatos</span>(datos)</code></h4>
-<p>Crea la tabla de datos (punto de personalización: las entidades débiles la redefinen). Aplica cambiarmostrarespecial a las columnas de mostrarespecial y pone los iconos EDIT, DELETE y SHOWCURRENT en cada fila.</p>
+<p>Crea la tabla de datos. Si la entidad tiene configuración de matriz (configMatriz), la presenta como matriz de casillas (crearMatriz). Si no, aplica cambiarmostrarespecial a las columnas de mostrarespecial y pone los iconos EDIT, DELETE y SHOWCURRENT en cada fila.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -621,11 +797,45 @@
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;|void</code></p>
 </article>
+<article class="api_metodo" id="AbstractEntidad_configMatriz">
+<h4><code><span class="api_nombre">configMatriz</span>()</code></h4>
+<p>Configuración de la matriz de una entidad débil, o null si se muestra como tabla. Sale del método personalized_matriz() de la clase de la entidad, si existe; si no, de estructura.matrix. Formato: {title, rows: {entity, attributes}, columns: {entity, attributes}, delete_dependents}.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object|null</code> Configuración de la matriz</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_crearMatriz">
+<h4><code>async <span class="api_nombre">crearMatriz</span>()</code></h4>
+<p>Matriz de casillas de una entidad débil, según configMatriz():</p>
+<ul><li>rows / columns: {entity, attributes}: las filas y columnas son los registros de esa entidad; de cada uno se toman los atributos indicados, y su texto es el de las claves foráneas de esta entidad (db.foreign_key.show), unidos con ' / '.</li><li>title: clave de traducción de la cabecera de las filas.</li></ul>
+<p>Cada casilla es la tupla fila + columna: marcada si existe; al cambiarla se hace ADD o DELETE. Los filtros de la búsqueda (this.filtroBusqueda) quitan filas y columnas.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_elementosMatriz">
+<h4><code>async <span class="api_nombre">elementosMatriz</span>(parte)</code></h4>
+<p>Filas o columnas de la matriz: registros de parte.entity filtrados por this.filtroBusqueda.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>parte</code></td><td><code class="api_tipo">{entity:string, attributes:string[]}</code></td><td>Definición (matrix.rows o matrix.columns)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Array&lt;{clave:string, texto:string, valores:Object}&gt;&gt;</code> Elementos</p>
+</article>
+<article class="api_metodo" id="AbstractEntidad_textoForanea">
+<h4><code><span class="api_nombre">textoForanea</span>(atributo, clave)</code></h4>
+<p>Texto con el que se muestra el valor de una clave foránea (el de db.foreign_key.show), o el propio valor si no se encuentra.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>clave</code></td><td><code class="api_tipo">string</code></td><td>Valor de la clave</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Texto</p>
+</article>
 <article class="api_metodo" id="AbstractEntidad_cambiarmostrarespecial">
 <h4><code><span class="api_nombre">cambiarmostrarespecial</span>(columna, valor)</code></h4>
-<p>Transforma un valor para mostrarlo en la tabla (punto de personalización). Por defecto, según el tipo de columna:</p>
-<ul><li>clave foránea → texto del registro relacionado (db.foreign_key.show)</li><li>fecha → dd/mm/aaaa</li></ul>
-<p>Una clase de entidad puede redefinirlo con un switch por columna y llamar a super para el resto.</p>
+<p>Transforma un valor para mostrarlo en la tabla, según el tipo de columna:</p>
+<ul><li>clave foránea → texto del registro relacionado (db.foreign_key.show)</li><li>fecha → dd/mm/aaaa</li><li>enlace (html.link) → enlace a html.link + valor, en una pestaña nueva</li></ul>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -648,7 +858,7 @@
 </article>
 <article class="api_metodo" id="AbstractEntidad_opcionesForaneas">
 <h4><code>async <span class="api_nombre">opcionesForaneas</span>(atributo, accion = null)</code></h4>
-<p>Opciones de un atributo de clave foránea (punto de personalización). Por defecto: todos los registros de la entidad relacionada.</p>
+<p>Opciones de un atributo de clave foránea: los registros de la entidad relacionada. Si la clave foránea tiene <code>unused: true</code>, en ADD se quitan los valores que ya usa alguna tupla de esta entidad (p. ej. en persona, los DNI de usuarios que ya son persona).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -815,8 +1025,6 @@
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
 <tr><td><a href="#dom_table_constructor"><code>constructor</code></a></td><td>No necesita inicialización.</td></tr>
-<tr><td><a href="#dom_table_construyefila"><code>construyefila</code></a></td><td>Recibe datos en un objeto con clave asociativa lo recorre para construir las columnas de la fila recibe un parametro tag para saber si utilizar un th o un td en el tr</td></tr>
-<tr><td><a href="#dom_table_showData"><code>showData</code></a></td><td>Muestra en una tabla un array de objetos (una columna por clave).</td></tr>
 <tr><td><a href="#dom_table_crearTabla"><code>crearTabla</code></a></td><td>Crea la tabla de datos.</td></tr>
 <tr><td><a href="#dom_table_crearTablaMatriz"><code>crearTablaMatriz</code></a></td><td>Crea una tabla matriz de casillas (para entidades débiles).</td></tr>
 <tr><td><a href="#dom_table_mostrarSinResultados"><code>mostrarSinResultados</code></a></td><td>Muestra en el contenedor de la tabla el mensaje de búsqueda sin resultados.</td></tr>
@@ -825,31 +1033,6 @@
 <article class="api_metodo" id="dom_table_constructor">
 <h4><code><span class="api_nombre">new dom_table</span>()</code></h4>
 <p>No necesita inicialización.</p>
-</article>
-<article class="api_metodo" id="dom_table_construyefila">
-<h4><code><span class="api_nombre">construyefila</span>(datosfila, tag)</code></h4>
-<p>Recibe datos en un objeto con clave asociativa lo recorre para construir las columnas de la fila recibe un parametro tag para saber si utilizar un th o un td en el tr</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>datosfila</code></td><td><code class="api_tipo">Array</code></td><td>Valores de la fila</td></tr>
-<tr><td><code>tag</code></td><td><code class="api_tipo">string</code></td><td>'th' o 'td'</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLTableRowElement</code> Fila creada</p>
-</article>
-<article class="api_metodo" id="dom_table_showData">
-<h4><code><span class="api_nombre">showData</span>(idcomponente, test_result, marked=null)</code></h4>
-<p>Muestra en una tabla un array de objetos (una columna por clave).</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>idcomponente</code></td><td><code class="api_tipo">string</code></td><td>id where the table is placed</td></tr>
-<tr><td><code>test_result</code></td><td><code class="api_tipo">object</code></td><td>iterable object with object with associatives keys and data</td></tr>
-<tr><td><code>marked</code></td><td><code class="api_tipo">object</code></td><td>[to implement] iterable object with information for changing the aspect of a column</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
 </article>
 <article class="api_metodo" id="dom_table_crearTabla">
 <h4><code><span class="api_nombre">crearTabla</span>(idcontenedor, columnas, filas, originales, acciones = [], idtabla = 'tabla_datos')</code></h4>
@@ -905,12 +1088,6 @@
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
 <tr><td><a href="#dom_constructor"><code>constructor</code></a></td><td>Llama al constructor de dom_table.</td></tr>
-<tr><td><a href="#dom_hide_element_form"><code>hide_element_form</code></a></td><td>Oculta el id y el label_id elementos de un formulario relacionado con un atributo</td></tr>
-<tr><td><a href="#dom_fillHtmlContent"><code>fillHtmlContent</code></a></td><td>coloca el contenido html en un contenedor visible inline</td></tr>
-<tr><td><a href="#dom_fillform"><code>fillform</code></a></td><td>coloca el contenido html en el div</td></tr>
-<tr><td><a href="#dom_assign_property_value"><code>assign_property_value</code></a></td><td>se indica el id de un elemento, se pasa un atributo a modificar y el valor que quiere que tenga</td></tr>
-<tr><td><a href="#dom_vaciarDiv"><code>vaciarDiv</code></a></td><td>vacia el contenido de un div</td></tr>
-<tr><td><a href="#dom_colocarelemento"><code>colocarelemento</code></a></td><td>coloca el elemento en el contenedor con el div indicado</td></tr>
 <tr><td><a href="#dom_show_element"><code>show_element</code></a></td><td>Muestra un elemento quitándole la clase <code>oculto</code> de IU.css.</td></tr>
 <tr><td><a href="#dom_hide_element"><code>hide_element</code></a></td><td>Oculta un elemento poniéndole la clase <code>oculto</code> de IU.css.</td></tr>
 <tr><td><a href="#dom_mostrar_error_campo"><code>mostrar_error_campo</code></a></td><td>Marca un campo con error.</td></tr>
@@ -924,77 +1101,6 @@
 <article class="api_metodo" id="dom_constructor">
 <h4><code><span class="api_nombre">new dom</span>()</code></h4>
 <p>Llama al constructor de dom_table.</p>
-</article>
-<article class="api_metodo" id="dom_hide_element_form">
-<h4><code><span class="api_nombre">hide_element_form</span>(id)</code></h4>
-<p>Oculta el id y el label_id elementos de un formulario relacionado con un atributo</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>id</code></td><td><code class="api_tipo">String</code></td><td>id del atributo (se ocultan id y label_id)</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_fillHtmlContent">
-<h4><code><span class="api_nombre">fillHtmlContent</span>(contenido, idcontenedor)</code></h4>
-<p>coloca el contenido html en un contenedor visible inline</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>contenido</code></td><td><code class="api_tipo">string</code></td><td>html</td></tr>
-<tr><td><code>idcontenedor</code></td><td><code class="api_tipo">string</code></td><td>id del contenedor donde colocar el contenido</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_fillform">
-<h4><code><span class="api_nombre">fillform</span>(formdata, idform)</code></h4>
-<p>coloca el contenido html en el div</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>formdata</code></td><td><code class="api_tipo">string</code></td><td>html</td></tr>
-<tr><td><code>idform</code></td><td><code class="api_tipo">string</code></td><td>id del div donde colocar el contenido</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_assign_property_value">
-<h4><code><span class="api_nombre">assign_property_value</span>(id, propiedad, valor)</code></h4>
-<p>se indica el id de un elemento, se pasa un atributo a modificar y el valor que quiere que tenga</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>id</code></td><td><code class="api_tipo">String</code></td><td>id del elemento</td></tr>
-<tr><td><code>propiedad</code></td><td><code class="api_tipo">String</code></td><td>atributo HTML a modificar</td></tr>
-<tr><td><code>valor</code></td><td><code class="api_tipo">String</code></td><td>valor del atributo</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_vaciarDiv">
-<h4><code><span class="api_nombre">vaciarDiv</span>(iddiv)</code></h4>
-<p>vacia el contenido de un div</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>iddiv</code></td><td><code class="api_tipo">string</code></td><td>id del un contenedor div</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_colocarelemento">
-<h4><code><span class="api_nombre">colocarelemento</span>(elemento, divdestino)</code></h4>
-<p>coloca el elemento en el contenedor con el div indicado</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>elemento</code></td><td><code class="api_tipo">object</code></td><td>elemento DOM a colocar</td></tr>
-<tr><td><code>divdestino</code></td><td><code class="api_tipo">string</code></td><td>id del contenedor donde se va colocar el elemento</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
 </article>
 <article class="api_metodo" id="dom_show_element">
 <h4><code><span class="api_nombre">show_element</span>(id)</code></h4>
@@ -1086,30 +1192,6 @@
 </article>
 </section>
 
-<section class="api_clase bordeado" id="Funciones_de_Dom_Class_js">
-<h3><code>Funciones de Dom_Class.js</code></h3>
-<p class="api_fichero">Fichero: <code>Core/Dom_Class.js</code></p>
-<table class="api_tabla api_resumen">
-<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
-<tbody>
-<tr><td><a href="#Funciones_de_Dom_Class_js_switch_display_mode"><code>switch_display_mode</code></a></td><td>if id and mode switch the state of display of html element(id) to 'none' or 'block'/'inline' if 'on'/'off' force html element (id) to show or hide</td></tr>
-</tbody>
-</table>
-<article class="api_metodo" id="Funciones_de_Dom_Class_js_switch_display_mode">
-<h4><code>function <span class="api_nombre">switch_display_mode</span>(id, mode, ponerestado=null)</code></h4>
-<p>if id and mode switch the state of display of html element(id) to 'none' or 'block'/'inline' if 'on'/'off' force html element (id) to show or hide</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>id</code></td><td><code class="api_tipo">string</code></td><td>id of html element to show/hide</td></tr>
-<tr><td><code>mode</code></td><td><code class="api_tipo">string</code></td><td>'block'/'inline'</td></tr>
-<tr><td><code>ponerestado</code></td><td><code class="api_tipo">string</code></td><td>'on'/'off'</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-</section>
-
 <section class="api_clase bordeado" id="dom_form">
 <h3>Clase <code>dom_form</code> <span class="api_extiende">extiende <a href="#dom"><code>dom</code></a></span></h3>
 <p class="api_fichero">Fichero: <code>Core/Dom_form_Class.js</code></p>
@@ -1118,11 +1200,6 @@
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
 <tr><td><a href="#dom_form_constructor"><code>constructor</code></a></td><td>Llama al constructor de dom.</td></tr>
-<tr><td><a href="#dom_form_colocarvalidaciones"><code>colocarvalidaciones</code></a></td><td>Coloca en el formulario para cada elemento de entrada un evento (dependiente del tipo de elemento) al cual enlaza la validacion de ese campo para la accion que se le indica</td></tr>
-<tr><td><a href="#dom_form_colocarboton"><code>colocarboton</code></a></td><td>Construye un boton de submit con el icono correspondiente</td></tr>
-<tr><td><a href="#dom_form_rellenarvaloresform"><code>rellenarvaloresform</code></a></td><td>rellena cada elemento del formulario con el valor que viene en la fila</td></tr>
-<tr><td><a href="#dom_form_colocartodosreadonly"><code>colocartodosreadonly</code></a></td><td>Pone de solo lectura todos los elementos de un formulario.</td></tr>
-<tr><td><a href="#dom_form_validarsubmit"><code>validarsubmit</code></a></td><td>Traduce el resultado de una validación de submit a booleano.</td></tr>
 <tr><td><a href="#dom_form_prepararFormulario"><code>prepararFormulario</code></a></td><td>Vacía el contenedor del formulario, pone el título (clave de traducción) y crea el form.</td></tr>
 <tr><td><a href="#dom_form_colocarBotonSubmit"><code>colocarBotonSubmit</code></a></td><td>Añade el botón de submit con el icono de la acción.</td></tr>
 <tr><td><a href="#dom_form_engancharValidacion"><code>engancharValidacion</code></a></td><td>Engancha la validación de un campo al evento adecuado.</td></tr>
@@ -1131,63 +1208,6 @@
 <article class="api_metodo" id="dom_form_constructor">
 <h4><code><span class="api_nombre">new dom_form</span>()</code></h4>
 <p>Llama al constructor de dom.</p>
-</article>
-<article class="api_metodo" id="dom_form_colocarvalidaciones">
-<h4><code><span class="api_nombre">colocarvalidaciones</span>(idform, accion)</code></h4>
-<p>Coloca en el formulario para cada elemento de entrada un evento (dependiente del tipo de elemento) al cual enlaza la validacion de ese campo para la accion que se le indica</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>idform</code></td><td><code class="api_tipo">String</code></td><td>id del formulario</td></tr>
-<tr><td><code>accion</code></td><td><code class="api_tipo">String</code></td><td>accion a realizar en el formulario</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_form_colocarboton">
-<h4><code><span class="api_nombre">colocarboton</span>(accion)</code></h4>
-<p>Construye un boton de submit con el icono correspondiente</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>accion</code></td><td><code class="api_tipo">String</code></td><td>accion a realizar</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_form_rellenarvaloresform">
-<h4><code><span class="api_nombre">rellenarvaloresform</span>(parametros)</code></h4>
-<p>rellena cada elemento del formulario con el valor que viene en la fila</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>parametros</code></td><td><code class="api_tipo">Object</code></td><td>el objeto con la información de la fila
-trae por cada atributo su id y su valor</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_form_colocartodosreadonly">
-<h4><code><span class="api_nombre">colocartodosreadonly</span>(idform)</code></h4>
-<p>Pone de solo lectura todos los elementos de un formulario.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>idform</code></td><td><code class="api_tipo">String</code></td><td>id del formulario en donde se van a colocar todos sus elementos a readlonly true</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_form_validarsubmit">
-<h4><code><span class="api_nombre">validarsubmit</span>(value)</code></h4>
-<p>Traduce el resultado de una validación de submit a booleano.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>value</code></td><td><code class="api_tipo">boolean|Object</code></td><td>true si es correcto u objeto con los errores si no</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si value es true; false si es un objeto</p>
 </article>
 <article class="api_metodo" id="dom_form_prepararFormulario">
 <h4><code><span class="api_nombre">prepararFormulario</span>(claveTitulo, idcontenedor = 'contenedor_IU_form')</code></h4>
@@ -1235,10 +1255,7 @@ trae por cada atributo su id y su valor</td></tr>
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
 <tr><td><a href="#dom_fields_constructor"><code>constructor</code></a></td><td>Llama al constructor de dom_form.</td></tr>
-<tr><td><a href="#dom_fields_crearElementoHtml"><code>crearElementoHtml</code></a></td><td>crea un elemento del DOM y lo devuelve</td></tr>
 <tr><td><a href="#dom_fields_createInput"><code>createInput</code></a></td><td>crea un elemento input proporcionandole su nombre y su tipo</td></tr>
-<tr><td><a href="#dom_fields_fillElementValue"><code>fillElementValue</code></a></td><td>rellena el valor de un objeto simple del DOM</td></tr>
-<tr><td><a href="#dom_fields_fillElementFile"><code>fillElementFile</code></a></td><td>Rellena el valor de un objeto file para ponerselo a un elemento DOM input file</td></tr>
 <tr><td><a href="#dom_fields_crearCampo"><code>crearCampo</code></a></td><td>Crea la fila de formulario de un atributo.</td></tr>
 <tr><td><a href="#dom_fields_tipoControl"><code>tipoControl</code></a></td><td>Deduce el tipo de control a partir de la parte html de la estructura.</td></tr>
 <tr><td><a href="#dom_fields_crearControl"><code>crearControl</code></a></td><td>Crea el control editable de un atributo según su tipo.</td></tr>
@@ -1260,22 +1277,6 @@ trae por cada atributo su id y su valor</td></tr>
 <h4><code><span class="api_nombre">new dom_fields</span>()</code></h4>
 <p>Llama al constructor de dom_form.</p>
 </article>
-<article class="api_metodo" id="dom_fields_crearElementoHtml">
-<h4><code><span class="api_nombre">crearElementoHtml</span>(contenedor, tag, nombrecampo, valores, extra=null)</code></h4>
-<p>crea un elemento del DOM y lo devuelve</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>contenedor</code></td><td><code class="api_tipo">string</code></td><td>componente donde esta colocado o debe colocarse el elemento a tratar</td></tr>
-<tr><td><code>tag</code></td><td><code class="api_tipo">string</code></td><td>html a crear</td></tr>
-<tr><td><code>nombrecampo</code></td><td><code class="api_tipo">string</code></td><td>name e id del tag html a crear</td></tr>
-<tr><td><code>valores</code></td><td><code class="api_tipo">object</code></td><td>objeto con los valores a colocar en el tad</td></tr>
-<tr><td><code>extra</code></td><td><code class="api_tipo">object</code></td><td>objeto opcional con los valores que se consideren necesarios para crear o manipular
- objetos hmtl</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
 <article class="api_metodo" id="dom_fields_createInput">
 <h4><code><span class="api_nombre">createInput</span>(nombre, tipo)</code></h4>
 <p>crea un elemento input proporcionandole su nombre y su tipo</p>
@@ -1287,30 +1288,6 @@ trae por cada atributo su id y su valor</td></tr>
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLInputElement</code> elemento input creado</p>
-</article>
-<article class="api_metodo" id="dom_fields_fillElementValue">
-<h4><code><span class="api_nombre">fillElementValue</span>(elemento, valor)</code></h4>
-<p>rellena el valor de un objeto simple del DOM</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>elemento</code></td><td><code class="api_tipo">object</code></td><td>se le pasa el objeto del DOM</td></tr>
-<tr><td><code>valor</code></td><td><code class="api_tipo">string</code></td><td>valor a colocar en el objeto DOM</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_fields_fillElementFile">
-<h4><code><span class="api_nombre">fillElementFile</span>(elemento, valores)</code></h4>
-<p>Rellena el valor de un objeto file para ponerselo a un elemento DOM input file</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>elemento</code></td><td><code class="api_tipo">*</code></td><td>elemento input file DOM</td></tr>
-<tr><td><code>valores</code></td><td><code class="api_tipo">Object</code></td><td>del fichero que se incluye en el elemento.</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
 </article>
 <article class="api_metodo" id="dom_fields_crearCampo">
 <h4><code><span class="api_nombre">crearCampo</span>(formulario, atributo, html, modo, opciones, valor, antesDeAbrirCalendario = null)</code></h4>
@@ -1863,14 +1840,14 @@ trae por cada atributo su id y su valor</td></tr>
 </article>
 <article class="api_metodo" id="Idioma_textoError">
 <h4><code><span class="api_nombre">textoError</span>(codigo)</code></h4>
-<p>Devuelve el texto de un código de error en el idioma actual: el propio código seguido de _ES o _EN. (los mensajes de error no se traducen).</p>
+<p>Devuelve el texto de un código de error en el idioma actual: el propio código seguido de -ES o -EN. (los mensajes de error no se traducen).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
 <tr><td><code>codigo</code></td><td><code class="api_tipo">string</code></td><td>Código de error (p. ej. dni_format_KO)</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Código con sufijo de idioma (p. ej. dni_format_KO_ES)</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Código con sufijo de idioma (p. ej. dni_format_KO-ES)</p>
 </article>
 <article class="api_metodo" id="Idioma_aplicar">
 <h4><code><span class="api_nombre">aplicar</span>(lang = '')</code></h4>
@@ -1882,7 +1859,7 @@ trae por cada atributo su id y su valor</td></tr>
 <tr><td><code>lang</code> <span class="api_opcional">opcional, por defecto <code>''</code></span></td><td><code class="api_tipo">string</code></td><td>Idioma (ES, EN). Si está vacío se mantiene el actual.</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code> ET3 · Interfaces de Usuario · IU262711</p>
 </article>
 <article class="api_metodo" id="Idioma_escribirCookie">
 <h4><code><span class="api_nombre">escribirCookie</span>(nombre, valor, dias)</code></h4>
@@ -1916,60 +1893,17 @@ trae por cada atributo su id y su valor</td></tr>
 <section class="api_clase bordeado" id="funcionalidad_accion">
 <h3>Clase <code>funcionalidad_accion</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
 <p class="api_fichero">Fichero: <code>app/funcionalidad_accion/funcionalidad_accion_Class.js</code></p>
-<p>Entidad débil <code>funcionalidad_accion</code>: se presenta como una matriz de casillas funcionalidad × acción. Solo ofrece SEARCH (filtra filas y columnas) y TEST; marcar/desmarcar una casilla hace ADD/DELETE de la relación.</p>
+<p>Entidad débil <code>funcionalidad_accion</code>: se presenta como una matriz de casillas funcionalidad × acción. Solo ofrece SEARCH (filtra filas y columnas) y TEST; marcar/desmarcar una casilla hace ADD/DELETE de la relación. La matriz la crea AbstractEntidad (crearMatriz) con la configuración de personalized_matriz.</p>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
-<tr><td><a href="#funcionalidad_accion_accionDisponible"><code>accionDisponible</code></a></td><td>Una entidad débil no tiene formularios de alta ni de edición.</td></tr>
-<tr><td><a href="#funcionalidad_accion_crearTablaDatos"><code>crearTablaDatos</code></a></td><td>Presenta los datos como matriz de casillas en vez de como tabla.</td></tr>
-<tr><td><a href="#funcionalidad_accion_cambiarRelacion"><code>cambiarRelacion</code></a></td><td>Añade o borra la relación.</td></tr>
-<tr><td><a href="#funcionalidad_accion_borrarPermisosDependientes"><code>borrarPermisosDependientes</code></a></td><td>Borra los permisos de rolaccionfuncionalidad de la funcionalidad y acción indicadas.</td></tr>
+<tr><td><a href="#funcionalidad_accion_personalized_matriz"><code>personalized_matriz</code></a></td><td>Configuración de la matriz.</td></tr>
 </tbody>
 </table>
-<article class="api_metodo" id="funcionalidad_accion_accionDisponible">
-<h4><code><span class="api_nombre">accionDisponible</span>(accion)</code></h4>
-<p>Una entidad débil no tiene formularios de alta ni de edición.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true solo para SEARCH</p>
-</article>
-<article class="api_metodo" id="funcionalidad_accion_crearTablaDatos">
-<h4><code>async <span class="api_nombre">crearTablaDatos</span>(datos)</code></h4>
-<p>Presenta los datos como matriz de casillas en vez de como tabla.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>datos</code></td><td><code class="api_tipo">Array&lt;Object&gt;</code></td><td>Relaciones recibidas del back</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
-</article>
-<article class="api_metodo" id="funcionalidad_accion_cambiarRelacion">
-<h4><code>async <span class="api_nombre">cambiarRelacion</span>(tupla, marcado)</code></h4>
-<p>Añade o borra la relación. Antes de desmarcarla borra los permisos de rolaccionfuncionalidad que dependen de ella.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>tupla</code></td><td><code class="api_tipo">Object</code></td><td>{id_funcionalidad, id_accion}</td></tr>
-<tr><td><code>marcado</code></td><td><code class="api_tipo">boolean</code></td><td>true = ADD, false = DELETE</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> true si el back lo aceptó</p>
-</article>
-<article class="api_metodo" id="funcionalidad_accion_borrarPermisosDependientes">
-<h4><code>async <span class="api_nombre">borrarPermisosDependientes</span>(tupla)</code></h4>
-<p>Borra los permisos de rolaccionfuncionalidad de la funcionalidad y acción indicadas.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>tupla</code></td><td><code class="api_tipo">Object</code></td><td>{id_funcionalidad, id_accion}</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> false si algún borrado falla (se muestra el error)</p>
+<article class="api_metodo" id="funcionalidad_accion_personalized_matriz">
+<h4><code><span class="api_nombre">personalized_matriz</span>()</code></h4>
+<p>Configuración de la matriz: filas = funcionalidades, columnas = acciones. Al desmarcar una casilla se borran antes los permisos de rolaccionfuncionalidad que dependen de ella.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">{title:string, rows:Object, columns:Object, delete_dependents:string[]}</code> Configuración de la matriz</p>
 </article>
 </section>
 
@@ -1977,14 +1911,11 @@ trae por cada atributo su id y su valor</td></tr>
 <h3>Clase <code>persona</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
 <p class="api_fichero">Fichero: <code>app/persona/persona_Class.js</code></p>
 <p>Entidad <code>persona</code>.</p>
-<p>La tabla, los formularios y las validaciones estándar salen de la estructura (persona_estructura.js). Esta clase añade:</p>
-<ul><li>las columnas visibles por defecto y cómo se muestra la foto;</li><li>el select de dni: en ADD solo los usuarios que aún no son persona;</li><li>las validaciones personalized de dni, fechaNacimiento_persona y telefono_persona;</li><li>un enlace a la foto actual en los formularios.</li></ul>
+<p>La tabla, los formularios y las validaciones estándar salen de la estructura (persona_estructura.js): columnas visibles, enlace de la foto en la tabla y select de dni que en ADD solo ofrece los usuarios que aún no son persona. Esta clase solo añade:</p>
+<ul><li>un enlace a la foto actual en los formularios;</li><li>las validaciones personalized de dni, fechaNacimiento_persona, telefono_persona y nuevo_foto_persona.</li></ul>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
-<tr><td><a href="#persona_configurar"><code>configurar</code></a></td><td>Columnas visibles al principio y columnas que se muestran transformadas.</td></tr>
-<tr><td><a href="#persona_cambiarmostrarespecial"><code>cambiarmostrarespecial</code></a></td><td>La foto se muestra como enlace al fichero (la fecha ya la muestra AbstractEntidad como dd/mm/aaaa).</td></tr>
-<tr><td><a href="#persona_opcionesForaneas"><code>opcionesForaneas</code></a></td><td>Opciones del select de dni.</td></tr>
 <tr><td><a href="#persona_personalized_form_foto_persona"><code>personalized_form_foto_persona</code></a></td><td>Añade al campo foto_persona un enlace al fichero actual (EDIT, DELETE, SHOWCURRENT).</td></tr>
 <tr><td><a href="#persona_personalized_dni"><code>personalized_dni</code></a></td><td>Validación personalized de <code>dni</code> (ADD).</td></tr>
 <tr><td><a href="#persona_personalized_fechaNacimiento_persona"><code>personalized_fechaNacimiento_persona</code></a></td><td>Validación personalized de <code>fechaNacimiento_persona</code>.</td></tr>
@@ -1992,35 +1923,6 @@ trae por cada atributo su id y su valor</td></tr>
 <tr><td><a href="#persona_personalized_nuevo_foto_persona"><code>personalized_nuevo_foto_persona</code></a></td><td>Validación personalized de <code>nuevo_foto_persona</code>.</td></tr>
 </tbody>
 </table>
-<article class="api_metodo" id="persona_configurar">
-<h4><code><span class="api_nombre">configurar</span>()</code></h4>
-<p>Columnas visibles al principio y columnas que se muestran transformadas.</p>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="persona_cambiarmostrarespecial">
-<h4><code><span class="api_nombre">cambiarmostrarespecial</span>(columna, valor)</code></h4>
-<p>La foto se muestra como enlace al fichero (la fecha ya la muestra AbstractEntidad como dd/mm/aaaa).</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>columna</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la columna</td></tr>
-<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor de la tupla</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> HTML a mostrar</p>
-</article>
-<article class="api_metodo" id="persona_opcionesForaneas">
-<h4><code>async <span class="api_nombre">opcionesForaneas</span>(atributo, accion = null)</code></h4>
-<p>Opciones del select de dni: los usuarios del back. En ADD se quitan los que ya son persona. Guarda los DNI ofrecidos para la validación personalized_dni.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
-<tr><td><code>accion</code> <span class="api_opcional">opcional, por defecto <code>null</code></span></td><td><code class="api_tipo">string|null</code></td><td>Acción del formulario (null = para la tabla)</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Array&lt;{valor:string, texto:string}&gt;&gt;</code> Opciones</p>
-</article>
 <article class="api_metodo" id="persona_personalized_form_foto_persona">
 <h4><code><span class="api_nombre">personalized_form_foto_persona</span>(control, accion, fila)</code></h4>
 <p>Añade al campo foto_persona un enlace al fichero actual (EDIT, DELETE, SHOWCURRENT).</p>
@@ -2036,7 +1938,7 @@ trae por cada atributo su id y su valor</td></tr>
 </article>
 <article class="api_metodo" id="persona_personalized_dni">
 <h4><code><span class="api_nombre">personalized_dni</span>(valor, accion)</code></h4>
-<p>Validación personalized de <code>dni</code> (ADD): el DNI debe ser de un usuario que aún no es persona. Si la lista no se ha cargado (p. ej. en los tests) no se puede comprobar y se da por buena.</p>
+<p>Validación personalized de <code>dni</code> (ADD): el DNI debe ser uno de los que ofrece el select (usuarios que aún no son persona). Si las opciones no se han cargado (p. ej. en los tests) no se puede comprobar y se da por bueno.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -2087,35 +1989,17 @@ trae por cada atributo su id y su valor</td></tr>
 <section class="api_clase bordeado" id="rolaccionfuncionalidad">
 <h3>Clase <code>rolaccionfuncionalidad</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
 <p class="api_fichero">Fichero: <code>app/rolaccionfuncionalidad/rolaccionfuncionalidad_Class.js</code></p>
-<p>Entidad débil <code>rolaccionfuncionalidad</code>: se presenta como una matriz de permisos con una fila por cada pareja funcionalidad/acción y una columna por cada rol. Solo ofrece SEARCH (filtra filas y columnas) y TEST; marcar/desmarcar una casilla hace ADD/DELETE del permiso.</p>
+<p>Entidad débil <code>rolaccionfuncionalidad</code>: se presenta como una matriz de permisos con una fila por cada pareja funcionalidad/acción y una columna por cada rol. Solo ofrece SEARCH (filtra filas y columnas) y TEST; marcar/desmarcar una casilla hace ADD/DELETE del permiso. La matriz la crea AbstractEntidad (crearMatriz) con la configuración de personalized_matriz.</p>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
-<tr><td><a href="#rolaccionfuncionalidad_accionDisponible"><code>accionDisponible</code></a></td><td>Una entidad débil no tiene formularios de alta ni de edición.</td></tr>
-<tr><td><a href="#rolaccionfuncionalidad_crearTablaDatos"><code>crearTablaDatos</code></a></td><td>Presenta los permisos como matriz de casillas.</td></tr>
+<tr><td><a href="#rolaccionfuncionalidad_personalized_matriz"><code>personalized_matriz</code></a></td><td>Configuración de la matriz.</td></tr>
 </tbody>
 </table>
-<article class="api_metodo" id="rolaccionfuncionalidad_accionDisponible">
-<h4><code><span class="api_nombre">accionDisponible</span>(accion)</code></h4>
-<p>Una entidad débil no tiene formularios de alta ni de edición.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true solo para SEARCH</p>
-</article>
-<article class="api_metodo" id="rolaccionfuncionalidad_crearTablaDatos">
-<h4><code>async <span class="api_nombre">crearTablaDatos</span>(datos)</code></h4>
-<p>Presenta los permisos como matriz de casillas: filas funcionalidad/acción × columnas rol.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>datos</code></td><td><code class="api_tipo">Array&lt;Object&gt;</code></td><td>Permisos recibidos del back</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
+<article class="api_metodo" id="rolaccionfuncionalidad_personalized_matriz">
+<h4><code><span class="api_nombre">personalized_matriz</span>()</code></h4>
+<p>Configuración de la matriz: filas = parejas de funcionalidad_accion, columnas = roles.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">{title:string, rows:Object, columns:Object}</code> Configuración de la matriz</p>
 </article>
 </section>
 

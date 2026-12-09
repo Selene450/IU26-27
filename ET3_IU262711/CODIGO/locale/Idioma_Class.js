@@ -70,13 +70,13 @@ class Idioma {
 	}
 
 	/**
-	 * Devuelve el texto de un código de error en el idioma actual: el propio código seguido de _ES o _EN.
+	 * Devuelve el texto de un código de error en el idioma actual: el propio código seguido de -ES o -EN.
 	 * (los mensajes de error no se traducen).
 	 * @param {string} codigo Código de error (p. ej. dni_format_KO)
-	 * @returns {string} Código con sufijo de idioma (p. ej. dni_format_KO_ES)
+	 * @returns {string} Código con sufijo de idioma (p. ej. dni_format_KO-ES)
 	 */
 	textoError(codigo) {
-		return String(codigo).replace(/_(ES|EN)$/, '') + '_' + this.lang;
+		return String(codigo).replace(/_(ES|EN)$/, '') + '-' + this.lang;
 	}
 
 	/**
@@ -86,6 +86,7 @@ class Idioma {
 	 *  - elementos con clase codigo_error y atributo data-codigo: muestran codigo_IDIOMA.
 	 * @param {string} [lang=''] Idioma (ES, EN). Si está vacío se mantiene el actual.
 	 * @returns {void}
+ET3 · Interfaces de Usuario · IU262711
 	 */
 	aplicar(lang = '') {
 		if (lang !== '' && this.disponibles.includes(lang)) {

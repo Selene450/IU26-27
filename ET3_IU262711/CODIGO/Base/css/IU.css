@@ -95,6 +95,39 @@ modal error
 		transform: translate(-50%, -50%);
 	}
 
+	/* Cruz de cierre de los modales (formulario, tests y errores). Es sticky para
+	   que siga visible arriba a la derecha aunque se haga scroll en el modal. */
+	.cerrar_modal{
+		position: sticky;
+		top: 6px;
+		float: right;
+		margin: 6px 6px 0 0;
+		z-index: 30;
+		width: 32px;
+		height: 32px;
+		padding: 0;
+		border: 2px solid var(--rosa-oscuro);
+		border-radius: 50%;
+		background: #fff;
+		color: var(--rosa-oscuro);
+		font-weight: bold;
+		font-size: 24px;
+		line-height: 28px;
+		cursor: pointer;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+	}
+
+	.cerrar_modal:hover{
+		filter: brightness(0.8);
+	}
+
+	#error_action_modal .cerrar_modal{
+		position: absolute;
+		top: -14px;
+		right: -14px;
+		margin: 0;
+	}
+
 	#modal_action_overlay{
 		position: fixed;
 		top: 0;
@@ -347,6 +380,7 @@ footer.bordeado {
 	padding: 12px 20px;
 	font-size: 1rem;
 	text-align: left;
+	color: #1d2329;
 	background: #fff;
 	border-color: #cfd5dc;
 	border-radius: 6px;
@@ -513,6 +547,13 @@ footer.bordeado {
 
 .api_tabla th {
 	background: #e9edf2;
+	color: #1d2329;
+}
+
+/* en las tablas los nombres y tipos solo se parten si no caben (no letra a letra);
+   si la tabla no cabe, tiene scroll horizontal propio */
+.api_tabla code {
+	overflow-wrap: break-word;
 }
 
 .api_resumen td:first-child {
@@ -562,6 +603,59 @@ footer.bordeado {
 .api_sin_doc {
 	color: #55606c;
 	font-style: italic;
+}
+
+/* secciones fijas de la API (flujograma, personalización, tablas y matrices): mismo cuadro
+   que las clases, con margen interior para que el texto no toque el borde */
+.api_grupo.bordeado {
+	box-sizing: border-box;
+	max-width: 100%;
+	margin: 0 0 22px;
+	padding: 6px 18px 14px;
+	background: #fff;
+	border-color: #cfd5dc;
+	border-radius: 6px;
+	overflow-wrap: break-word;
+}
+
+.api_grupo.bordeado > h2 {
+	margin-top: 12px;
+}
+
+.api_grupo.bordeado h3 {
+	margin: 18px 0 6px;
+	font-size: 1.1rem;
+}
+
+.api_grupo.bordeado ul {
+	padding-left: 22px;
+}
+
+.api_grupo.bordeado svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+/* bloques de código: no se salen del cuadro, tienen scroll horizontal propio */
+.api_pagina pre {
+	box-sizing: border-box;
+	max-width: 100%;
+	overflow-x: auto;
+	margin: 10px 0;
+	padding: 10px 14px;
+	background: #f3f5f8;
+	border: 1px solid #cfd5dc;
+	border-radius: 4px;
+	font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+	font-size: 0.88em;
+	line-height: 1.45;
+	tab-size: 4;
+	white-space: pre;
+}
+
+.api_pagina pre code {
+	overflow-wrap: normal;
 }
 
 .api_pagina footer {
