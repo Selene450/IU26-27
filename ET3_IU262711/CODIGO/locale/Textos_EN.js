@@ -23,7 +23,6 @@ var textos_EN = {
     text_sin_resultados: 'No results found.',
     text_matriz_ayuda: 'Select or clear checkboxes to manage the relationships.',
     text_matriz_funcionalidad: 'Functionality / Action',
-    text_selector_rol: 'Role:',
     text_ver_foto: 'View photo',
     text_error_directorio_app: 'Could not read the app/ directory. Make sure the page is served by a web server that allows directory listings.',
     text_error_estructura: 'Could not load the entity structure:',

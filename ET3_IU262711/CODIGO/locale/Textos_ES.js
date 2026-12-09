@@ -23,7 +23,6 @@ var textos_ES = {
     text_sin_resultados: 'No hay resultados para la búsqueda.',
     text_matriz_ayuda: 'Marca o desmarca las casillas para gestionar las relaciones.',
     text_matriz_funcionalidad: 'Funcionalidad / Acción',
-    text_selector_rol: 'Rol:',
     text_ver_foto: 'Ver foto',
     text_error_directorio_app: 'No se pudo leer el directorio app/. Comprueba que la página se sirve desde un servidor web que permite listar directorios.',
     text_error_estructura: 'No se pudo cargar la estructura de la entidad:',

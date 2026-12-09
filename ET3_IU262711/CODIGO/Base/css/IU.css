@@ -1,3 +1,13 @@
+/* Paleta "Cor Rosa Impact" */
+:root {
+	--rosa-vivo: #F23D91;
+	--rosa-fuerte: #D93B84;
+	--rosa-oscuro: #BF5486;
+	--rosa-claro: #F2C2E1;
+	--rosa-palido: #F2DFDF;
+	--texto: #3a1d2c;
+}
+
 /*
 
 index.html
@@ -22,7 +32,7 @@ divs
 		width:100%; /*Toma el 100% del ancho de la página*/
 		height:100%; /*Toma el 100% del alto de la página*/
 		position:fixed; /*Con este código hacemos que el contenedor se mantenga en la pantalla y para que tome las dimensiones del body y no de la entrada*/
-		background-color: rgba(250, 249, 249, 0.95); /*Color de fondo, incluye opacidad del 90%*/
+		background-color: rgba(242, 223, 223, 0.95); /*Color de fondo, incluye opacidad del 90%*/
 		top:0; /*Position superior*/
 		left:0; /*Posición lateral*/
 		z-index:10; /*Evitamos que algún elemento del blog sobreponga la ventana modal*/
@@ -30,7 +40,7 @@ divs
 	}
 
 	.contenidoForm { 
-        background: rgba(217, 213, 213, 0.95);
+        background: rgba(242, 194, 225, 0.95);
         position: absolute;
         z-index: 20;
         border-radius: 5px;
@@ -56,8 +66,8 @@ divs
 		height: 100px;
 		width: 100%;
 
-		background: #ffff99;
-		color: #333;
+		background: var(--rosa-fuerte);
+		color: #fff;
 	}
 
 	#class_contenido_titulo_form{
@@ -76,9 +86,9 @@ modal error
 	#error_action_modal{
 		position: fixed;
 		z-index: 9999; 
-		border: 3px solid; 
+		border: 3px solid var(--rosa-oscuro);
 		border-radius: 10px; 
-		background-color: white; 
+		background-color: var(--rosa-palido);
 		padding: 10px; 
 		top: 50%; 
 		left: 50%; 
@@ -201,6 +211,119 @@ modal error
 }
 
 /* ------------------------------------------------------------------ */
+/* Tema de la aplicación (paleta rosa)                                 */
+/* ------------------------------------------------------------------ */
+body {
+	background: var(--rosa-palido);
+	color: var(--texto);
+	margin: 0;
+	padding: 0 12px 12px;
+}
+
+.bordeado {
+	border-color: var(--rosa-oscuro);
+	border-width: 1px;
+}
+
+#header_page {
+	background: var(--rosa-vivo);
+	color: #fff;
+}
+
+#menu {
+	background: var(--rosa-fuerte);
+}
+
+#menu_entidades {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	list-style: none;
+	margin: 8px 0;
+	padding: 0;
+}
+
+#menu a,
+.boton_texto {
+	color: #fff;
+}
+
+#menu a {
+	text-decoration: none;
+	padding: 2px 8px;
+	border-radius: 4px;
+}
+
+#menu a:hover,
+#menu a.activo {
+	background: var(--rosa-claro);
+	color: var(--texto);
+}
+
+.boton_texto {
+	background: var(--rosa-oscuro);
+	border: 1px solid var(--rosa-oscuro);
+	border-radius: 4px;
+	padding: 4px 10px;
+	cursor: pointer;
+}
+
+.boton_texto:hover {
+	background: var(--rosa-vivo);
+}
+
+#IU_info_alumnos,
+#title_page,
+footer.bordeado {
+	background: var(--rosa-claro);
+}
+
+#title_page {
+	margin: 12px 0;
+	padding: 6px 12px;
+}
+
+table {
+	border-collapse: collapse;
+	background: #fff;
+}
+
+th,
+td {
+	border: 1px solid var(--rosa-oscuro);
+	padding: 4px 8px;
+}
+
+th {
+	background: var(--rosa-fuerte);
+	color: #fff;
+}
+
+tbody tr:nth-child(even) td {
+	background: var(--rosa-palido);
+}
+
+tbody tr:hover td {
+	background: var(--rosa-claro);
+}
+
+.tabla_matriz .matriz_primera_columna {
+	background: var(--rosa-oscuro);
+	color: #fff;
+	text-align: left;
+}
+
+.icono {
+	cursor: pointer;
+}
+
+footer.bordeado {
+	margin-top: 16px;
+	padding: 8px;
+	text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
 /* Página API.html (documentación de los métodos). Todas las reglas    */
 /* cuelgan de body.api_pagina para no afectar a la aplicación.         */
 /* ------------------------------------------------------------------ */
@@ -235,7 +358,7 @@ modal error
 }
 
 .api_pagina a {
-	color: #0b5cad;
+	color: var(--rosa-oscuro);
 }
 
 .api_pagina code {
@@ -414,7 +537,7 @@ modal error
 	font-size: 0.98rem;
 	font-weight: normal;
 	background: #eef2f7;
-	border-left: 4px solid #0b5cad;
+	border-left: 4px solid var(--rosa-vivo);
 	border-radius: 0 4px 4px 0;
 }
 

@@ -1,7 +1,7 @@
 /**
- * Entidad débil `rolaccionfuncionalidad`: se presenta como la matriz de permisos de un rol
- * (funcionalidad × acción). Solo ofrece SEARCH y TEST; marcar/desmarcar una casilla hace
- * ADD/DELETE del permiso. El rol se elige en un selector sobre la matriz.
+ * Entidad débil `rolaccionfuncionalidad`: se presenta como una matriz de permisos con una fila
+ * por cada pareja funcionalidad/acción y una columna por cada rol. Solo ofrece SEARCH (filtra
+ * filas y columnas) y TEST; marcar/desmarcar una casilla hace ADD/DELETE del permiso.
  * @extends AbstractEntidad
  */
 class rolaccionfuncionalidad extends AbstractEntidad {
@@ -16,7 +16,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 	}
 
 	/**
-	 * Presenta los permisos del rol elegido como matriz de casillas.
+	 * Presenta los permisos como matriz de casillas: filas funcionalidad/acción × columnas rol.
 	 * @param {Array<Object>} datos Permisos recibidos del back
 	 * @returns {Promise<void>}
 	 */
@@ -24,11 +24,13 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 		this.dom.hide_element('seleccioncolumnas');
 		this.dom.hide_element('label_seleccioncolumnas');
 		let roles;
+		let parejas;
 		let funcionalidades;
 		let acciones;
 		try {
-			[roles, funcionalidades, acciones] = await Promise.all([
+			[roles, parejas, funcionalidades, acciones] = await Promise.all([
 				this.buscarRegistros('rol'),
+				this.buscarRegistros('funcionalidad_accion'),
 				this.buscarRegistros('funcionalidad'),
 				this.buscarRegistros('accion')
 			]);
@@ -36,64 +38,36 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 			this.dom.abrirModalError(error.message);
 			return;
 		}
-		const contenedor = document.getElementById('IU_manage_table');
-		contenedor.innerHTML = '';
-		contenedor.className = '';
-		if (roles.length === 0) {
+		const filtro = this.filtroBusqueda;
+		const nombreFuncionalidad = new Map(funcionalidades.map((f) => [String(f.id_funcionalidad), f.nombre_funcionalidad]));
+		const nombreAccion = new Map(acciones.map((a) => [String(a.id_accion), a.nombre_accion]));
+
+		const filas = parejas
+			.map((p) => ({
+				id_funcionalidad: String(this.valorClave('id_funcionalidad', p.id_funcionalidad)),
+				id_accion: String(this.valorClave('id_accion', p.id_accion))
+			}))
+			.filter((p) => (!filtro.id_funcionalidad || p.id_funcionalidad === String(filtro.id_funcionalidad))
+				&& (!filtro.id_accion || p.id_accion === String(filtro.id_accion)))
+			.map((p) => ({
+				...p,
+				clave: p.id_funcionalidad + '/' + p.id_accion,
+				texto: (nombreFuncionalidad.get(p.id_funcionalidad) ?? p.id_funcionalidad) + ' / ' + (nombreAccion.get(p.id_accion) ?? p.id_accion)
+			}));
+		const columnas = roles
+			.filter((r) => !filtro.id_rol || String(r.id_rol) === String(filtro.id_rol))
+			.map((r) => ({ clave: String(r.id_rol), texto: r.rol_name }));
+		if (filas.length === 0 || columnas.length === 0) {
 			this.dom.mostrarSinResultados('IU_manage_table');
 			return;
 		}
-
-		const filtro = this.filtroBusqueda;
-		const rolElegido = String(filtro.id_rol || roles[0].id_rol);
-		contenedor.append(this.crearSelectorRol(roles, rolElegido));
-
-		const zona = document.createElement('div');
-		zona.id = 'zona_matriz';
-		contenedor.append(zona);
-		const filas = funcionalidades
-			.filter((f) => !filtro.id_funcionalidad || String(f.id_funcionalidad) === String(filtro.id_funcionalidad))
-			.map((f) => ({ clave: String(f.id_funcionalidad), texto: f.nombre_funcionalidad }));
-		const columnas = acciones
-			.filter((a) => !filtro.id_accion || String(a.id_accion) === String(filtro.id_accion))
-			.map((a) => ({ clave: String(a.id_accion), texto: a.nombre_accion }));
-		if (filas.length === 0 || columnas.length === 0) {
-			this.dom.mostrarSinResultados('zona_matriz');
-			return;
-		}
-		const tupla = (f, c) => ({ id_rol: rolElegido, id_funcionalidad: f.clave, id_accion: c.clave });
-		this.dom.crearTablaMatriz('zona_matriz', {
+		const tupla = (f, c) => ({ id_rol: c.clave, id_funcionalidad: f.id_funcionalidad, id_accion: f.id_accion });
+		this.dom.crearTablaMatriz('IU_manage_table', {
 			claseTituloFilas: 'text_matriz_funcionalidad',
 			filas,
 			columnas,
 			marcado: (f, c) => this.existeTupla(tupla(f, c)),
 			alCambiar: (f, c, marcado) => this.cambiarRelacion(tupla(f, c), marcado)
 		});
-	}
-
-	/**
-	 * Crea el selector de rol; al cambiarlo se vuelve a buscar con ese rol.
-	 * @param {Array<Object>} roles Roles del back
-	 * @param {string} elegido id_rol seleccionado
-	 * @returns {HTMLDivElement} Contenedor con la etiqueta y el selector
-	 */
-	crearSelectorRol(roles, elegido) {
-		const caja = document.createElement('div');
-		caja.className = 'selector_rol';
-		const etiqueta = document.createElement('label');
-		etiqueta.className = 'text_selector_rol';
-		etiqueta.htmlFor = 'selector_rol';
-		const selector = document.createElement('select');
-		selector.id = 'selector_rol';
-		for (const rol of roles) {
-			const opcion = document.createElement('option');
-			opcion.value = String(rol.id_rol);
-			opcion.textContent = rol.rol_name;
-			selector.append(opcion);
-		}
-		selector.value = elegido;
-		selector.addEventListener('change', () => this.SEARCH({ ...this.filtroBusqueda, id_rol: selector.value }));
-		caja.append(etiqueta, selector);
-		return caja;
 	}
 }

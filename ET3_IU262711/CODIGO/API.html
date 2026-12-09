@@ -22,7 +22,7 @@
 
 	<nav id="api_indice" class="bordeado">
 		<h2>Índice</h2>
-		<p>15 clases y grupos de funciones, 158 métodos documentados.</p>
+		<p>15 clases y grupos de funciones, 157 métodos documentados.</p>
 		<ul>
 <li><a href="#grupo_Clase_general">Clase general</a>
 <ul>
@@ -55,7 +55,7 @@
 <ul>
 <li><a href="#funcionalidad_accion"><code>funcionalidad_accion</code></a> <span class="api_cuenta">4</span></li>
 <li><a href="#persona"><code>persona</code></a> <span class="api_cuenta">8</span></li>
-<li><a href="#rolaccionfuncionalidad"><code>rolaccionfuncionalidad</code></a> <span class="api_cuenta">3</span></li>
+<li><a href="#rolaccionfuncionalidad"><code>rolaccionfuncionalidad</code></a> <span class="api_cuenta">2</span></li>
 <li><a href="#usuario"><code>usuario</code></a> <span class="api_cuenta">1</span></li>
 </ul>
 </li>
@@ -2087,13 +2087,12 @@ trae por cada atributo su id y su valor</td></tr>
 <section class="api_clase bordeado" id="rolaccionfuncionalidad">
 <h3>Clase <code>rolaccionfuncionalidad</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
 <p class="api_fichero">Fichero: <code>app/rolaccionfuncionalidad/rolaccionfuncionalidad_Class.js</code></p>
-<p>Entidad débil <code>rolaccionfuncionalidad</code>: se presenta como la matriz de permisos de un rol (funcionalidad × acción). Solo ofrece SEARCH y TEST; marcar/desmarcar una casilla hace ADD/DELETE del permiso. El rol se elige en un selector sobre la matriz.</p>
+<p>Entidad débil <code>rolaccionfuncionalidad</code>: se presenta como una matriz de permisos con una fila por cada pareja funcionalidad/acción y una columna por cada rol. Solo ofrece SEARCH (filtra filas y columnas) y TEST; marcar/desmarcar una casilla hace ADD/DELETE del permiso.</p>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
 <tr><td><a href="#rolaccionfuncionalidad_accionDisponible"><code>accionDisponible</code></a></td><td>Una entidad débil no tiene formularios de alta ni de edición.</td></tr>
-<tr><td><a href="#rolaccionfuncionalidad_crearTablaDatos"><code>crearTablaDatos</code></a></td><td>Presenta los permisos del rol elegido como matriz de casillas.</td></tr>
-<tr><td><a href="#rolaccionfuncionalidad_crearSelectorRol"><code>crearSelectorRol</code></a></td><td>Crea el selector de rol; al cambiarlo se vuelve a buscar con ese rol.</td></tr>
+<tr><td><a href="#rolaccionfuncionalidad_crearTablaDatos"><code>crearTablaDatos</code></a></td><td>Presenta los permisos como matriz de casillas.</td></tr>
 </tbody>
 </table>
 <article class="api_metodo" id="rolaccionfuncionalidad_accionDisponible">
@@ -2109,7 +2108,7 @@ trae por cada atributo su id y su valor</td></tr>
 </article>
 <article class="api_metodo" id="rolaccionfuncionalidad_crearTablaDatos">
 <h4><code>async <span class="api_nombre">crearTablaDatos</span>(datos)</code></h4>
-<p>Presenta los permisos del rol elegido como matriz de casillas.</p>
+<p>Presenta los permisos como matriz de casillas: filas funcionalidad/acción × columnas rol.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -2117,18 +2116,6 @@ trae por cada atributo su id y su valor</td></tr>
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
-</article>
-<article class="api_metodo" id="rolaccionfuncionalidad_crearSelectorRol">
-<h4><code><span class="api_nombre">crearSelectorRol</span>(roles, elegido)</code></h4>
-<p>Crea el selector de rol; al cambiarlo se vuelve a buscar con ese rol.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>roles</code></td><td><code class="api_tipo">Array&lt;Object&gt;</code></td><td>Roles del back</td></tr>
-<tr><td><code>elegido</code></td><td><code class="api_tipo">string</code></td><td>id_rol seleccionado</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLDivElement</code> Contenedor con la etiqueta y el selector</p>
 </article>
 </section>
 
