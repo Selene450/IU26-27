@@ -472,11 +472,11 @@ class dom_fields extends dom_form{
 
 	/**
 	 * Lee el valor de un atributo del formulario sea cual sea su control.
-	 *  - grupo o select múltiple: valores marcados separados por comas
+	 *  - grupo o select múltiple: array con los valores marcados
 	 *  - checkbox/radio simple: su value si está marcado, '' si no
 	 *  - file: el nombre del primer fichero ('' si no hay)
 	 * @param {string} atributo Id del control
-	 * @returns {string} Valor
+	 * @returns {string|string[]} Valor
 	 */
 	leerValor(atributo) {
 		const control = document.getElementById(atributo);
@@ -484,10 +484,10 @@ class dom_fields extends dom_form{
 			return '';
 		}
 		if (control.classList.contains('grupo_opciones')) {
-			return Array.from(control.querySelectorAll('input:checked')).map((e) => e.value).join(',');
+			return Array.from(control.querySelectorAll('input:checked')).map((e) => e.value);
 		}
 		if (control.tagName === 'SELECT' && control.multiple) {
-			return Array.from(control.selectedOptions).map((o) => o.value).join(',');
+			return Array.from(control.selectedOptions).map((o) => o.value);
 		}
 		if (control.type === 'checkbox' || control.type === 'radio') {
 			return control.checked ? control.value : '';

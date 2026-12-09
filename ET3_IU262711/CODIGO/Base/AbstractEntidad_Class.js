@@ -251,7 +251,7 @@ class AbstractEntidad {
 	 * Valor de un atributo tal como se valida y se envía al back
 	 * (las fechas ya están en el campo como dd/mm/aaaa).
 	 * @param {string} atributo Nombre del atributo
-	 * @returns {string} Valor
+	 * @returns {string|string[]} Valor
 	 */
 	valorParaValidar(atributo) {
 		return this.dom.leerValor(atributo);
@@ -310,9 +310,9 @@ class AbstractEntidad {
 
 	/**
 	 * Recoge los datos del formulario abierto para enviarlos al back.
-	 * Multiselección → valores separados por comas; fichero → objeto File; fecha → dd/mm/aaaa.
+	 * Multiselección → array de valores; fichero → objeto File; fecha → dd/mm/aaaa.
 	 * @param {string} accion Acción del formulario
-	 * @returns {Object} Datos {atributo: valor}
+	 * @returns {Object<string, string|string[]|File>} Datos {atributo: valor}
 	 */
 	datosFormulario(accion) {
 		const datos = {};

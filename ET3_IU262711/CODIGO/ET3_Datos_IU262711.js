@@ -7,6 +7,6 @@
  */
 var def_datos_IU262711 = [
 	{ entrega: 'ET3', nombre: 'Alvarez Lopez, Ana', dni: '54675504L', horas: 0 },
-	{ entrega: 'ET3', nombre: 'Cortiñas Perez, Manuel', dni: '', horas: 0 },
+	{ entrega: 'ET3', nombre: 'Cortiñas Perez, Manuel', dni: '44662860B', horas: 0 },
 	{ entrega: 'ET3', nombre: 'El Ghali El Ghali, Hiba', dni: '', horas: 0 }
 ];

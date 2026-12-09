@@ -80,6 +80,28 @@ class Gestor {
 	 * @throws {Error} Si el servidor no devuelve el listado
 	 */
 	async listarDirectorio(ruta) {
+		try {
+			const listado = await this.listarDirectorioHtml(ruta);
+			if (listado.directorios.length + listado.ficheros.length > 0) {
+				return listado;
+			}
+		} catch (error) {
+			console.warn('Listado HTML no disponible en ' + ruta + ': ' + error.message);
+		}
+		// Servidor sin listado de directorios: se usa el script PHP auxiliar
+		const respuesta = await fetch('./listar_directorio.php?ruta=' + encodeURIComponent(ruta), { cache: 'no-store' });
+		if (!respuesta.ok) {
+			throw new Error('HTTP ' + respuesta.status);
+		}
+		return await respuesta.json();
+	}
+
+	/**
+	 * Interpreta el listado HTML de directorio que genera el servidor web.
+	 * @param {string} ruta Ruta del directorio (acabada en /)
+	 * @returns {Promise<{directorios:string[], ficheros:string[]}>} Contenido del directorio
+	 */
+	async listarDirectorioHtml(ruta) {
 		const respuesta = await fetch(ruta, { cache: 'no-store' });
 		if (!respuesta.ok) {
 			throw new Error('HTTP ' + respuesta.status);
@@ -127,12 +149,7 @@ class Gestor {
 
 		for (const directorio of raiz.directorios) {
 			const ruta = this.rutaApp + directorio + '/';
-			let ficheros;
-			try {
-				ficheros = (await this.listarDirectorio(ruta)).ficheros;
-			} catch (error) {
-				continue;
-			}
+			const ficheros = (await this.listarDirectorio(ruta)).ficheros;
 			if (ficheros.includes(directorio + '_estructura.js')) {
 				this.entidades.set(directorio, {
 					estructura: ruta + directorio + '_estructura.js',
@@ -153,6 +170,7 @@ class Gestor {
 				});
 			}
 		}
+
 	}
 
 	/**
@@ -165,7 +183,7 @@ class Gestor {
 		try {
 			await this.descubrirEntidades();
 		} catch (error) {
-			console.error('No se pudo leer ' + this.rutaApp + ': ' + error.message);
+			console.error('No se pudo descubrir entidades en ' + this.rutaApp + ': ' + error.message);
 			const aviso = document.createElement('li');
 			aviso.className = 'text_error_directorio_app aviso';
 			menu.append(aviso);
@@ -173,8 +191,19 @@ class Gestor {
 			return;
 		}
 
+		this.mostrarMenuEntidades();
+	}
+
+	/**
+	 * Dibuja las opciones del menú para las entidades descubiertas.
+	 * @returns {void}
+	 */
+	mostrarMenuEntidades() {
+		const menu = document.getElementById('menu_entidades');
+		menu.innerHTML = '';
 		const nombres = [...this.entidades.keys()].sort();
 		for (const nombre of nombres) {
+			idioma.registrarEntidad(nombre);
 			const li = document.createElement('li');
 			const enlace = document.createElement('a');
 			enlace.href = '#' + nombre;

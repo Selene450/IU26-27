@@ -8,7 +8,7 @@
  *   formulario) a partir de las plantillas `plantilla_*` de los ficheros de textos, porque
  *   desde JS no se pueden escribir ficheros de traducción.
  * - No traduce nombres de atributo ni mensajes de error: los códigos de error se muestran
- *   como `codigo-ES` o `codigo-EN` y cambian al cambiar de idioma.
+ *   con sufijo `_ES` o `_EN` según el idioma actual.
  */
 class Idioma {
 
@@ -59,7 +59,8 @@ class Idioma {
 		const acciones = ['ADD', 'EDIT', 'DELETE', 'SHOWCURRENT', 'SEARCH'];
 		for (const lang of this.disponibles) {
 			const fijos = window['textos_' + lang] || {};
-			const rellenar = (plantilla) => (fijos[plantilla] || '{entidad}').replaceAll('{entidad}', entidad);
+			const nombre = fijos['text_entidad_' + entidad] || entidad;
+			const rellenar = (plantilla) => (fijos[plantilla] || '{entidad}').replaceAll('{entidad}', nombre);
 			this.generados[lang]['text_menu_' + entidad] = rellenar('plantilla_menu');
 			this.generados[lang]['text_titulo_page_' + entidad] = rellenar('plantilla_titulo_page');
 			for (const accion of acciones) {
@@ -69,20 +70,20 @@ class Idioma {
 	}
 
 	/**
-	 * Devuelve el texto de un código de error en el idioma actual: el propio código seguido de -ES o -EN
+	 * Devuelve el texto de un código de error en el idioma actual: el propio código seguido de _ES o _EN.
 	 * (los mensajes de error no se traducen).
 	 * @param {string} codigo Código de error (p. ej. dni_format_KO)
-	 * @returns {string} Código con sufijo de idioma (p. ej. dni_format_KO-ES)
+	 * @returns {string} Código con sufijo de idioma (p. ej. dni_format_KO_ES)
 	 */
 	textoError(codigo) {
-		return codigo + '-' + this.lang;
+		return String(codigo).replace(/_(ES|EN)$/, '') + '_' + this.lang;
 	}
 
 	/**
 	 * Cambia (si se indica) el idioma y traduce toda la página:
 	 *  - elementos con clase = clave: IMG recibe title y alt; INPUT, placeholder y title; el resto, el texto;
 	 *  - elementos con atributo data-titulo = clave: reciben el title (p. ej. el botón del calendario);
-	 *  - elementos con clase codigo_error y atributo data-codigo: muestran codigo-IDIOMA.
+	 *  - elementos con clase codigo_error y atributo data-codigo: muestran codigo_IDIOMA.
 	 * @param {string} [lang=''] Idioma (ES, EN). Si está vacío se mantiene el actual.
 	 * @returns {void}
 	 */

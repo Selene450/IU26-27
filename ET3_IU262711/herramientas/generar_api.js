@@ -172,6 +172,65 @@ ${indice}
 			Las clases de entidad de <code>app/</code> extienden <code>AbstractEntidad</code>.</p>
 		</section>
 
+		<section class="api_grupo bordeado" id="api_flujograma">
+			<h2>Flujograma de la aplicación</h2>
+			<svg viewBox="0 0 640 430" width="100%" role="img" aria-label="Flujograma de carga de entidades" font-family="sans-serif" font-size="13" text-anchor="middle">
+				<defs><marker id="fl" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+				<g fill="#eef" stroke="#333">
+					<rect x="190" y="5" width="260" height="40" rx="8"/><rect x="190" y="75" width="260" height="40" rx="8"/>
+					<rect x="190" y="145" width="260" height="40" rx="8"/><rect x="190" y="215" width="260" height="40" rx="8"/>
+					<rect x="20" y="300" width="270" height="40" rx="8"/><rect x="350" y="300" width="270" height="40" rx="8"/>
+					<rect x="190" y="385" width="260" height="40" rx="8"/>
+				</g>
+				<g fill="#333" stroke="none">
+					<text x="320" y="30">window.onload crea el Gestor</text>
+					<text x="320" y="100">Recorre ./app/ y construye el menú</text>
+					<text x="320" y="170">El usuario elige una entidad</text>
+					<text x="320" y="240">Carga estructura, clase y tests (script)</text>
+					<text x="155" y="325">Hay ENTIDAD_Class.js: new ENTIDAD()</text>
+					<text x="485" y="325">No hay clase: new AbstractEntidad()</text>
+					<text x="320" y="410">Tabla, formularios, validaciones y tests</text>
+				</g>
+				<g stroke="#333" fill="none" marker-end="url(#fl)">
+					<path d="M320,45 V73"/><path d="M320,115 V143"/><path d="M320,185 V213"/>
+					<path d="M260,255 L155,298"/><path d="M380,255 L485,298"/>
+					<path d="M155,340 L260,383"/><path d="M485,340 L380,383"/>
+				</g>
+			</svg>
+		</section>
+
+		<section class="api_grupo bordeado" id="api_personalizar">
+			<h2>Cómo hacer personalizable tu clase</h2>
+			<p>Si no se crea clase, la entidad usa <code>AbstractEntidad</code> con lo que dice la estructura.
+			Para cambiar algo, crea <code>app/ENTIDAD/ENTIDAD_Class.js</code> con una clase que extienda <code>AbstractEntidad</code>
+			y define solo los métodos que necesites; el gestor detecta cuáles existen:</p>
+			<ul>
+				<li><code>personalized_ATRIBUTO(valor, accion)</code>: validación de un atributo cuya regla es <code>personalized</code>. Si la estructura la pide y no existe, el gestor avisa y ofrece una plantilla de la clase.</li>
+				<li><code>personalized_html_ATRIBUTO(html, accion)</code>: cambia la definición de un campo del formulario antes de crearlo.</li>
+				<li><code>personalized_form_ATRIBUTO(control, accion, fila)</code>: cambia un campo del formulario ya creado.</li>
+				<li><code>personalized_calendario_ATRIBUTO(calendario, accion)</code>: cambia el calendario de una fecha.</li>
+				<li><code>configurar()</code>: ajusta <code>columnasamostrar</code> y el array <code>mostrarespecial</code>; para esas columnas se llama a <code>cambiarmostrarespecial(columna, valor)</code>, que usa un <code>switch</code> (útil para claves foráneas).</li>
+				<li><code>crearTablaDatos(datos)</code>: cambia cómo se muestra la tabla (p. ej. entidades débiles en forma de matriz).</li>
+			</ul>
+			<pre class="plantilla_clase">class persona extends AbstractEntidad {
+	configurar() {
+		this.mostrarespecial = [...this.mostrarespecial, 'rol'];
+	}
+	cambiarmostrarespecial(columna, valor) {
+		switch (columna) {
+			case 'rol': return valor + ' (rol)';
+			default: return super.cambiarmostrarespecial(columna, valor);
+		}
+	}
+	personalized_dni(valor, accion) {
+		return true; // o el código de error
+	}
+	personalized_form_foto(control, accion, fila) {
+		// modificar el campo ya creado
+	}
+}</pre>
+		</section>
+
 ${cuerpo}
 	</main>
 
