@@ -72,7 +72,7 @@ class dom_table {
 		});
 
 		tabla.append(cabecera, cuerpo);
-		contenedor.append(tabla);
+		contenedor.append(this.envolverTabla(tabla));
 		return tabla;
 	}
 
@@ -141,7 +141,7 @@ class dom_table {
 			cuerpo.append(tr);
 		}
 		tabla.append(cabecera, cuerpo);
-		contenedor.append(tabla);
+		contenedor.append(this.envolverTabla(tabla));
 		return tabla;
 	}
 
@@ -157,4 +157,19 @@ class dom_table {
 		aviso.className = 'text_sin_resultados aviso';
 		contenedor.append(aviso);
 	}
+
+	/**
+	 * Mete una tabla en un div con scroll horizontal (clase table-responsive de IU.css):
+	 * la tabla conserva su ancho natural y, si no cabe, el usuario la recorre con la barra
+	 * en lugar de que las palabras se partan letra a letra.
+	 * @param {HTMLTableElement} tabla Tabla
+	 * @returns {HTMLDivElement} Div que contiene la tabla
+	 */
+	envolverTabla(tabla) {
+		const envoltorio = document.createElement('div');
+		envoltorio.className = 'table-responsive';
+		envoltorio.append(tabla);
+		return envoltorio;
+	}
+
 }

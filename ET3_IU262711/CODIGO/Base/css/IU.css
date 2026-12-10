@@ -107,19 +107,9 @@ h1, h2, h3, h4, h5, h6 {
 	width: 100%;
 	table-layout: auto;
 }
-/* palabras cortas (ADD, Correcto, Automática...) enteras; solo se parten
-   los identificadores largos: atributo, regla, valor, esperado y obtenido */
 #tabla_tests th,
 #tabla_tests td {
-	overflow-wrap: normal;
 	padding: 6px 8px;
-}
-#tabla_tests td:nth-child(3),
-#tabla_tests td:nth-child(5),
-#tabla_tests td:nth-child(6),
-#tabla_tests td:nth-child(7),
-#tabla_tests td:nth-child(8) {
-	overflow-wrap: anywhere;
 }
 #tabla_tests .test_incorrecto td {
 	background: #FFEBEE;
@@ -359,8 +349,8 @@ th, td {
 	border: 1px solid var(--pastel-rosa-claro);
 	padding: 8px 12px;
 	font-size: 0.95rem;
-	/* corta palabras largas (nombres_de_atributo, emails...) para que la tabla quepa */
-	overflow-wrap: anywhere;
+	/* las palabras no se parten: si la tabla no cabe, se recorre con la barra (.table-responsive) */
+	overflow-wrap: normal;
 	word-break: normal;
 }
 td img {
@@ -368,10 +358,7 @@ td img {
 	height: auto;
 }
 
-/* si aun así una tabla no cabe, scroll dentro de su contenedor y no en toda la página */
-#IU_manage_table,
-#IU_test_result,
-#IU_info_alumnos,
+/* los formularios largos se desplazan dentro del modal y no en toda la página */
 .contenidoForm {
 	max-width: 100%;
 	overflow-x: auto;
@@ -394,9 +381,6 @@ td img {
 		padding: 4px 6px;
 		font-size: 0.85rem;
 	}
-	#tabla_tests {
-		min-width: 560px; /* por debajo, scroll horizontal dentro del modal en vez de letras sueltas */
-	}
 	.icono_fila {
 		width: 22px;
 		height: auto;
@@ -417,10 +401,64 @@ tbody tr:hover td {
 }
 
 
+/* contenedor de cada tabla (dom_table.envolverTabla): si la tabla no cabe a lo ancho o a lo
+   largo, aparecen barras para recorrerla dentro del recuadro, sin partir el texto ni alargar la página.
+   La fila de cabecera y la primera columna quedan fijas al desplazar. */
 .table-responsive {
-	overflow-x: auto;
-	width: 100%;
+	overflow: auto;
+	max-width: 100%;
+	max-height: 65vh;
 	margin: 16px 0;
+}
+/* con sticky, border-collapse: collapse pierde los bordes de las celdas fijas: bordes separados,
+   solo a la derecha y abajo de cada celda (más arriba en la cabecera y a la izquierda en la primera columna) */
+.table-responsive table {
+	margin-top: 0;
+	margin-bottom: 0;
+	border-collapse: separate;
+	border-spacing: 0;
+}
+.table-responsive th,
+.table-responsive td {
+	border-width: 0 1px 1px 0;
+}
+.table-responsive thead th {
+	border-top-width: 1px;
+}
+.table-responsive tr > :first-child,
+.table-responsive .columna_fija {
+	border-left-width: 1px;
+}
+/* las celdas fijas necesitan fondo opaco para que no se vea el contenido que pasa por debajo */
+.table-responsive td {
+	background: var(--blanco);
+}
+/* fila de cabecera fija */
+.table-responsive thead th {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+/* primera columna fija: la primera visible en las tablas de entidades (Dom.mostrarocultarcolumnas),
+   la de las filas en las matrices y la primera en los tests y los datos del equipo */
+.table-responsive .columna_fija,
+.table-responsive .matriz_primera_columna,
+#tabla_tests tr > :first-child,
+#tabla_info_alumnos tr > :first-child {
+	position: sticky;
+	left: 0;
+	z-index: 1;
+}
+/* la esquina queda por encima de la cabecera y de la primera columna */
+.table-responsive thead th.columna_fija,
+.table-responsive thead th.matriz_primera_columna,
+#tabla_tests thead th:first-child,
+#tabla_info_alumnos thead th:first-child {
+	z-index: 3;
+}
+/* las celdas largas (descripciones, direcciones...) se parten por los espacios, sin ensanchar de más la tabla */
+.table-responsive td {
+	max-width: 320px;
 }
 
 

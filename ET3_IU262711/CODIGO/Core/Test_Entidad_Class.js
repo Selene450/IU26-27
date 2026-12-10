@@ -301,7 +301,7 @@ class Test_entidad {
 			tbody.append(tr);
 		}
 		tabla.append(thead, tbody);
-		seccion.append(tabla);
+		seccion.append(this.entidad.dom.envolverTabla(tabla));
 		this.entidad.dom.show_element('Div_IU_test');
 		idioma.aplicar();
 		seccion.parentElement.scrollTop = 0;

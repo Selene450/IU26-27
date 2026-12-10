@@ -22,7 +22,7 @@
 
 	<nav id="api_indice" class="bordeado">
 		<h2>Índice</h2>
-		<p>14 clases y grupos de funciones, 144 métodos documentados.</p>
+		<p>14 clases y grupos de funciones, 145 métodos documentados.</p>
 		<ul>
 			<li><a href="#api_intro">Guía</a>
 				<ul>
@@ -46,7 +46,7 @@
 </li>
 <li><a href="#grupo_Core">Core</a>
 <ul>
-<li><a href="#dom_table"><code>dom_table</code></a> <span class="api_cuenta">4</span></li>
+<li><a href="#dom_table"><code>dom_table</code></a> <span class="api_cuenta">5</span></li>
 <li><a href="#dom"><code>dom</code></a> <span class="api_cuenta">9</span></li>
 <li><a href="#dom_form"><code>dom_form</code></a> <span class="api_cuenta">4</span></li>
 <li><a href="#dom_fields"><code>dom_fields</code></a> <span class="api_cuenta">17</span></li>
@@ -421,6 +421,11 @@ var curso_pruebas = [
 				El resto de valores se escapan como texto (<code>escaparHTML</code>).</li>
 				<li><strong>Iconos de cada fila</strong>: EDIT, DELETE y SHOWCURRENT; EDIT solo si la acción tiene algún campo
 				editable (<code>accionDisponible</code>).</li>
+				<li><strong>Desplazamiento</strong>: toda tabla (datos, matriz, tests y datos del equipo) va dentro de un
+				<code>div.table-responsive</code> (<code>dom_table.envolverTabla</code>). Si no cabe a lo ancho o a lo largo
+				(máximo <code>65vh</code>), se recorre con las barras del recuadro sin partir el texto. La fila de cabecera y la
+				primera columna quedan fijas (<code>position: sticky</code>); en las tablas de entidades es la primera columna
+				visible, que <code>dom.mostrarocultarcolumnas</code> marca con la clase <code>columna_fija</code>.</li>
 			</ul>
 			<pre class="plantilla_clase">class persona extends AbstractEntidad {
 	personalized_claves_foraneas() {
@@ -1237,6 +1242,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#dom_table_crearTabla"><code>crearTabla</code></a></td><td>Crea la tabla de datos.</td></tr>
 <tr><td><a href="#dom_table_crearTablaMatriz"><code>crearTablaMatriz</code></a></td><td>Crea una tabla matriz de casillas (para entidades débiles).</td></tr>
 <tr><td><a href="#dom_table_mostrarSinResultados"><code>mostrarSinResultados</code></a></td><td>Muestra en el contenedor de la tabla el mensaje de búsqueda sin resultados.</td></tr>
+<tr><td><a href="#dom_table_envolverTabla"><code>envolverTabla</code></a></td><td>Mete una tabla en un div con scroll horizontal (clase table-responsive de IU.css).</td></tr>
 </tbody>
 </table>
 <article class="api_metodo" id="dom_table_constructor">
@@ -1287,6 +1293,17 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
 </article>
+<article class="api_metodo" id="dom_table_envolverTabla">
+<h4><code><span class="api_nombre">envolverTabla</span>(tabla)</code></h4>
+<p>Mete una tabla en un div con scroll horizontal (clase table-responsive de IU.css): la tabla conserva su ancho natural y, si no cabe, el usuario la recorre con la barra en lugar de que las palabras se partan letra a letra.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>tabla</code></td><td><code class="api_tipo">HTMLTableElement</code></td><td>Tabla</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLDivElement</code> Div que contiene la tabla</p>
+</article>
 </section>
 
 <section class="api_clase bordeado" id="dom">
@@ -1304,7 +1321,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#dom_abrirModalError"><code>abrirModalError</code></a></td><td>Abre el modal de error.</td></tr>
 <tr><td><a href="#dom_cerrarModalError"><code>cerrarModalError</code></a></td><td>Cierra el modal de error.</td></tr>
 <tr><td><a href="#dom_crearSeleccionablecolumnas"><code>crearSeleccionablecolumnas</code></a></td><td>Rellena el select múltiple de columnas a mostrar.</td></tr>
-<tr><td><a href="#dom_mostrarocultarcolumnas"><code>mostrarocultarcolumnas</code></a></td><td>Muestra solo las columnas visibles de la tabla de datos (clase <code>oculto</code> en th y td).</td></tr>
+<tr><td><a href="#dom_mostrarocultarcolumnas"><code>mostrarocultarcolumnas</code></a></td><td>Muestra solo las columnas visibles de la tabla de datos (clase <code>oculto</code> en th y td) y marca la primera visible con la clase <code>columna_fija</code>, que IU.css deja fija al desplazar la tabla.</td></tr>
 </tbody>
 </table>
 <article class="api_metodo" id="dom_constructor">
@@ -1389,7 +1406,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="dom_mostrarocultarcolumnas">
 <h4><code><span class="api_nombre">mostrarocultarcolumnas</span>(columnasamostrar, atributos)</code></h4>
-<p>Muestra solo las columnas visibles de la tabla de datos (clase <code>oculto</code> en th y td).</p>
+<p>Muestra solo las columnas visibles de la tabla de datos (clase <code>oculto</code> en th y td) y marca la primera visible con la clase <code>columna_fija</code>, que IU.css deja fija al desplazar la tabla.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>

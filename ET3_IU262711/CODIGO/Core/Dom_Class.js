@@ -131,7 +131,8 @@ class dom extends dom_table {
 	}
 
 	/**
-	 * Muestra solo las columnas visibles de la tabla de datos (clase `oculto` en th y td).
+	 * Muestra solo las columnas visibles de la tabla de datos (clase `oculto` en th y td) y marca
+	 * la primera visible con la clase `columna_fija`, que IU.css deja fija al desplazar la tabla.
 	 * @param {string[]} columnasamostrar Columnas a mostrar
 	 * @param {string[]} atributos Todas las columnas
 	 * @returns {void}
@@ -141,6 +142,14 @@ class dom extends dom_table {
 			const ocultar = !columnasamostrar.includes(columna);
 			document.querySelectorAll('.tabla-th-' + CSS.escape(columna) + ', .tabla-td-' + CSS.escape(columna)).forEach((celda) => {
 				celda.classList.toggle('oculto', ocultar);
+			});
+		}
+		// la primera columna visible queda fija al desplazar la tabla en horizontal (IU.css)
+		document.querySelectorAll('.columna_fija').forEach((celda) => celda.classList.remove('columna_fija'));
+		const primera = atributos.find((columna) => columnasamostrar.includes(columna));
+		if (primera) {
+			document.querySelectorAll('.tabla-th-' + CSS.escape(primera) + ', .tabla-td-' + CSS.escape(primera)).forEach((celda) => {
+				celda.classList.add('columna_fija');
 			});
 		}
 	}
