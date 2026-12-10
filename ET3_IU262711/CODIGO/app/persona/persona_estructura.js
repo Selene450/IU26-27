@@ -1,11 +1,14 @@
 /**
  * Estructura de la entidad `persona`: atributos, datos de la BD y validaciones por acción.
- * La fecha de nacimiento se trata como texto `dd/mm/aaaa` (no como tipo date).
+ * La fecha de nacimiento es un campo de fecha (type date) que se valida y se envía como texto `dd/mm/aaaa`.
  * @type {Object}
  */
 const estructura_persona = {
 
 	entity: 'persona',
+
+	// columnas visibles al cargar la tabla (el resto se pueden mostrar con el selector de columnas)
+	visible_columns: ['dni', 'nombre_persona', 'foto_persona'],
 
 	attributes: {
 
@@ -21,8 +24,8 @@ const estructura_persona = {
 					SEARCH: true
 				},
 				type: 'string',
-				// opciones del select: dni de los usuarios (en ADD, solo los que aún no son persona)
-				foreign_key: { entity: 'usuario', attribute: 'dni', show: 'dni' }
+				// opciones del select: dni de los usuarios; unused: en ADD, solo los que aún no son persona
+				foreign_key: { entity: 'usuario', attribute: 'dni', show: 'dni', unused: true }
 			},
 			rules: {
 				validations: {
@@ -100,15 +103,15 @@ const estructura_persona = {
 		fechaNacimiento_persona: {
 			html: {
 				tag: 'input',
-				// texto dd/mm/aaaa, no input date
-				type: 'text',
+				// campo de fecha: se escribe y se muestra como dd/mm/aaaa y lleva calendario
+				type: 'date',
 				component_visible_size: 10
 			},
 			db: {
 				is_null: {
 					SEARCH: true
 				},
-				// se guarda y se envía como cadena dd/mm/aaaa, no como date
+				// se guarda y se envía como cadena dd/mm/aaaa
 				type: 'string'
 			},
 			rules: {
@@ -235,7 +238,9 @@ const estructura_persona = {
 			html: {
 				tag: 'input',
 				type: 'text',
-				component_visible_size: 20
+				component_visible_size: 20,
+				// en la tabla se muestra como enlace a esta ruta + nombre del fichero
+				link: 'http://193.147.87.202/ET2/filesuploaded/files_foto_persona/'
 			},
 			db: {
 				is_null: {
@@ -268,13 +273,17 @@ const estructura_persona = {
 			},
 			rules: {
 				validations: {
+					// personalized va la primera para que la longitud del nombre (códigos propios
+					// nuevo_foto_persona_min_name_file_KO / _max_name_file_KO) se compruebe antes que el formato
 					ADD: {
+						personalized: [true, 'nuevo_foto_persona_personalized_KO'],
 						exist_file: [true, 'nuevo_foto_persona_exist_file_KO'],
 						format_name_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_format_name_file_KO'],
 						max_size_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_max_size_file_KO'],
 						type_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_type_file_KO']
 					},
 					EDIT: {
+						personalized: [true, 'nuevo_foto_persona_personalized_KO'],
 						format_name_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_format_name_file_KO'],
 						max_size_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_max_size_file_KO'],
 						type_file: [{max_size_file: 2000000}, {type_file: 'image/jpeg'}, {format_name_file: '^[a-zA-Z]{3,15}\\.(jpg|jpeg)$'}, 'nuevo_foto_persona_type_file_KO']

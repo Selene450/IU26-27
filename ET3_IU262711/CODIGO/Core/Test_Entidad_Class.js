@@ -84,14 +84,14 @@ class Test_entidad {
 			pruebas.push({ regla: 'max_size', valor: 'a'.repeat(max + 1), esperado: v.codigoRegla(reglas.max_size) });
 		}
 		if (expresion !== null) {
-			const incorrecto = this.buscarValor(min, max, (valor) => !(valor.trim() === '' && nulo) && !v.formatoValor(valor, expresion));
+			const incorrecto = this.buscarValor(min, max, (valor) => !(valor.trim() === '' && nulo) && !v.format(valor, expresion));
 			if (incorrecto !== null) {
 				pruebas.push({ regla: 'exp_reg', valor: incorrecto, esperado: v.codigoRegla(reglas.exp_reg) });
 			}
 		}
 		if (!('personalized' in reglas)) {
 			const tipo = this.entidad.dom.tipoControl(this.entidad.definicion(atributo).html);
-			const correcto = this.buscarValor(min, max, (valor) => valor.trim() !== '' && (expresion === null || v.formatoValor(valor, expresion)), tipo);
+			const correcto = this.buscarValor(min, max, (valor) => valor.trim() !== '' && (expresion === null || v.format(valor, expresion)), tipo);
 			if (correcto !== null) {
 				pruebas.push({ regla: 'valido', valor: correcto, esperado: true });
 			}
@@ -144,7 +144,7 @@ class Test_entidad {
 		const formato = parametro('format_name_file');
 		const tipoValido = Array.isArray(tipos) ? tipos[0] : (tipos || 'application/octet-stream');
 		const nombres = ['foto.jpg', 'abc.jpg', 'fichero.pdf', 'documento.txt', 'imagen.png', 'abc.jpeg'];
-		const nombreValido = formato ? (nombres.find((n) => v.formatoValor(n, formato)) ?? null) : 'fichero.txt';
+		const nombreValido = formato ? (nombres.find((n) => v.format(n, formato)) ?? null) : 'fichero.txt';
 		const tamanoValido = maximo !== undefined ? Math.min(1000, Number(maximo)) : 1000;
 		const pruebas = [];
 
@@ -161,7 +161,13 @@ class Test_entidad {
 			pruebas.push({ regla: 'type_file', valor: { format_name_file: nombreValido, type_file: 'application/x-prueba', max_size_file: tamanoValido }, esperado: v.codigoRegla(reglas.type_file) });
 		}
 		if (formato !== undefined) {
-			const nombreIncorrecto = ['#.#', '1.x', 'a b.zz'].find((n) => !v.formatoValor(n, formato));
+			// si personalized va la primera, el nombre de prueba además tiene que superarla
+			// (si no, fallaría antes con el código de personalized)
+			const personalizadaPrimero = Object.keys(reglas)[0] === 'personalized';
+			const superaPersonalizada = (n) => !personalizadaPrimero ||
+				this.entidad.ejecutarPersonalizada(atributo, [{ name: n, type: tipoValido, size: tamanoValido }], accion) === true;
+			const nombreIncorrecto = ['#.#', '1.x', 'a b.zz', 'fichero#.#', 'foto1.x', 'a b c d.zz']
+				.find((n) => !v.format(n, formato) && superaPersonalizada(n));
 			if (nombreIncorrecto) {
 				pruebas.push({ regla: 'format_name_file', valor: { format_name_file: nombreIncorrecto, type_file: tipoValido, max_size_file: tamanoValido }, esperado: v.codigoRegla(reglas.format_name_file) });
 			}
@@ -232,7 +238,7 @@ class Test_entidad {
 	}
 
 	/**
-	 * Presenta los resultados en la sección de tests (filas incorrectas en rojo).
+	 * Presenta los resultados en el modal de tests, Div_IU_test (filas incorrectas en rojo).
 	 * @param {Array<Object>} resultados Resultados
 	 * @returns {void}
 	 */
@@ -282,7 +288,7 @@ class Test_entidad {
 				} else if (columna === 'valor') {
 					td.textContent = this.describirValor(r.valor);
 				} else if (columna === 'esperado' || columna === 'obtenido') {
-					td.textContent = r[columna] === true ? 'true' : (window.traduccion?.[r[columna]] ?? String(r[columna]));
+					td.textContent = r[columna] === true ? 'true' : idioma.textoError(String(r[columna]));
 					if (r[columna] !== true) {
 						td.className = 'codigo_error';
 						td.dataset.codigo = String(r[columna]);
@@ -296,9 +302,9 @@ class Test_entidad {
 		}
 		tabla.append(thead, tbody);
 		seccion.append(tabla);
-		this.entidad.dom.mostrar('IU_test_result');
-		setLang();
-		seccion.scrollIntoView({ behavior: 'smooth' });
+		this.entidad.dom.show_element('Div_IU_test');
+		idioma.aplicar();
+		seccion.parentElement.scrollTop = 0;
 	}
 
 	/**

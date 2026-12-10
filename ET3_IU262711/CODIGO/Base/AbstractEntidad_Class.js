@@ -5,14 +5,21 @@
  * instanciar: el Gestor la usa directamente cuando la entidad no tiene clase propia.
  * Toda la información sale de la estructura (atributos, tipo de campo, claves, validaciones).
  *
- * Puntos de personalización (una clase de entidad que extienda esta clase puede redefinirlos):
- *  - configurar(): ajustar columnasamostrar, mostrarespecial, etc. al crear la entidad
+ * Opciones de la estructura que cambian el comportamiento general (sin clase propia):
+ *  - visible_columns: ['a', 'b']: columnas visibles al cargar la tabla (por defecto, todas)
+ *  - attributes.X.html.link: 'ruta/': el valor se muestra en la tabla como enlace a ruta + valor
+ *  - attributes.X.db.foreign_key.unused: true: en ADD el select solo ofrece los valores que
+ *    aún no usa ninguna tupla de esta entidad
+ *  - matrix: {title, rows, columns, delete_dependents}: la entidad (débil) se presenta como una
+ *    matriz de casillas y solo ofrece SEARCH; ver crearMatriz (también puede darla la clase
+ *    con personalized_matriz())
+ *
+ * Las clases de entidad solo añaden métodos personalizados:
  *  - personalized_ATRIBUTO(valor, accion): validación `personalized` de un atributo
- *  - personalized_form_ATRIBUTO(control, accion, fila): cambiar el campo de un formulario
- *  - cambiarmostrarespecial(columna, valor): cómo se muestra un valor en la tabla
- *  - modoCampo(atributo, accion): si un campo es editable, de solo lectura u oculto
- *  - opcionesForaneas(atributo, accion): opciones de un select de clave foránea
- *  - crearTablaDatos(datos): cómo se presenta la tabla (p. ej. matriz de una entidad débil)
+ *  - personalized_html_ATRIBUTO(html, accion): cambiar la definición de un campo antes de crearlo
+ *  - personalized_form_ATRIBUTO(control, accion, fila): cambiar el campo de un formulario ya creado
+ *  - personalized_calendario_ATRIBUTO(calendario, accion): cambiar el calendario de una fecha al abrirlo
+ *  - personalized_matriz(): configuración de la matriz de una entidad débil (como estructura.matrix)
  */
 class AbstractEntidad {
 
@@ -31,8 +38,8 @@ class AbstractEntidad {
 		this.validaciones = new Validations();
 		/** Acceso al back. @type {ExternalAccess} */
 		this.access_functions = new ExternalAccess();
-		/** Columnas visibles de la tabla. @type {string[]} */
-		this.columnasamostrar = this.columnasTabla();
+		/** Columnas visibles de la tabla (estructura.visible_columns o todas). @type {string[]} */
+		this.columnasamostrar = this.columnasVisiblesPorDefecto();
 		/** Columnas cuyo valor se transforma con cambiarmostrarespecial. @type {string[]} */
 		this.mostrarespecial = this.columnasEspecialesPorDefecto();
 		/** Valores de las claves foráneas (para mostrar en la tabla). @type {Object<string, Array<{valor:string, texto:string}>>} */
@@ -47,16 +54,6 @@ class AbstractEntidad {
 		this.accion = null;
 		/** Ruta del fichero de tests de la entidad (la pone el Gestor). @type {string|null} */
 		this.rutaTests = null;
-
-		this.configurar();
-	}
-
-	/**
-	 * Punto de personalización que se ejecuta al final del constructor.
-	 * Por defecto no hace nada.
-	 * @returns {void}
-	 */
-	configurar() {
 	}
 
 	/* ================================================================== */
@@ -110,7 +107,7 @@ class AbstractEntidad {
 		if (!fk) {
 			return null;
 		}
-		return { entity: fk.entity, attribute: fk.attribute || atributo, show: fk.show || fk.attribute || atributo };
+		return { entity: fk.entity, attribute: fk.attribute || atributo, show: fk.show || fk.attribute || atributo, unused: fk.unused === true };
 	}
 
 	/**
@@ -162,11 +159,31 @@ class AbstractEntidad {
 	}
 
 	/**
-	 * Columnas que por defecto se muestran transformadas: claves foráneas y fechas.
+	 * Columnas visibles al cargar la tabla: las de estructura.visible_columns (si existe) o todas.
+	 * @returns {string[]} Columnas
+	 */
+	columnasVisiblesPorDefecto() {
+		const columnas = this.columnasTabla();
+		const visibles = this.estructura.visible_columns;
+		return Array.isArray(visibles) ? visibles.filter((c) => columnas.includes(c)) : columnas;
+	}
+
+	/**
+	 * Columnas que por defecto se muestran transformadas: claves foráneas, fechas y enlaces (html.link).
 	 * @returns {string[]} Columnas
 	 */
 	columnasEspecialesPorDefecto() {
-		return this.columnasTabla().filter((a) => this.claveForanea(a) || this.esFecha(a));
+		return this.columnasTabla().filter((a) => this.claveForanea(a) || this.esFecha(a) || this.rutaEnlace(a) !== null);
+	}
+
+	/**
+	 * Ruta de enlace de un atributo (html.link de la estructura) o null.
+	 * @param {string} atributo Nombre del atributo
+	 * @returns {string|null} Ruta a la que se añade el valor
+	 */
+	rutaEnlace(atributo) {
+		const ruta = this.definicion(atributo).html.link;
+		return typeof ruta === 'string' ? ruta : null;
 	}
 
 	/**
@@ -206,11 +223,16 @@ class AbstractEntidad {
 	}
 
 	/**
-	 * Indica si la acción tiene algún campo editable (si no, no se ofrece; p. ej. EDIT en una entidad cuyos atributos son todos clave).
+	 * Indica si la acción se ofrece. Una entidad que se muestra como matriz (configMatriz) solo ofrece SEARCH (se
+	 * añade y borra marcando casillas). Si no, la acción se ofrece si tiene algún campo editable
+	 * (p. ej. no hay EDIT en una entidad cuyos atributos son todos clave).
 	 * @param {string} accion Acción
-	 * @returns {boolean} true si hay algún campo editable
+	 * @returns {boolean} true si se ofrece
 	 */
 	accionDisponible(accion) {
+		if (this.configMatriz()) {
+			return accion === 'SEARCH';
+		}
 		return this.nombresAtributos().some((a) => this.modoCampo(a, accion) === 'editable');
 	}
 
@@ -225,8 +247,9 @@ class AbstractEntidad {
 	 * @returns {string} Fecha dd/mm/aaaa
 	 */
 	fechaADDMMAAAA(fecha) {
-		const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(fecha ?? ''));
-		return partes ? partes[3] + '/' + partes[2] + '/' + partes[1] : String(fecha ?? '');
+		const texto = String(fecha ?? '').substring(0, 10);
+		const convertida = this.dom.iso_a_fecha(texto);
+		return convertida !== '' ? convertida : String(fecha ?? '');
 	}
 
 	/**
@@ -248,7 +271,7 @@ class AbstractEntidad {
 	 * Valor de un atributo tal como se valida y se envía al back
 	 * (las fechas ya están en el campo como dd/mm/aaaa).
 	 * @param {string} atributo Nombre del atributo
-	 * @returns {string} Valor
+	 * @returns {string|string[]} Valor
 	 */
 	valorParaValidar(atributo) {
 		return this.dom.leerValor(atributo);
@@ -256,6 +279,7 @@ class AbstractEntidad {
 
 	/**
 	 * Valor inicial de un campo del formulario a partir de la tupla.
+	 * Conserva los arrays para restaurar las selecciones múltiples.
 	 * @param {string} atributo Nombre del atributo
 	 * @param {Object|null} fila Tupla (null en ADD/SEARCH)
 	 * @param {string} modo Modo del campo
@@ -265,7 +289,7 @@ class AbstractEntidad {
 		if (!fila) {
 			return null;
 		}
-		const valor = this.valorClave(atributo, fila[atributo]);
+		const valor = Array.isArray(fila[atributo]) ? fila[atributo] : this.valorClave(atributo, fila[atributo]);
 		if (this.esFecha(atributo)) {
 			return this.fechaADDMMAAAA(valor);
 		}
@@ -307,9 +331,9 @@ class AbstractEntidad {
 
 	/**
 	 * Recoge los datos del formulario abierto para enviarlos al back.
-	 * Multiselección → valores separados por comas; fichero → objeto File; fecha → dd/mm/aaaa.
+	 * Multiselección → array de valores; fichero → objeto File; fecha → dd/mm/aaaa.
 	 * @param {string} accion Acción del formulario
-	 * @returns {Object} Datos {atributo: valor}
+	 * @returns {Object<string, string|string[]|File>} Datos {atributo: valor}
 	 */
 	datosFormulario(accion) {
 		const datos = {};
@@ -348,7 +372,7 @@ class AbstractEntidad {
 		}
 		await this.cargarForaneas();
 		await this.crearTablaDatos(this.datos);
-		setLang();
+		idioma.aplicar();
 	}
 
 	/**
@@ -395,12 +419,16 @@ class AbstractEntidad {
 
 	/**
 	 * Añade (marcado = true) o borra (marcado = false) una tupla sin formulario. Lo usan las
-	 * tablas matriz de las entidades débiles. Si va bien actualiza this.datos; si no, muestra el error.
+	 * tablas matriz de las entidades débiles. Antes de borrar, borra las tuplas que dependen de
+	 * ella (delete_dependents de configMatriz). Si va bien actualiza this.datos; si no, muestra el error.
 	 * @param {Object} tupla Valores de la tupla {atributo: valor}
 	 * @param {boolean} marcado true = ADD, false = DELETE
 	 * @returns {Promise<boolean>} true si el back lo aceptó
 	 */
 	async cambiarRelacion(tupla, marcado) {
+		if (!marcado && !(await this.borrarDependientes(tupla))) {
+			return false;
+		}
 		const respuesta = await this.peticion(marcado ? 'ADD' : 'DELETE', tupla);
 		if (!respuesta.ok) {
 			this.dom.abrirModalError(respuesta.code);
@@ -409,6 +437,38 @@ class AbstractEntidad {
 		const misma = (t) => Object.keys(tupla).every((a) => String(this.valorClave(a, t[a])) === String(tupla[a]));
 		this.datos = marcado ? [...this.datos, tupla] : this.datos.filter((t) => !misma(t));
 		return true;
+	}
+
+	/**
+	 * Borra en las entidades de delete_dependents (configMatriz) las tuplas que contienen
+	 * los valores de la tupla (p. ej. los permisos de rolaccionfuncionalidad de una pareja
+	 * funcionalidad/acción que se va a borrar).
+	 * @param {Object} tupla Valores {atributo: valor}
+	 * @returns {Promise<boolean>} false si algún borrado falla (se muestra el error)
+	 */
+	async borrarDependientes(tupla) {
+		const matriz = this.configMatriz();
+		const dependientes = (matriz && matriz.delete_dependents) || [];
+		try {
+			for (const entidad of dependientes) {
+				const registros = await this.buscarRegistros(entidad, tupla);
+				for (const registro of registros) {
+					const datos = {};
+					for (const atributo of Object.keys(registro)) {
+						datos[atributo] = this.valorClave(atributo, registro[atributo]);
+					}
+					const respuesta = await this.peticion('DELETE', { ...datos, ...tupla }, entidad);
+					if (!respuesta.ok) {
+						this.dom.abrirModalError(respuesta.code);
+						return false;
+					}
+				}
+			}
+			return true;
+		} catch (error) {
+			this.dom.abrirModalError(error.message);
+			return false;
+		}
 	}
 
 	/**
@@ -425,15 +485,18 @@ class AbstractEntidad {
 	/* ================================================================== */
 
 	/**
-	 * Crea la tabla de datos (punto de personalización: las entidades débiles la redefinen).
-	 * Aplica cambiarmostrarespecial a las columnas de mostrarespecial y pone los iconos
-	 * EDIT, DELETE y SHOWCURRENT en cada fila.
+	 * Crea la tabla de datos. Si la entidad tiene configuración de matriz (configMatriz), la presenta como matriz de casillas
+	 * (crearMatriz). Si no, aplica cambiarmostrarespecial a las columnas de mostrarespecial y pone
+	 * los iconos EDIT, DELETE y SHOWCURRENT en cada fila.
 	 * @param {Array<Object>} datos Tuplas recibidas del back
 	 * @returns {Promise<void>|void}
 	 */
 	crearTablaDatos(datos) {
-		this.dom.mostrar('seleccioncolumnas');
-		this.dom.mostrar('label_seleccioncolumnas');
+		if (this.configMatriz()) {
+			return this.crearMatriz();
+		}
+		this.dom.show_element('seleccioncolumnas');
+		this.dom.show_element('label_seleccioncolumnas');
 		if (datos.length === 0) {
 			this.dom.mostrarSinResultados('IU_manage_table');
 			return;
@@ -454,37 +517,130 @@ class AbstractEntidad {
 			.map((accion) => ({ accion, manejador: (tupla) => this.createForm(accion, tupla) }));
 
 		this.dom.crearTabla('IU_manage_table', columnas, filas, datos, acciones);
-		this.dom.crearSelectorColumnas(columnas, this.columnasamostrar, (seleccion) => {
+		this.dom.crearSeleccionablecolumnas(this.columnasamostrar, columnas, (seleccion) => {
 			this.columnasamostrar = seleccion;
-			this.dom.aplicarColumnasVisibles(columnas, this.columnasamostrar);
+			this.dom.mostrarocultarcolumnas(this.columnasamostrar, columnas);
 		});
-		this.dom.aplicarColumnasVisibles(columnas, this.columnasamostrar);
+		this.dom.mostrarocultarcolumnas(this.columnasamostrar, columnas);
 	}
 
 	/**
-	 * Transforma un valor para mostrarlo en la tabla (punto de personalización).
-	 * Por defecto, según el tipo de columna:
+	 * Configuración de la matriz de una entidad débil, o null si se muestra como tabla.
+	 * Sale del método personalized_matriz() de la clase de la entidad, si existe; si no,
+	 * de estructura.matrix. Formato: {title, rows: {entity, attributes}, columns: {entity, attributes}, delete_dependents}.
+	 * @returns {Object|null} Configuración de la matriz
+	 */
+	configMatriz() {
+		if (typeof this.personalized_matriz === 'function') {
+			return this.personalized_matriz() || null;
+		}
+		return this.estructura.matrix || null;
+	}
+
+	/**
+	 * Matriz de casillas de una entidad débil, según configMatriz():
+	 *  - rows / columns: {entity, attributes}: las filas y columnas son los registros de esa entidad;
+	 *    de cada uno se toman los atributos indicados, y su texto es el de las claves foráneas de
+	 *    esta entidad (db.foreign_key.show), unidos con ' / '.
+	 *  - title: clave de traducción de la cabecera de las filas.
+	 * Cada casilla es la tupla fila + columna: marcada si existe; al cambiarla se hace ADD o DELETE.
+	 * Los filtros de la búsqueda (this.filtroBusqueda) quitan filas y columnas.
+	 * @returns {Promise<void>}
+	 */
+	async crearMatriz() {
+		const matriz = this.configMatriz();
+		this.dom.hide_element('seleccioncolumnas');
+		this.dom.hide_element('label_seleccioncolumnas');
+		let filas;
+		let columnas;
+		try {
+			[filas, columnas] = await Promise.all([this.elementosMatriz(matriz.rows), this.elementosMatriz(matriz.columns)]);
+		} catch (error) {
+			this.dom.abrirModalError(error.message);
+			return;
+		}
+		if (filas.length === 0 || columnas.length === 0) {
+			this.dom.mostrarSinResultados('IU_manage_table');
+			return;
+		}
+		const tupla = (f, c) => ({ ...f.valores, ...c.valores });
+		this.dom.crearTablaMatriz('IU_manage_table', {
+			claseTituloFilas: matriz.title || '',
+			filas,
+			columnas,
+			marcado: (f, c) => this.existeTupla(tupla(f, c)),
+			alCambiar: (f, c, marcado) => this.cambiarRelacion(tupla(f, c), marcado)
+		});
+	}
+
+	/**
+	 * Filas o columnas de la matriz: registros de parte.entity filtrados por this.filtroBusqueda.
+	 * @param {{entity:string, attributes:string[]}} parte Definición (matrix.rows o matrix.columns)
+	 * @returns {Promise<Array<{clave:string, texto:string, valores:Object}>>} Elementos
+	 */
+	async elementosMatriz(parte) {
+		const filtro = this.filtroBusqueda;
+		const registros = await this.buscarRegistros(parte.entity);
+		return registros
+			.map((r) => {
+				const valores = {};
+				for (const atributo of parte.attributes) {
+					valores[atributo] = String(this.valorClave(atributo, r[atributo]) ?? '');
+				}
+				return valores;
+			})
+			.filter((valores) => parte.attributes.every((a) => !filtro[a] || valores[a] === String(filtro[a])))
+			.map((valores) => ({
+				clave: parte.attributes.map((a) => valores[a]).join('/'),
+				texto: parte.attributes.map((a) => this.textoForanea(a, valores[a])).join(' / '),
+				valores
+			}));
+	}
+
+	/**
+	 * Texto con el que se muestra el valor de una clave foránea (el de db.foreign_key.show), o el
+	 * propio valor si no se encuentra.
+	 * @param {string} atributo Nombre del atributo
+	 * @param {string} clave Valor de la clave
+	 * @returns {string} Texto
+	 */
+	textoForanea(atributo, clave) {
+		const encontrado = (this.foraneas[atributo] || []).find((o) => String(o.valor) === String(clave));
+		return encontrado ? encontrado.texto : String(clave);
+	}
+
+	/**
+	 * Transforma un valor para mostrarlo en la tabla, según el tipo de columna:
 	 *  - clave foránea → texto del registro relacionado (db.foreign_key.show)
 	 *  - fecha → dd/mm/aaaa
-	 * Una clase de entidad puede redefinirlo con un switch por columna y llamar a super para el resto.
+	 *  - enlace (html.link) → enlace a html.link + valor, en una pestaña nueva
 	 * @param {string} columna Nombre de la columna
 	 * @param {*} valor Valor de la tupla
 	 * @returns {string} HTML a mostrar
 	 */
 	cambiarmostrarespecial(columna, valor) {
 		const fk = this.claveForanea(columna);
-		const tipo = fk ? 'foranea' : (this.esFecha(columna) ? 'fecha' : 'otro');
+		const ruta = this.rutaEnlace(columna);
+		const tipo = fk ? 'foranea' : (this.esFecha(columna) ? 'fecha' : (ruta !== null ? 'enlace' : 'otro'));
 		switch (tipo) {
 			case 'foranea': {
 				if (valor !== null && typeof valor === 'object' && valor[fk.show] !== undefined) {
 					return this.escaparHTML(valor[fk.show]);
 				}
-				const clave = String(this.valorClave(columna, valor) ?? '');
-				const encontrado = (this.foraneas[columna] || []).find((o) => String(o.valor) === clave);
-				return this.escaparHTML(encontrado ? encontrado.texto : clave);
+				return this.escaparHTML(this.textoForanea(columna, this.valorClave(columna, valor) ?? ''));
 			}
 			case 'fecha':
 				return this.escaparHTML(this.fechaADDMMAAAA(valor));
+			case 'enlace': {
+				if (valor === null || valor === undefined || valor === '') {
+					return '';
+				}
+				const enlace = document.createElement('a');
+				enlace.href = ruta + encodeURIComponent(valor);
+				enlace.target = '_blank';
+				enlace.textContent = String(valor);
+				return enlace.outerHTML;
+			}
 			default:
 				return this.escaparHTML(valor);
 		}
@@ -506,8 +662,9 @@ class AbstractEntidad {
 	/* ================================================================== */
 
 	/**
-	 * Opciones de un atributo de clave foránea (punto de personalización).
-	 * Por defecto: todos los registros de la entidad relacionada.
+	 * Opciones de un atributo de clave foránea: los registros de la entidad relacionada.
+	 * Si la clave foránea tiene `unused: true`, en ADD se quitan los valores que ya usa
+	 * alguna tupla de esta entidad (p. ej. en persona, los DNI de usuarios que ya son persona).
 	 * @param {string} atributo Nombre del atributo
 	 * @param {string|null} [accion=null] Acción del formulario (null = para la tabla)
 	 * @returns {Promise<Array<{valor:string, texto:string}>>} Opciones
@@ -515,11 +672,17 @@ class AbstractEntidad {
 	async opcionesForaneas(atributo, accion = null) {
 		const fk = this.claveForanea(atributo);
 		const registros = await this.buscarRegistros(fk.entity);
-		return registros.map((r) => {
+		const opciones = registros.map((r) => {
 			const valor = this.valorClave(fk.attribute, r[fk.attribute]);
 			const texto = r[fk.show] ?? valor;
 			return { valor: String(valor), texto: String(texto) };
 		});
+		if (!fk.unused || accion !== 'ADD') {
+			return opciones;
+		}
+		const propios = await this.buscarRegistros(this.nombreentidad);
+		const usados = new Set(propios.map((t) => String(this.valorClave(atributo, t[atributo]))));
+		return opciones.filter((o) => !usados.has(o.valor));
 	}
 
 	/**
@@ -541,10 +704,11 @@ class AbstractEntidad {
 	 * Opciones estáticas de la estructura (html.options). Admite:
 	 * ['a', 'b'], [{value, text}], [{valor, texto}] o {valor: texto}.
 	 * @param {string} atributo Nombre del atributo
+	 * @param {Object} [html] Parte html del atributo (por defecto, la de la estructura)
 	 * @returns {Array<{valor:string, texto:string}>} Opciones normalizadas
 	 */
-	opcionesEstaticas(atributo) {
-		const opciones = this.definicion(atributo).html.options;
+	opcionesEstaticas(atributo, html = this.definicion(atributo).html) {
+		const opciones = html.options;
 		if (!opciones) {
 			return [];
 		}
@@ -580,8 +744,8 @@ class AbstractEntidad {
 			}
 		}
 		this.construirFormulario(accion, fila, false);
-		this.dom.mostrar('Div_IU_form');
-		setLang();
+		this.dom.show_element('Div_IU_form');
+		idioma.aplicar();
 	}
 
 	/**
@@ -605,9 +769,10 @@ class AbstractEntidad {
 			if (modoPrueba && modo === 'editable') {
 				modo = 'prueba';
 			}
-			const { html } = this.definicion(atributo);
-			const opciones = this.opcionesFormulario[atributo] || this.opcionesEstaticas(atributo);
-			const control = this.dom.crearCampo(formulario, atributo, html, modo, opciones, this.valorInicial(atributo, fila, modo));
+			const html = this.htmlCampo(atributo, accion);
+			const opciones = this.opcionesFormulario[atributo] || this.opcionesEstaticas(atributo, html);
+			const control = this.dom.crearCampo(formulario, atributo, html, modo, opciones,
+				this.valorInicial(atributo, fila, modo), this.funcionCalendario(atributo, accion));
 
 			if (modo === 'editable' && !['DELETE', 'SHOWCURRENT'].includes(accion)) {
 				this.dom.engancharValidacion(control, () => this.validarCampo(accion, atributo));
@@ -623,6 +788,36 @@ class AbstractEntidad {
 			});
 		}
 		return formulario;
+	}
+
+	/**
+	 * Definición html con la que se crea el campo en una acción (punto de personalización).
+	 * Parte de una copia de la estructura; si la clase de entidad tiene el método
+	 * personalized_html_ATRIBUTO(html, accion), lo llama para que la cambie (tag, type,
+	 * options, rows, calendario…). La estructura original no se modifica.
+	 * @param {string} atributo Nombre del atributo
+	 * @param {string} accion Acción
+	 * @returns {Object} Parte html con la que se crea el campo
+	 */
+	htmlCampo(atributo, accion) {
+		const html = structuredClone(this.definicion(atributo).html);
+		const metodo = 'personalized_html_' + atributo;
+		if (typeof this[metodo] === 'function') {
+			return this[metodo](html, accion) || html;
+		}
+		return html;
+	}
+
+	/**
+	 * Si la clase de entidad tiene el método personalized_calendario_ATRIBUTO(calendario, accion),
+	 * devuelve la función que lo llama al abrir el calendario de esa fecha; si no, null.
+	 * @param {string} atributo Nombre del atributo
+	 * @param {string} accion Acción
+	 * @returns {Function|null} Función (calendario) => void o null
+	 */
+	funcionCalendario(atributo, accion) {
+		const metodo = 'personalized_calendario_' + atributo;
+		return typeof this[metodo] === 'function' ? (calendario) => this[metodo](calendario, accion) : null;
 	}
 
 	/**
@@ -662,7 +857,7 @@ class AbstractEntidad {
 	 * @returns {void}
 	 */
 	cerrarFormulario() {
-		this.dom.ocultar('Div_IU_form');
+		this.dom.hide_element('Div_IU_form');
 		const contenedor = document.getElementById('contenedor_IU_form');
 		if (contenedor) { contenedor.innerHTML = ''; }
 		this.accion = null;
@@ -675,7 +870,10 @@ class AbstractEntidad {
 	/**
 	 * Valida un campo para una acción con las reglas de la estructura, en este orden:
 	 * min_size, max_size, exp_reg, exist_file, max_size_file, type_file, format_name_file, personalized.
+	 * Si en la estructura `personalized` es la primera regla de la acción, se ejecuta la primera.
 	 * Si el campo está vacío y la estructura permite nulo en la acción, es correcto.
+	 * El código de error es el de la regla en la estructura, salvo que el método personalized
+	 * devuelva uno propio.
 	 * @param {string} accion Acción
 	 * @param {string} atributo Nombre del atributo
 	 * @param {boolean} [marcar=true] Marcar el campo en rojo/verde
@@ -688,7 +886,11 @@ class AbstractEntidad {
 		const vacio = fichero ? valor.length === 0 : String(valor).trim() === '';
 
 		if (!(vacio && this.permiteNulo(atributo, accion))) {
-			const nombres = [...this.validaciones.orden, ...Object.keys(reglas).filter((r) => !this.validaciones.orden.includes(r))];
+			let nombres = [...this.validaciones.orden, ...Object.keys(reglas).filter((r) => !this.validaciones.orden.includes(r))];
+			// personalized va al final, salvo que la estructura la declare la primera de la acción
+			if (Object.keys(reglas)[0] === 'personalized') {
+				nombres = ['personalized', ...nombres.filter((r) => r !== 'personalized')];
+			}
 			for (const regla of nombres) {
 				if (!(regla in reglas)) {
 					continue;
@@ -698,14 +900,15 @@ class AbstractEntidad {
 					? this.ejecutarPersonalizada(atributo, valor, accion)
 					: this.validaciones.ejecutarRegla(regla, definicion, valor);
 				if (resultado !== true) {
-					// un método personalized puede devolver su propio código de error
+					// un método personalized puede devolver su propio código de error;
+					// si devuelve false se usa el código de la estructura
 					const codigo = typeof resultado === 'string' ? resultado : this.validaciones.codigoRegla(definicion);
-					if (marcar) { this.dom.marcarError(atributo, codigo); }
+					if (marcar) { this.dom.mostrar_error_campo(atributo, codigo); }
 					return codigo;
 				}
 			}
 		}
-		if (marcar) { this.dom.marcarExito(atributo); }
+		if (marcar) { this.dom.mostrar_exito_campo(atributo); }
 		return true;
 	}
 
@@ -713,12 +916,11 @@ class AbstractEntidad {
 	 * Ejecuta la validación personalized de un atributo llamando al método
 	 * personalized_ATRIBUTO(valor, accion) de la clase de entidad.
 	 * Si el método no existe, la validación falla (la estructura pide una clase que no está).
-	 * El método devuelve true si es correcto, false (se usa el código de la estructura)
-	 * o un código de error propio.
 	 * @param {string} atributo Nombre del atributo
 	 * @param {*} valor Valor (o ficheros)
 	 * @param {string} accion Acción
-	 * @returns {true|false|string} true, false o código de error
+	 * @returns {true|false|string} true si es correcto; false (se usa el código de error de la
+	 *   estructura) o un código de error propio devuelto por el método
 	 */
 	ejecutarPersonalizada(atributo, valor, accion) {
 		const metodo = 'personalized_' + atributo;
@@ -727,7 +929,7 @@ class AbstractEntidad {
 			return false;
 		}
 		const resultado = this[metodo](valor, accion);
-		return (resultado === true || typeof resultado === 'string') ? resultado : false;
+		return (resultado === true || (typeof resultado === 'string' && resultado !== '')) ? resultado : false;
 	}
 
 	/**
@@ -765,7 +967,7 @@ class AbstractEntidad {
 				correcto = false;
 			}
 		}
-		setLang();
+		idioma.aplicar();
 		return correcto;
 	}
 
