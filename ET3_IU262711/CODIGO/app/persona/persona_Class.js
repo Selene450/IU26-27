@@ -2,13 +2,44 @@
  * Entidad `persona`.
  *
  * La tabla, los formularios y las validaciones estándar salen de la estructura
- * (persona_estructura.js): columnas visibles, enlace de la foto en la tabla y select de dni
- * que en ADD solo ofrece los usuarios que aún no son persona. Esta clase solo añade:
+ * (persona_estructura.js). Esta clase añade lo que no cabe en la plantilla de estructura:
+ *  - la clave foránea dni → usuario (en ADD solo se ofrecen los usuarios que aún no son persona);
+ *  - las columnas visibles al cargar la tabla y el enlace de la foto en la tabla;
  *  - un enlace a la foto actual en los formularios;
  *  - las validaciones personalized de dni, fechaNacimiento_persona, telefono_persona y nuevo_foto_persona.
  * @extends AbstractEntidad
  */
 class persona extends AbstractEntidad {
+
+	/**
+	 * Claves foráneas de la entidad (dni → usuario; en ADD solo se ofrecen los usuarios que aún no son persona). La estructura sigue la plantilla y no
+	 * tiene este apartado, así que se declaran aquí; AbstractEntidad las usa para rellenar los
+	 * select de los formularios y para mostrar en la tabla el texto `show` en lugar del valor.
+	 * @returns {Object<string, {entity:string, attribute:string, show:string, unused:boolean}>} Claves foráneas por atributo
+	 */
+	personalized_claves_foraneas() {
+		return {
+			dni: { entity: 'usuario', attribute: 'dni', show: 'dni', unused: true }
+		};
+	}
+
+	/**
+	 * Columnas visibles al cargar la tabla (el resto se pueden mostrar con el selector de columnas).
+	 * @returns {string[]} Columnas visibles
+	 */
+	personalized_columnas_visibles() {
+		return ['dni', 'nombre_persona', 'foto_persona'];
+	}
+
+	/**
+	 * Enlaces de la tabla: foto_persona se muestra como enlace a esta ruta + nombre del fichero.
+	 * @returns {Object<string, string>} Ruta de enlace por atributo
+	 */
+	personalized_enlaces() {
+		return {
+			foto_persona: 'http://193.147.87.202/ET2/filesuploaded/files_foto_persona/'
+		};
+	}
 
 	/**
 	 * Añade al campo foto_persona un enlace al fichero actual (EDIT, DELETE, SHOWCURRENT).
@@ -42,7 +73,7 @@ class persona extends AbstractEntidad {
 	 * @param {string} accion Acción
 	 * @returns {boolean} true si está disponible
 	 */
-	personalized_dni(valor, accion) {
+	specialized_test_dni(valor, accion) {
 		const opciones = this.opcionesFormulario.dni;
 		if (!opciones) {
 			return true;
@@ -57,7 +88,7 @@ class persona extends AbstractEntidad {
 	 * @param {string} accion Acción
 	 * @returns {true|false|string} true; false si la fecha no existe; 'fechaNacimiento_persona_future_KO' si es futura
 	 */
-	personalized_fechaNacimiento_persona(valor, accion) {
+	specialized_test_fechaNacimiento_persona(valor, accion) {
 		if (accion === 'SEARCH' && String(valor).trim() === '') {
 			return true;
 		}
@@ -81,7 +112,7 @@ class persona extends AbstractEntidad {
 	 * @param {string} accion Acción
 	 * @returns {boolean} true si empieza por 6, 7 o 9
 	 */
-	personalized_telefono_persona(valor, accion) {
+	specialized_test_telefono_persona(valor, accion) {
 		return /^[679][0-9]{8}$/.test(String(valor));
 	}
 
@@ -93,7 +124,7 @@ class persona extends AbstractEntidad {
 	 * @param {string} accion Acción
 	 * @returns {true|string} true; 'nuevo_foto_persona_min_name_file_KO' o 'nuevo_foto_persona_max_name_file_KO'
 	 */
-	personalized_nuevo_foto_persona(valor, accion) {
+	specialized_test_nuevo_foto_persona(valor, accion) {
 		if (!valor || valor.length === 0) {
 			return true;
 		}

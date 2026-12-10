@@ -9,7 +9,7 @@ const estructura_rolaccionfuncionalidad = {
     id_rol: {
       html: {
         tag: "select",
-        // clave foránea: los valores salen de la entidad rol en tiempo de ejecución
+        // clave foránea de rol: se declara en la clase (personalized_claves_foraneas)
         options: [],
       },
       db: {
@@ -17,8 +17,7 @@ const estructura_rolaccionfuncionalidad = {
         is_null: {
           SEARCH: true,
         },
-        type: "int",
-        foreign_key: { entity: "rol", attribute: "id_rol", show: "rol_name" },
+        type: "int"
       },
       rules: {
         validations: {
@@ -39,12 +38,7 @@ const estructura_rolaccionfuncionalidad = {
         is_null: {
           SEARCH: true,
         },
-        type: "int",
-        foreign_key: {
-          entity: "funcionalidad",
-          attribute: "id_funcionalidad",
-          show: "nombre_funcionalidad",
-        },
+        type: "int"
       },
       rules: {
         validations: {
@@ -65,12 +59,7 @@ const estructura_rolaccionfuncionalidad = {
         is_null: {
           SEARCH: true,
         },
-        type: "int",
-        foreign_key: {
-          entity: "accion",
-          attribute: "id_accion",
-          show: "nombre_accion",
-        },
+        type: "int"
       },
       rules: {
         validations: {

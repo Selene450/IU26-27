@@ -9,7 +9,7 @@ const estructura_funcionalidad_accion = {
     id_funcionalidad: {
       html: {
         tag: "select",
-        // clave foránea: los valores salen de la entidad funcionalidad en tiempo de ejecución
+        // clave foránea de funcionalidad: se declara en la clase (personalized_claves_foraneas)
         options: [],
       },
       db: {
@@ -17,12 +17,7 @@ const estructura_funcionalidad_accion = {
         is_null: {
           SEARCH: true,
         },
-        type: "int",
-        foreign_key: {
-          entity: "funcionalidad",
-          attribute: "id_funcionalidad",
-          show: "nombre_funcionalidad",
-        },
+        type: "int"
       },
       rules: {
         validations: {
@@ -36,7 +31,7 @@ const estructura_funcionalidad_accion = {
     id_accion: {
       html: {
         tag: "select",
-        // clave foránea: los valores salen de la entidad accion en tiempo de ejecución
+        // clave foránea de accion: se declara en la clase (personalized_claves_foraneas)
         options: [],
       },
       db: {
@@ -44,12 +39,7 @@ const estructura_funcionalidad_accion = {
         is_null: {
           SEARCH: true,
         },
-        type: "int",
-        foreign_key: {
-          entity: "accion",
-          attribute: "id_accion",
-          show: "nombre_accion",
-        },
+        type: "int"
       },
       rules: {
         validations: {

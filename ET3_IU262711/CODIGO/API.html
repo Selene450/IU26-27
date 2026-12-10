@@ -22,7 +22,7 @@
 
 	<nav id="api_indice" class="bordeado">
 		<h2>Índice</h2>
-		<p>14 clases y grupos de funciones, 138 métodos documentados.</p>
+		<p>14 clases y grupos de funciones, 144 métodos documentados.</p>
 		<ul>
 			<li><a href="#api_intro">Guía</a>
 				<ul>
@@ -62,10 +62,10 @@
 </li>
 <li><a href="#grupo_Entidades_app_">Entidades (app)</a>
 <ul>
-<li><a href="#funcionalidad_accion"><code>funcionalidad_accion</code></a> <span class="api_cuenta">1</span></li>
-<li><a href="#persona"><code>persona</code></a> <span class="api_cuenta">5</span></li>
-<li><a href="#rolaccionfuncionalidad"><code>rolaccionfuncionalidad</code></a> <span class="api_cuenta">1</span></li>
-<li><a href="#usuario"><code>usuario</code></a> <span class="api_cuenta">1</span></li>
+<li><a href="#funcionalidad_accion"><code>funcionalidad_accion</code></a> <span class="api_cuenta">2</span></li>
+<li><a href="#persona"><code>persona</code></a> <span class="api_cuenta">8</span></li>
+<li><a href="#rolaccionfuncionalidad"><code>rolaccionfuncionalidad</code></a> <span class="api_cuenta">2</span></li>
+<li><a href="#usuario"><code>usuario</code></a> <span class="api_cuenta">2</span></li>
 </ul>
 </li>
 		</ul>
@@ -111,7 +111,7 @@
     └── ENTIDAD/
         ├── ENTIDAD_estructura.js  obligatorio
         ├── ENTIDAD_tests.js       opcional
-        └── ENTIDAD_Class.js       opcional (solo métodos personalized_*)</pre>
+        └── ENTIDAD_Class.js       opcional (métodos personalized_* y specialized_test_*)</pre>
 
 			<h3>Justificación</h3>
 			<ul>
@@ -133,7 +133,7 @@
 				(<code>ENTIDAD_estructura.js</code>, <code>ENTIDAD_tests.js</code>, <code>ENTIDAD_Class.js</code>). Gracias a esta
 				convención, el <code>Gestor</code> recorre <code>app/</code>, construye el menú y carga cada entidad sin que haya que
 				registrarla en ningún sitio: crear la carpeta con su estructura basta para que aparezca. La clase solo hace falta
-				cuando la entidad necesita métodos <code>personalized_*</code>; si no existe se usa <code>AbstractEntidad</code>.</li>
+				cuando la entidad necesita métodos <code>personalized_*</code> o <code>specialized_test_*</code>; si no existe se usa <code>AbstractEntidad</code>.</li>
 			</ul>
 
 			<h3>Orden de carga</h3>
@@ -178,8 +178,8 @@
 					<text x="100" y="369">new ENTIDAD()</text>
 					<text x="600" y="369">new AbstractEntidad()</text>
 					<text x="310" y="446">Oculta ADD si no está disponible</text><text x="310" y="462">entidad.SEARCH(): datos y claves foráneas</text>
-					<text x="600" y="446">Si faltan personalized_*:</text><text x="600" y="462">modal con plantilla</text>
-					<text x="350" y="539">¿personalized_matriz() o matrix?</text>
+					<text x="600" y="446">Si faltan specialized_test_*:</text><text x="600" y="462">modal con plantilla</text>
+					<text x="350" y="539">¿La clase define personalized_matriz()?</text>
 					<text x="100" y="531">Tabla (crearTabla)</text><text x="100" y="547">+ iconos de cada fila</text>
 					<text x="600" y="531">Matriz de casillas</text><text x="600" y="547">(crearTablaMatriz)</text>
 					<text x="350" y="617">El usuario actúa sobre la entidad</text>
@@ -217,7 +217,7 @@
 			</svg>
 			<p>Los tests no se cargan al elegir la entidad: <code>ENTIDAD_tests.js</code> lo carga <code>Test_entidad</code> al pulsar TEST.
 			Las cajas con borde discontinuo son avisos en el modal de error: el modal de estructura detiene la carga; el de
-			<code>personalized_*</code> solo avisa (la entidad se muestra igualmente).</p>
+			<code>specialized_test_*</code> solo avisa (la entidad se muestra igualmente).</p>
 		</section>
 
 		<section class="api_grupo bordeado" id="api_crear">
@@ -230,72 +230,90 @@
 				<li><code>app/ENTIDAD/ENTIDAD_tests.js</code> (opcional): tests propios, además de los automáticos.</li>
 				<li><code>app/ENTIDAD/ENTIDAD_Class.js</code> (opcional): solo si la estructura usa reglas <code>personalized</code> o
 				hay que cambiar algún campo (ver <a href="#api_personalizar">Cómo hacer personalizable tu clase</a>). Si la estructura
-				pide un método <code>personalized_*</code> que no existe, al abrir la entidad sale un aviso con la plantilla de la clase.</li>
+				pide un método <code>specialized_test_*</code> que no existe, al abrir la entidad sale un aviso con la plantilla de la clase.</li>
 			</ol>
 			<p>El nombre del directorio es el nombre de la entidad y el del controlador del back. Los nombres de entidades y atributos
 			no se traducen: se muestran tal cual.</p>
 
 			<h3>1. Fichero de estructura</h3>
-			<p>Declara una variable <code>estructura_ENTIDAD</code> (el Gestor también acepta <code>ENTIDAD_estructura</code> o
-			<code>estructura</code>) con esta forma:</p>
-			<pre class="plantilla_clase">const estructura_curso = {
-	entity: 'curso',
-	visible_columns: ['nombre_curso', 'inicio_curso'],   // opcional
-	attributes: {
-		id_curso: {
-			html: { tag: 'input', type: 'text', component_visible_size: 11 },
-			db: { is_pk: true, is_autoincrement: true, is_null: { ADD: true, SEARCH: true }, type: 'int' },
-			rules: { validations: {
-				SEARCH: { max_size: [11, 'id_curso_max_size_KO'], exp_reg: ['^[0-9]*$', 'id_curso_format_KO'] }
-			} }
-		},
-		nombre_curso: {
-			html: { tag: 'input', type: 'text', component_visible_size: 40 },
-			db: { is_null: { SEARCH: true }, type: 'string' },
-			rules: { validations: {
-				ADD:    { min_size: [3, 'nombre_curso_min_size_KO'], max_size: [40, 'nombre_curso_max_size_KO'] },
-				EDIT:   { min_size: [3, 'nombre_curso_min_size_KO'], max_size: [40, 'nombre_curso_max_size_KO'] },
-				SEARCH: { max_size: [40, 'nombre_curso_max_size_KO'] }
-			} }
-		},
-		inicio_curso: {
-			html: { tag: 'input', type: 'date' },
-			db: { is_null: { SEARCH: true }, type: 'date' },
-			rules: { validations: { ADD: { exp_reg: ['^[0-9]{2}/[0-9]{2}/[0-9]{4}$', 'inicio_curso_format_KO'] } } }
-		},
-		id_rol: {
-			html: { tag: 'select', options: [] },
-			db: { is_null: { SEARCH: true }, type: 'int', foreign_key: { entity: 'rol', attribute: 'id_rol', show: 'rol_name' } },
-			rules: { validations: { ADD: { min_size: [1, 'id_rol_min_size_KO'] } } }
+			<p>Declara una variable <code>estructura_ENTIDAD</code> con esta forma (los comentarios indican qué es obligatorio):</p>
+			<pre class="plantilla_clase">const estructura_nombreentidad = {
+	entity: 'nombreentidad',                 // nombre de la entidad (obligatorio)
+	attributes: {                            // descripción de los atributos (obligatorio)
+		nombreatributo: {                    // nombre del atributo (obligatorio)
+			html: {
+				tag: 'input',                    // tag html: input, select, textarea...
+				options: ['valor1', 'valor2'],   // valores de un enumerado (obligatorio con un tag de enumerado)
+				type: 'text',                    // type del input: text, file, date, number... (obligatorio con input)
+				rows: 0,                         // filas del textarea (obligatorio con textarea)
+				columns: 0,                      // columnas del textarea (obligatorio con textarea)
+				multiple: true,                  // admite varios valores: input file, select, checkbox... (si procede)
+				component_visible_size: 7,       // tamaño físico del campo en el formulario
+				default_value: 'valorpordefecto' // valor inicial del campo en ADD (opcional)
+			},
+			db: {                                // información del atributo en la BD
+				is_pk: true,                     // es clave primaria (solo si lo es)
+				is_autoincrement: true,          // es autoincremental (solo si lo es)
+				is_null: {                       // acciones en las que puede ir vacío (solo si alguna lo admite)
+					nombreaccion: true
+				},
+				type: 'string'                   // tipo básico: int, real, date, datetime, boolean, string
+			},
+			rules: {                             // reglas de validación (obligatorio)
+				validations: {                   // validaciones del atributo (obligatorio)
+					nombreaccion: {              // ADD, EDIT o SEARCH (solo si hay validaciones en esa acción)
+						min_size: [8, 'codigoerror'],
+						max_size: [68, 'codigoerror'],
+						exp_reg: ['expresionregular', 'codigoerror'],
+						exist_file: [true, 'codigoerror'],
+						max_size_file: [{max_size_file: 2000000}, {type_file: 'image/jpg'}, {format_name_file: 'expresionregular'}, 'codigoerror'],
+						type_file: [{max_size_file: 2000000}, {type_file: 'image/jpg'}, {format_name_file: 'expresionregular'}, 'codigoerror'],
+						format_name_file: [{max_size_file: 2000000}, {type_file: 'image/jpg'}, {format_name_file: 'expresionregular'}, 'codigoerror'],
+						personalized: [true, 'codigoerror']
+					}
+				}
+			}
 		}
 	}
 };</pre>
 
 			<h4><code>html</code>: cómo es el campo del formulario</h4>
 			<table class="api_tabla">
-				<thead><tr><th>Propiedad</th><th>Valores</th></tr></thead>
+				<thead><tr><th>Propiedad</th><th>Uso</th></tr></thead>
 				<tbody>
-					<tr><td><code>tag</code></td><td><code>'input'</code>, <code>'select'</code>, <code>'textarea'</code>, <code>'radio'</code> o <code>'checkbox'</code></td></tr>
-					<tr><td><code>type</code></td><td>Solo con <code>input</code>: <code>text</code>, <code>password</code>, <code>number</code>, <code>email</code>, <code>file</code>, <code>date</code>… Con <code>date</code> el campo es de texto <code>dd/mm/aaaa</code> con el botón del calendario.</td></tr>
+					<tr><td><code>tag</code></td><td>Obligatorio: <code>'input'</code>, <code>'select'</code>, <code>'textarea'</code>, <code>'radio'</code> o <code>'checkbox'</code>.</td></tr>
+					<tr><td><code>options</code></td><td>Obligatorio en un enumerado (<code>select</code>, <code>radio</code>, <code>checkbox</code>): <code>['valor1', 'valor2']</code>. También admite <code>[{value, text}]</code> o <code>{valor: texto}</code>.</td></tr>
+					<tr><td><code>type</code></td><td>Obligatorio con <code>input</code>: <code>text</code>, <code>password</code>, <code>number</code>, <code>email</code>, <code>file</code>, <code>date</code>… Con <code>date</code> el campo es de texto <code>dd/mm/aaaa</code> con el botón del calendario.</td></tr>
+					<tr><td><code>rows</code>, <code>columns</code></td><td>Obligatorios con <code>textarea</code>: filas y columnas (también se acepta <code>cols</code>).</td></tr>
+					<tr><td><code>multiple</code></td><td><code>true</code> si el atributo admite varios valores (<code>select</code> múltiple, <code>input file</code> de varios ficheros, grupo de <code>checkbox</code>).</td></tr>
 					<tr><td><code>component_visible_size</code></td><td>Ancho del campo en caracteres.</td></tr>
-					<tr><td><code>options</code></td><td>Opciones fijas de <code>select</code>, <code>radio</code> o <code>checkbox</code>: <code>['a', 'b']</code>, <code>[{value, text}]</code> o <code>{valor: texto}</code>. Con <code>foreign_key</code> se deja <code>[]</code>: se rellenan con los registros del back.</td></tr>
-					<tr><td><code>multiple</code></td><td><code>true</code> para un <code>select</code> múltiple o un <code>input file</code> de varios ficheros.</td></tr>
-					<tr><td><code>rows</code>, <code>cols</code></td><td>Tamaño de un <code>textarea</code>.</td></tr>
-					<tr><td><code>accept</code></td><td>Tipos de fichero que ofrece el selector de un <code>input file</code>.</td></tr>
-					<tr><td><code>calendario</code></td><td>Solo fechas: <code>{min, max}</code> con <code>'hoy'</code>, <code>'aaaa-mm-dd'</code> o <code>'dd/mm/aaaa'</code>.</td></tr>
-					<tr><td><code>link</code></td><td>En la tabla el valor se muestra como enlace a esta ruta + valor.</td></tr>
+					<tr><td><code>default_value</code></td><td>Opcional: valor con el que empieza el campo en el formulario ADD (en el resto de acciones no se usa).</td></tr>
 				</tbody>
 			</table>
 
 			<h4><code>db</code>: datos de la base de datos</h4>
 			<table class="api_tabla">
-				<thead><tr><th>Propiedad</th><th>Significado</th></tr></thead>
+				<thead><tr><th>Propiedad</th><th>Uso</th></tr></thead>
 				<tbody>
-					<tr><td><code>is_pk</code></td><td>Clave primaria: en EDIT es de solo lectura.</td></tr>
-					<tr><td><code>is_autoincrement</code></td><td>No se pide en ADD.</td></tr>
-					<tr><td><code>is_null: {ACCION: true}</code></td><td>En esa acción el campo puede ir vacío (vacío = correcto, no se valida).</td></tr>
-					<tr><td><code>type</code></td><td>Tipo en la BD (<code>int</code>, <code>string</code>, <code>date</code>…); informativo.</td></tr>
-					<tr><td><code>foreign_key: {entity, attribute, show, unused}</code></td><td>Clave foránea: el campo es un select con los registros de <code>entity</code>; guarda <code>attribute</code> y muestra <code>show</code>. Con <code>unused: true</code>, en ADD solo ofrece los valores que esta entidad aún no usa.</td></tr>
+					<tr><td><code>is_pk</code></td><td>Solo si es clave primaria: en EDIT es de solo lectura.</td></tr>
+					<tr><td><code>is_autoincrement</code></td><td>Solo si es autoincremental: no se pide en ADD.</td></tr>
+					<tr><td><code>is_null: {ACCION: true}</code></td><td>Solo si alguna acción admite el campo vacío: en esa acción vacío es correcto y no se valida.</td></tr>
+					<tr><td><code>type</code></td><td>Tipo básico del dato en la BD: <code>int</code>, <code>real</code>, <code>date</code>, <code>datetime</code>, <code>boolean</code> o <code>string</code> (un enumerado suele ser <code>string</code>).</td></tr>
+				</tbody>
+			</table>
+
+			<h4>Lo que no cabe en la plantilla: métodos de la clase</h4>
+			<p>La estructura sigue exactamente la plantilla anterior; no se le añaden apartados propios. Lo que la plantilla no
+			recoge lo declara, si hace falta, la clase de la entidad (<code>app/ENTIDAD/ENTIDAD_Class.js</code>) con estos métodos
+			opcionales (ver <a href="#api_personalizar">Cómo hacer personalizable tu clase</a>):</p>
+			<table class="api_tabla api_extensiones">
+				<thead><tr><th>Método</th><th>Devuelve</th><th>Uso</th></tr></thead>
+				<tbody>
+					<tr><td><code>personalized_claves_foraneas()</code></td><td><code>{atributo: {entity, attribute, show, unused}}</code></td><td>Claves foráneas: el campo (un <code>select</code> con <code>options: []</code> en la estructura) se rellena con los registros de <code>entity</code>; guarda <code>attribute</code> y muestra <code>show</code>. Con <code>unused: true</code>, en ADD solo ofrece los valores que esta entidad aún no usa.</td></tr>
+					<tr><td><code>personalized_columnas_visibles()</code></td><td><code>['a', 'b']</code></td><td>Columnas visibles al cargar la tabla (si no existe, todas).</td></tr>
+					<tr><td><code>personalized_enlaces()</code></td><td><code>{atributo: 'ruta/'}</code></td><td>En la tabla el valor se muestra como enlace a la ruta + valor.</td></tr>
+					<tr><td><code>personalized_matriz()</code></td><td><code>{title, rows, columns, delete_dependents}</code></td><td>Muestra una entidad débil como matriz de casillas (ver <a href="#api_tablas">Personalización de tablas y matrices</a>).</td></tr>
+					<tr><td><code>personalized_html_ATRIBUTO(html, accion)</code></td><td><code>html</code> modificado</td><td>Cambia la definición <code>html</code> de un campo antes de crearlo; p. ej. añadir <code>calendario: {min, max}</code> a una fecha (<code>'hoy'</code>, <code>'aaaa-mm-dd'</code> o <code>'dd/mm/aaaa'</code>) o <code>accept</code> a un <code>input file</code>.</td></tr>
 				</tbody>
 			</table>
 			<p>Qué campos aparecen en cada formulario se deduce de lo anterior y de las validaciones: en ADD se ocultan los
@@ -312,14 +330,15 @@
 					<tr><td><code>max_size</code></td><td>número</td><td>Longitud máxima.</td></tr>
 					<tr><td><code>exp_reg</code> (o <code>format</code>)</td><td>expresión regular</td><td>Que el valor cumpla la expresión.</td></tr>
 					<tr><td><code>exist_file</code></td><td><code>true</code></td><td>Que se haya elegido un fichero.</td></tr>
-					<tr><td><code>max_size_file</code></td><td>bytes</td><td>Tamaño máximo del fichero.</td></tr>
-					<tr><td><code>type_file</code></td><td>tipo MIME (o lista)</td><td>Tipo del fichero.</td></tr>
-					<tr><td><code>format_name_file</code></td><td>expresión regular</td><td>Nombre del fichero.</td></tr>
-					<tr><td><code>personalized</code></td><td><code>true</code></td><td>Llama a <code>personalized_ATRIBUTO(valor, accion)</code> de la clase: <code>true</code> si es correcto, <code>false</code> para usar este código o un código propio.</td></tr>
+					<tr><td><code>max_size_file</code></td><td>propiedades del fichero</td><td>Tamaño máximo del fichero (toma <code>{max_size_file: bytes}</code>).</td></tr>
+					<tr><td><code>type_file</code></td><td>propiedades del fichero</td><td>Tipo MIME del fichero (toma <code>{type_file: tipo}</code>; admite una lista de tipos).</td></tr>
+					<tr><td><code>format_name_file</code></td><td>propiedades del fichero</td><td>Formato del nombre del fichero (toma <code>{format_name_file: expresión}</code>).</td></tr>
+					<tr><td><code>personalized</code></td><td><code>true</code></td><td>Llama a <code>specialized_test_ATRIBUTO(valor, accion)</code> de la clase: <code>true</code> si es correcto, <code>false</code> para usar este código o un código propio.</td></tr>
 				</tbody>
 			</table>
-			<p>Las reglas de fichero también admiten la forma <code>[{max_size_file: n}, {type_file: t}, {format_name_file: r}, código]</code>
-			(cada regla toma el parámetro con su nombre). Las reglas se comprueban siempre en el orden de la tabla y se para en la
+			<p>Las tres reglas de fichero reciben todas las propiedades del fichero,
+			<code>[{max_size_file: n}, {type_file: t}, {format_name_file: r}, código]</code>, y cada una toma la que lleva su nombre
+			(también se acepta la forma corta <code>[parámetro, código]</code>). Las reglas se comprueban siempre en el orden de la tabla y se para en la
 			primera que falla; <code>personalized</code> va al final, salvo que sea la primera regla de la acción en la estructura.</p>
 			<p>Los códigos de error no se traducen: se muestran con el sufijo del idioma, <code>código-ES</code> o <code>código-EN</code>
 			(p. ej. <code>nombre_curso_min_size_KO-ES</code>).</p>
@@ -340,12 +359,12 @@ var curso_pruebas = [
 ];</pre>
 			<p>Cada prueba busca su definición por el id (tercera columna) y valida el valor con las reglas de la estructura;
 			es correcta si el resultado coincide con el esperado (<code>true</code> o el código de error, también los códigos propios
-			que devuelva un método <code>personalized_*</code>). Las fechas se escriben como <code>dd/mm/aaaa</code>.</p>
+			que devuelva un método <code>specialized_test_*</code>). Las fechas se escriben como <code>dd/mm/aaaa</code>.</p>
 
 			<h3>3. Comprobar</h3>
 			<ol>
 				<li>Recarga la página (con Live Server): la entidad sale en el menú.</li>
-				<li>Ábrela: si falta algún método <code>personalized_*</code>, el aviso muestra la plantilla de la clase.</li>
+				<li>Ábrela: si falta algún método <code>specialized_test_*</code>, el aviso muestra la plantilla de la clase.</li>
 				<li>Prueba los formularios ADD y SEARCH y pulsa TEST: la tabla de resultados no debe tener pruebas incorrectas.</li>
 			</ol>
 		</section>
@@ -356,15 +375,22 @@ var curso_pruebas = [
 			Para cambiar algo, crea <code>app/ENTIDAD/ENTIDAD_Class.js</code> con una clase que extienda <code>AbstractEntidad</code>
 			y define solo los métodos que necesites; el gestor detecta cuáles existen:</p>
 			<ul>
-				<li><code>personalized_ATRIBUTO(valor, accion)</code>: validación de un atributo cuya regla es <code>personalized</code>. Si la estructura la pide y no existe, el gestor avisa y ofrece una plantilla de la clase.</li>
+				<li><code>specialized_test_ATRIBUTO(valor, accion)</code>: validación de un atributo cuya regla es <code>personalized</code>. Si la estructura la pide y no existe, el gestor avisa y ofrece una plantilla de la clase.</li>
 				<li><code>personalized_html_ATRIBUTO(html, accion)</code>: cambia la definición de un campo del formulario antes de crearlo.</li>
 				<li><code>personalized_form_ATRIBUTO(control, accion, fila)</code>: cambia un campo del formulario ya creado.</li>
 				<li><code>personalized_calendario_ATRIBUTO(calendario, accion)</code>: cambia el calendario de una fecha.</li>
+				<li><code>personalized_claves_foraneas()</code>: claves foráneas de la entidad (<code>{atributo: {entity, attribute, show, unused}}</code>).</li>
+				<li><code>personalized_columnas_visibles()</code>: columnas visibles al cargar la tabla.</li>
+				<li><code>personalized_enlaces()</code>: atributos que se muestran en la tabla como enlace (<code>{atributo: 'ruta/'}</code>).</li>
 				<li><code>personalized_matriz()</code>: muestra la entidad (débil) como matriz de casillas con la configuración que devuelve.</li>
 			</ul>
-			<p>Cómo se muestran la tabla y la matriz se configura en la estructura o con <code>personalized_matriz()</code> (ver <a href="#api_tablas">Personalización de tablas y matrices</a>).</p>
+			<p>Si un método no existe, <code>AbstractEntidad</code> usa el comportamiento por defecto: sin claves foráneas, sin
+			enlaces, todas las columnas visibles y tabla normal (ver <a href="#api_tablas">Personalización de tablas y matrices</a>).</p>
 			<pre class="plantilla_clase">class persona extends AbstractEntidad {
-	personalized_dni(valor, accion) {
+	personalized_claves_foraneas() {
+		return { dni: { entity: 'usuario', attribute: 'dni', show: 'dni', unused: true } };
+	}
+	specialized_test_dni(valor, accion) {
 		return true; // false o un código de error propio
 	}
 	personalized_form_foto_persona(control, accion, fila) {
@@ -376,45 +402,42 @@ var curso_pruebas = [
 		<section class="api_grupo bordeado" id="api_tablas">
 			<h2>Personalización de tablas y matrices</h2>
 			<p>Tras cada SEARCH, <code>AbstractEntidad.crearTablaDatos(datos)</code> decide cómo presentar los datos:
-			si la estructura tiene <code>matrix</code> crea una matriz de casillas (<code>crearMatriz</code>); si no, una tabla
-			(<code>dom_table.crearTabla</code>). Todo sale de la estructura de la entidad o de <code>personalized_matriz()</code>.</p>
+			si la clase define <code>personalized_matriz()</code> crea una matriz de casillas (<code>crearMatriz</code>); si no, una tabla
+			(<code>dom_table.crearTabla</code>). Todo sale de la estructura de la entidad y de los métodos <code>personalized_*</code> de su clase.</p>
 
 			<h3>Tabla de datos</h3>
 			<ul>
 				<li><strong>Columnas</strong>: todos los atributos salvo los de subida de fichero (<code>columnasTabla</code>).</li>
-				<li><strong>Columnas visibles al cargar</strong>: las de <code>visible_columns</code>; si no existe, todas
+				<li><strong>Columnas visibles al cargar</strong>: las que devuelve <code>personalized_columnas_visibles()</code>; si no existe, todas
 				(<code>columnasVisiblesPorDefecto</code> → <code>this.columnasamostrar</code>). El usuario puede cambiarlas
 				con el selector de columnas (<code>dom.crearSeleccionablecolumnas</code> y <code>dom.mostrarocultarcolumnas</code>).</li>
 				<li><strong>Columnas especiales</strong> (<code>this.mostrarespecial</code>, calculado por
 				<code>columnasEspecialesPorDefecto</code>): su valor se transforma con <code>cambiarmostrarespecial(columna, valor)</code>:
 					<ul>
-						<li>clave foránea (<code>db.foreign_key</code>) → texto del registro relacionado (<code>show</code>);</li>
+						<li>clave foránea (<code>personalized_claves_foraneas()</code>) → texto del registro relacionado (<code>show</code>);</li>
 						<li>fecha (<code>html.type: 'date'</code>) → <code>dd/mm/aaaa</code>;</li>
-						<li>enlace (<code>html.link: 'ruta/'</code>) → <code>&lt;a href="ruta/valor" target="_blank"&gt;</code>.</li>
+						<li>enlace (<code>personalized_enlaces()</code>) → <code>&lt;a href="ruta/valor" target="_blank"&gt;</code>.</li>
 					</ul>
 				El resto de valores se escapan como texto (<code>escaparHTML</code>).</li>
 				<li><strong>Iconos de cada fila</strong>: EDIT, DELETE y SHOWCURRENT; EDIT solo si la acción tiene algún campo
 				editable (<code>accionDisponible</code>).</li>
 			</ul>
-			<pre class="plantilla_clase">const estructura_persona = {
-	entity: 'persona',
-	visible_columns: ['dni', 'nombre_persona', 'foto_persona'],
-	attributes: {
-		dni: {
-			html: { tag: 'select', options: [] },
-			db: { is_pk: true, foreign_key: { entity: 'usuario', attribute: 'dni', show: 'dni', unused: true } }
-		},
-		foto_persona: {
-			html: { tag: 'input', type: 'text', link: 'http://193.147.87.202/ET2/filesuploaded/files_foto_persona/' }
-		}
-		// ...
+			<pre class="plantilla_clase">class persona extends AbstractEntidad {
+	personalized_claves_foraneas() {
+		return { dni: { entity: 'usuario', attribute: 'dni', show: 'dni', unused: true } };
 	}
-};</pre>
-			<p><code>foreign_key.unused: true</code> afecta al formulario: en ADD el select solo ofrece los valores que
+	personalized_columnas_visibles() {
+		return ['dni', 'nombre_persona', 'foto_persona'];
+	}
+	personalized_enlaces() {
+		return { foto_persona: 'http://193.147.87.202/ET2/filesuploaded/files_foto_persona/' };
+	}
+}</pre>
+			<p><code>unused: true</code> afecta al formulario: en ADD el select solo ofrece los valores que
 			todavía no usa ninguna tupla de la entidad (<code>opcionesForaneas</code>).</p>
 
 			<h3>Matriz de una entidad débil</h3>
-			<p>Con <code>matrix</code> (o <code>personalized_matriz()</code>) la entidad se muestra como una matriz de casillas y solo ofrece SEARCH (el botón ADD
+			<p>Con <code>personalized_matriz()</code> la entidad se muestra como una matriz de casillas y solo ofrece SEARCH (el botón ADD
 			y los formularios de alta/edición desaparecen). Cada casilla es la tupla fila + columna: está marcada si existe;
 			marcarla hace ADD y desmarcarla DELETE (<code>cambiarRelacion</code>). Los filtros del SEARCH quitan filas y columnas.</p>
 			<ul>
@@ -426,7 +449,7 @@ var curso_pruebas = [
 				desmarcar una casilla (<code>borrarDependientes</code>).</li>
 			</ul>
 			<pre class="plantilla_clase">// ejemplo: funcionalidad × acción; al desmarcar se borran antes los permisos que dependen de ella
-matrix: {
+{
 	title: 'text_matriz_funcionalidad',
 	rows: { entity: 'funcionalidad', attributes: ['id_funcionalidad'] },
 	columns: { entity: 'accion', attributes: ['id_accion'] },
@@ -434,18 +457,23 @@ matrix: {
 }
 
 // ejemplo: filas = parejas funcionalidad/acción, columnas = roles
-matrix: {
+{
 	title: 'text_matriz_funcionalidad',
 	rows: { entity: 'funcionalidad_accion', attributes: ['id_funcionalidad', 'id_accion'] },
 	columns: { entity: 'rol', attributes: ['id_rol'] }
 }</pre>
 			<h3>Matriz desde la clase de la entidad: <code>personalized_matriz()</code></h3>
-			<p>En lugar de poner <code>matrix</code> en la estructura, la clase de la entidad puede definir
-			<code>personalized_matriz()</code> y devolver la misma configuración. <code>AbstractEntidad.configMatriz()</code>
-			usa primero ese método y, si no existe, <code>estructura.matrix</code>; la matriz la sigue creando
-			<code>crearMatriz</code> (con <code>elementosMatriz</code>, <code>existeTupla</code>, <code>cambiarRelacion</code> y
-			<code>borrarDependientes</code>), así que la clase no repite código. Es lo que hacen las entidades débiles de esta aplicación:</p>
+			<p><code>AbstractEntidad.configMatriz()</code> devuelve lo que devuelve <code>personalized_matriz()</code> (o null si la clase
+			no lo define); la matriz la crea siempre <code>crearMatriz</code> (con <code>elementosMatriz</code>, <code>existeTupla</code>,
+			<code>cambiarRelacion</code> y <code>borrarDependientes</code>), así que la clase no repite código. Las filas y columnas
+			toman su texto de <code>personalized_claves_foraneas()</code>. Es lo que hacen las entidades débiles de esta aplicación:</p>
 			<pre class="plantilla_clase">class funcionalidad_accion extends AbstractEntidad {
+	personalized_claves_foraneas() {
+		return {
+			id_funcionalidad: { entity: 'funcionalidad', attribute: 'id_funcionalidad', show: 'nombre_funcionalidad' },
+			id_accion: { entity: 'accion', attribute: 'id_accion', show: 'nombre_accion' }
+		};
+	}
 	personalized_matriz() {
 		return {
 			title: 'text_matriz_funcionalidad',
@@ -457,6 +485,9 @@ matrix: {
 }
 
 class rolaccionfuncionalidad extends AbstractEntidad {
+	personalized_claves_foraneas() {
+		return { /* id_rol → rol, id_funcionalidad → funcionalidad, id_accion → accion */ };
+	}
 	personalized_matriz() {
 		return {
 			title: 'text_matriz_funcionalidad',
@@ -581,7 +612,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tbody>
 <tr><td><code>nombre</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la entidad</td></tr>
 <tr><td><code>estructura</code></td><td><code class="api_tipo">Object</code></td><td>Estructura de la entidad</td></tr>
-<tr><td><code>faltan</code></td><td><code class="api_tipo">string[]</code></td><td>Métodos personalized_ATRIBUTO que faltan</td></tr>
+<tr><td><code>faltan</code></td><td><code class="api_tipo">string[]</code></td><td>Métodos specialized_test_ATRIBUTO que faltan</td></tr>
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
@@ -596,10 +627,10 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <p class="api_fichero">Fichero: <code>Base/AbstractEntidad_Class.js</code></p>
 <p>Clase que gestiona cualquier entidad a partir de su estructura.</p>
 <p>Se llama &quot;abstracta&quot; porque es la base de todas las clases de entidad, pero se puede instanciar: el Gestor la usa directamente cuando la entidad no tiene clase propia. Toda la información sale de la estructura (atributos, tipo de campo, claves, validaciones).</p>
-<p>Opciones de la estructura que cambian el comportamiento general (sin clase propia):</p>
-<ul><li>visible_columns: ['a', 'b']: columnas visibles al cargar la tabla (por defecto, todas)</li><li>attributes.X.html.link: 'ruta/': el valor se muestra en la tabla como enlace a ruta + valor</li><li>attributes.X.db.foreign_key.unused: true: en ADD el select solo ofrece los valores que aún no usa ninguna tupla de esta entidad</li><li>matrix: {title, rows, columns, delete_dependents}: la entidad (débil) se presenta como una matriz de casillas y solo ofrece SEARCH; ver crearMatriz (también puede darla la clase con personalized_matriz())</li></ul>
-<p>Las clases de entidad solo añaden métodos personalizados:</p>
-<ul><li>personalized_ATRIBUTO(valor, accion): validación <code>personalized</code> de un atributo</li><li>personalized_html_ATRIBUTO(html, accion): cambiar la definición de un campo antes de crearlo</li><li>personalized_form_ATRIBUTO(control, accion, fila): cambiar el campo de un formulario ya creado</li><li>personalized_calendario_ATRIBUTO(calendario, accion): cambiar el calendario de una fecha al abrirlo</li><li>personalized_matriz(): configuración de la matriz de una entidad débil (como estructura.matrix)</li></ul>
+<p>La estructura sigue exactamente la plantilla de la asignatura (no se le añaden apartados). Lo que no cabe en ella lo declara la clase de la entidad con estos métodos (si no existen, no hay claves foráneas, ni enlaces, ni matriz, y se ven todas las columnas):</p>
+<ul><li>personalized_claves_foraneas(): {atributo: {entity, attribute, show, unused}}: claves foráneas. El select del formulario se rellena con los registros de <code>entity</code> y la tabla muestra <code>show</code>. Con unused: true, en ADD el select solo ofrece los valores que aún no usa ninguna tupla.</li><li>personalized_enlaces(): {atributo: 'ruta/'}: el valor se muestra en la tabla como enlace a ruta + valor</li><li>personalized_columnas_visibles(): ['a', 'b']: columnas visibles al cargar la tabla</li><li>personalized_matriz(): {title, rows, columns, delete_dependents}: la entidad (débil) se presenta como una matriz de casillas y solo ofrece SEARCH; ver crearMatriz</li></ul>
+<p>Además, las clases de entidad pueden añadir:</p>
+<ul><li>specialized_test_ATRIBUTO(valor, accion): validación <code>personalized</code> de un atributo</li><li>personalized_html_ATRIBUTO(html, accion): cambiar la definición de un campo antes de crearlo</li><li>personalized_form_ATRIBUTO(control, accion, fila): cambiar el campo de un formulario ya creado</li><li>personalized_calendario_ATRIBUTO(calendario, accion): cambiar el calendario de una fecha al abrirlo</li></ul>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
@@ -608,7 +639,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#AbstractEntidad_definicion"><code>definicion</code></a></td><td>Definición completa de un atributo (html, db, rules).</td></tr>
 <tr><td><a href="#AbstractEntidad_esFichero"><code>esFichero</code></a></td><td>Indica si el atributo es un campo de subida de fichero.</td></tr>
 <tr><td><a href="#AbstractEntidad_esFecha"><code>esFecha</code></a></td><td>Indica si el atributo es una fecha (html.type date).</td></tr>
-<tr><td><a href="#AbstractEntidad_claveForanea"><code>claveForanea</code></a></td><td>Definición de clave foránea del atributo (db.foreign_key) o null.</td></tr>
+<tr><td><a href="#AbstractEntidad_claveForanea"><code>claveForanea</code></a></td><td>Clave foránea de un atributo, tal como la declara personalized_claves_foraneas() de la clase de la entidad, o null si no es clave foránea (o la entidad no tiene ese método).</td></tr>
 <tr><td><a href="#AbstractEntidad_reglas"><code>reglas</code></a></td><td>Validaciones de un atributo para una acción.</td></tr>
 <tr><td><a href="#AbstractEntidad_tieneValidaciones"><code>tieneValidaciones</code></a></td><td>Indica si el atributo tiene alguna validación en alguna acción.</td></tr>
 <tr><td><a href="#AbstractEntidad_permiteNulo"><code>permiteNulo</code></a></td><td>Indica si el atributo admite valor vacío en la acción (db.is_null[accion]).</td></tr>
@@ -616,7 +647,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#AbstractEntidad_columnasTabla"><code>columnasTabla</code></a></td><td>Columnas de la tabla de datos.</td></tr>
 <tr><td><a href="#AbstractEntidad_columnasVisiblesPorDefecto"><code>columnasVisiblesPorDefecto</code></a></td><td>Columnas visibles al cargar la tabla.</td></tr>
 <tr><td><a href="#AbstractEntidad_columnasEspecialesPorDefecto"><code>columnasEspecialesPorDefecto</code></a></td><td>Columnas que por defecto se muestran transformadas.</td></tr>
-<tr><td><a href="#AbstractEntidad_rutaEnlace"><code>rutaEnlace</code></a></td><td>Ruta de enlace de un atributo (html.link de la estructura) o null.</td></tr>
+<tr><td><a href="#AbstractEntidad_rutaEnlace"><code>rutaEnlace</code></a></td><td>Ruta de enlace de un atributo, tal como la declara personalized_enlaces() de la clase de la entidad, o null.</td></tr>
 <tr><td><a href="#AbstractEntidad_modoCampo"><code>modoCampo</code></a></td><td>Decide cómo aparece un atributo en el formulario de una acción (punto de personalización).</td></tr>
 <tr><td><a href="#AbstractEntidad_accionDisponible"><code>accionDisponible</code></a></td><td>Indica si la acción se ofrece.</td></tr>
 <tr><td><a href="#AbstractEntidad_fechaADDMMAAAA"><code>fechaADDMMAAAA</code></a></td><td>Pasa una fecha aaaa-mm-dd a dd/mm/aaaa (si ya está en dd/mm/aaaa la devuelve igual).</td></tr>
@@ -638,7 +669,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#AbstractEntidad_configMatriz"><code>configMatriz</code></a></td><td>Configuración de la matriz de una entidad débil, o null si se muestra como tabla.</td></tr>
 <tr><td><a href="#AbstractEntidad_crearMatriz"><code>crearMatriz</code></a></td><td>Matriz de casillas de una entidad débil, según configMatriz().</td></tr>
 <tr><td><a href="#AbstractEntidad_elementosMatriz"><code>elementosMatriz</code></a></td><td>Filas o columnas de la matriz.</td></tr>
-<tr><td><a href="#AbstractEntidad_textoForanea"><code>textoForanea</code></a></td><td>Texto con el que se muestra el valor de una clave foránea (el de db.foreign_key.show), o el propio valor si no se encuentra.</td></tr>
+<tr><td><a href="#AbstractEntidad_textoForanea"><code>textoForanea</code></a></td><td>Texto con el que se muestra el valor de una clave foránea (el <code>show</code> de personalized_claves_foraneas()), o el propio valor si no se encuentra.</td></tr>
 <tr><td><a href="#AbstractEntidad_cambiarmostrarespecial"><code>cambiarmostrarespecial</code></a></td><td>Transforma un valor para mostrarlo en la tabla, según el tipo de columna.</td></tr>
 <tr><td><a href="#AbstractEntidad_escaparHTML"><code>escaparHTML</code></a></td><td>Escapa un valor para escribirlo como HTML.</td></tr>
 <tr><td><a href="#AbstractEntidad_opcionesForaneas"><code>opcionesForaneas</code></a></td><td>Opciones de un atributo de clave foránea.</td></tr>
@@ -652,8 +683,8 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#AbstractEntidad_submit"><code>submit</code></a></td><td>Submit del formulario.</td></tr>
 <tr><td><a href="#AbstractEntidad_cerrarFormulario"><code>cerrarFormulario</code></a></td><td>Cierra y vacía el formulario.</td></tr>
 <tr><td><a href="#AbstractEntidad_validarCampo"><code>validarCampo</code></a></td><td>Valida un campo para una acción con las reglas de la estructura, en este orden.</td></tr>
-<tr><td><a href="#AbstractEntidad_ejecutarPersonalizada"><code>ejecutarPersonalizada</code></a></td><td>Ejecuta la validación personalized de un atributo llamando al método personalized_ATRIBUTO(valor, accion) de la clase de entidad.</td></tr>
-<tr><td><a href="#AbstractEntidad_metodosPersonalizadosNecesarios"><code>metodosPersonalizadosNecesarios</code></a></td><td>Métodos personalized_ATRIBUTO que pide la estructura y no existen en la clase.</td></tr>
+<tr><td><a href="#AbstractEntidad_ejecutarPersonalizada"><code>ejecutarPersonalizada</code></a></td><td>Ejecuta la validación personalized de un atributo llamando al método specialized_test_ATRIBUTO(valor, accion) de la clase de entidad.</td></tr>
+<tr><td><a href="#AbstractEntidad_metodosPersonalizadosNecesarios"><code>metodosPersonalizadosNecesarios</code></a></td><td>Métodos specialized_test_ATRIBUTO que pide la estructura y no existen en la clase.</td></tr>
 <tr><td><a href="#AbstractEntidad_validarSubmit"><code>validarSubmit</code></a></td><td>Validación de submit.</td></tr>
 <tr><td><a href="#AbstractEntidad_TEST"><code>TEST</code></a></td><td>Ejecuta los tests de la entidad (automáticos de validaciones estándar + fichero de tests) y muestra el resultado.</td></tr>
 </tbody>
@@ -709,14 +740,14 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="AbstractEntidad_claveForanea">
 <h4><code><span class="api_nombre">claveForanea</span>(atributo)</code></h4>
-<p>Definición de clave foránea del atributo (db.foreign_key) o null. Formato: {entity: 'rol', attribute: 'id_rol', show: 'rol_name'}</p>
+<p>Clave foránea de un atributo, tal como la declara personalized_claves_foraneas() de la clase de la entidad, o null si no es clave foránea (o la entidad no tiene ese método). Formato: {entity: 'rol', attribute: 'id_rol', show: 'rol_name', unused: false}</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
 <tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">{entity:string, attribute:string, show:string}|null</code> Clave foránea</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">{entity:string, attribute:string, show:string, unused:boolean}|null</code> Clave foránea</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_reglas">
 <h4><code><span class="api_nombre">reglas</span>(atributo, accion)</code></h4>
@@ -765,17 +796,17 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="AbstractEntidad_columnasVisiblesPorDefecto">
 <h4><code><span class="api_nombre">columnasVisiblesPorDefecto</span>()</code></h4>
-<p>Columnas visibles al cargar la tabla: las de estructura.visible_columns (si existe) o todas.</p>
+<p>Columnas visibles al cargar la tabla: las que devuelve personalized_columnas_visibles() de la clase de la entidad (si existe) o todas.</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Columnas</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_columnasEspecialesPorDefecto">
 <h4><code><span class="api_nombre">columnasEspecialesPorDefecto</span>()</code></h4>
-<p>Columnas que por defecto se muestran transformadas: claves foráneas, fechas y enlaces (html.link).</p>
+<p>Columnas que por defecto se muestran transformadas: claves foráneas, fechas y enlaces.</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Columnas</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_rutaEnlace">
 <h4><code><span class="api_nombre">rutaEnlace</span>(atributo)</code></h4>
-<p>Ruta de enlace de un atributo (html.link de la estructura) o null.</p>
+<p>Ruta de enlace de un atributo, tal como la declara personalized_enlaces() de la clase de la entidad, o null.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -845,7 +876,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="AbstractEntidad_valorInicial">
 <h4><code><span class="api_nombre">valorInicial</span>(atributo, fila, modo)</code></h4>
-<p>Valor inicial de un campo del formulario a partir de la tupla. Conserva los arrays para restaurar las selecciones múltiples.</p>
+<p>Valor inicial de un campo del formulario a partir de la tupla. Conserva los arrays para restaurar las selecciones múltiples. En ADD (sin tupla) usa html.default_value de la estructura, si lo tiene.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -977,13 +1008,13 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="AbstractEntidad_configMatriz">
 <h4><code><span class="api_nombre">configMatriz</span>()</code></h4>
-<p>Configuración de la matriz de una entidad débil, o null si se muestra como tabla. Sale del método personalized_matriz() de la clase de la entidad, si existe; si no, de estructura.matrix. Formato: {title, rows: {entity, attributes}, columns: {entity, attributes}, delete_dependents}.</p>
+<p>Configuración de la matriz de una entidad débil, o null si se muestra como tabla. Sale del método personalized_matriz() de la clase de la entidad; sin ese método, null. Formato: {title, rows: {entity, attributes}, columns: {entity, attributes}, delete_dependents}.</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object|null</code> Configuración de la matriz</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_crearMatriz">
 <h4><code>async <span class="api_nombre">crearMatriz</span>()</code></h4>
 <p>Matriz de casillas de una entidad débil, según configMatriz():</p>
-<ul><li>rows / columns: {entity, attributes}: las filas y columnas son los registros de esa entidad; de cada uno se toman los atributos indicados, y su texto es el de las claves foráneas de esta entidad (db.foreign_key.show), unidos con ' / '.</li><li>title: clave de traducción de la cabecera de las filas.</li></ul>
+<ul><li>rows / columns: {entity, attributes}: las filas y columnas son los registros de esa entidad; de cada uno se toman los atributos indicados, y su texto es el de las claves foráneas de esta entidad (el <code>show</code> de su clave foránea), unidos con ' / '.</li><li>title: clave de traducción de la cabecera de las filas.</li></ul>
 <p>Cada casilla es la tupla fila + columna: marcada si existe; al cambiarla se hace ADD o DELETE. Los filtros de la búsqueda (this.filtroBusqueda) quitan filas y columnas.</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
 </article>
@@ -993,14 +1024,14 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
-<tr><td><code>parte</code></td><td><code class="api_tipo">{entity:string, attributes:string[]}</code></td><td>Definición (matrix.rows o matrix.columns)</td></tr>
+<tr><td><code>parte</code></td><td><code class="api_tipo">{entity:string, attributes:string[]}</code></td><td>Definición (rows o columns de personalized_matriz())</td></tr>
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Array&lt;{clave:string, texto:string, valores:Object}&gt;&gt;</code> Elementos</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_textoForanea">
 <h4><code><span class="api_nombre">textoForanea</span>(atributo, clave)</code></h4>
-<p>Texto con el que se muestra el valor de una clave foránea (el de db.foreign_key.show), o el propio valor si no se encuentra.</p>
+<p>Texto con el que se muestra el valor de una clave foránea (el <code>show</code> de personalized_claves_foraneas()), o el propio valor si no se encuentra.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -1013,7 +1044,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <article class="api_metodo" id="AbstractEntidad_cambiarmostrarespecial">
 <h4><code><span class="api_nombre">cambiarmostrarespecial</span>(columna, valor)</code></h4>
 <p>Transforma un valor para mostrarlo en la tabla, según el tipo de columna:</p>
-<ul><li>clave foránea → texto del registro relacionado (db.foreign_key.show)</li><li>fecha → dd/mm/aaaa</li><li>enlace (html.link) → enlace a html.link + valor, en una pestaña nueva</li></ul>
+<ul><li>clave foránea → texto del registro relacionado (<code>show</code> de la clave foránea)</li><li>fecha → dd/mm/aaaa</li><li>enlace (personalized_enlaces()) → enlace a la ruta + valor, en una pestaña nueva</li></ul>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -1157,7 +1188,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="AbstractEntidad_ejecutarPersonalizada">
 <h4><code><span class="api_nombre">ejecutarPersonalizada</span>(atributo, valor, accion)</code></h4>
-<p>Ejecuta la validación personalized de un atributo llamando al método personalized_ATRIBUTO(valor, accion) de la clase de entidad. Si el método no existe, la validación falla (la estructura pide una clase que no está).</p>
+<p>Ejecuta la validación personalized de un atributo llamando al método specialized_test_ATRIBUTO(valor, accion) de la clase de entidad. Si el método no existe, la validación falla (la estructura pide una clase que no está).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -1171,7 +1202,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="AbstractEntidad_metodosPersonalizadosNecesarios">
 <h4><code><span class="api_nombre">metodosPersonalizadosNecesarios</span>()</code></h4>
-<p>Métodos personalized_ATRIBUTO que pide la estructura y no existen en la clase.</p>
+<p>Métodos specialized_test_ATRIBUTO que pide la estructura y no existen en la clase.</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Nombres de los métodos que faltan</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_validarSubmit">
@@ -1413,7 +1444,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="dom_form_engancharValidacion">
 <h4><code><span class="api_nombre">engancharValidacion</span>(control, validar)</code></h4>
-<p>Engancha la validación de un campo al evento adecuado: blur para input de texto y textarea, change para el resto (select, radio, checkbox, file). Los campos de fecha validan con los dos (al escribir y al elegir en el calendario).</p>
+<p>Engancha la validación de un campo al evento adecuado: blur para input de texto y textarea, change para el resto (radio, checkbox, file). Los campos de fecha y los select validan con los dos: el select, al elegir una opción y también al salir de él sin elegir nada (así un select obligatorio vacío muestra el error en ese momento y no solo al enviar el formulario).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -2075,9 +2106,15 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
+<tr><td><a href="#funcionalidad_accion_personalized_claves_foraneas"><code>personalized_claves_foraneas</code></a></td><td>Claves foráneas de la entidad (id_funcionalidad → funcionalidad e id_accion → accion).</td></tr>
 <tr><td><a href="#funcionalidad_accion_personalized_matriz"><code>personalized_matriz</code></a></td><td>Configuración de la matriz.</td></tr>
 </tbody>
 </table>
+<article class="api_metodo" id="funcionalidad_accion_personalized_claves_foraneas">
+<h4><code><span class="api_nombre">personalized_claves_foraneas</span>()</code></h4>
+<p>Claves foráneas de la entidad (id_funcionalidad → funcionalidad e id_accion → accion). La estructura sigue la plantilla y no tiene este apartado, así que se declaran aquí; AbstractEntidad las usa para rellenar los select de los formularios y para mostrar en la tabla el texto <code>show</code> en lugar del valor.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object&lt;string, {entity:string, attribute:string, show:string, unused:boolean}&gt;</code> Claves foráneas por atributo</p>
+</article>
 <article class="api_metodo" id="funcionalidad_accion_personalized_matriz">
 <h4><code><span class="api_nombre">personalized_matriz</span>()</code></h4>
 <p>Configuración de la matriz: filas = funcionalidades, columnas = acciones. Al desmarcar una casilla se borran antes los permisos de rolaccionfuncionalidad que dependen de ella.</p>
@@ -2089,18 +2126,36 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <h3>Clase <code>persona</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
 <p class="api_fichero">Fichero: <code>app/persona/persona_Class.js</code></p>
 <p>Entidad <code>persona</code>.</p>
-<p>La tabla, los formularios y las validaciones estándar salen de la estructura (persona_estructura.js): columnas visibles, enlace de la foto en la tabla y select de dni que en ADD solo ofrece los usuarios que aún no son persona. Esta clase solo añade:</p>
-<ul><li>un enlace a la foto actual en los formularios;</li><li>las validaciones personalized de dni, fechaNacimiento_persona, telefono_persona y nuevo_foto_persona.</li></ul>
+<p>La tabla, los formularios y las validaciones estándar salen de la estructura (persona_estructura.js). Esta clase añade lo que no cabe en la plantilla de estructura:</p>
+<ul><li>la clave foránea dni → usuario (en ADD solo se ofrecen los usuarios que aún no son persona);</li><li>las columnas visibles al cargar la tabla y el enlace de la foto en la tabla;</li><li>un enlace a la foto actual en los formularios;</li><li>las validaciones personalized de dni, fechaNacimiento_persona, telefono_persona y nuevo_foto_persona.</li></ul>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
+<tr><td><a href="#persona_personalized_claves_foraneas"><code>personalized_claves_foraneas</code></a></td><td>Claves foráneas de la entidad (dni → usuario; en ADD solo se ofrecen los usuarios que aún no son persona).</td></tr>
+<tr><td><a href="#persona_personalized_columnas_visibles"><code>personalized_columnas_visibles</code></a></td><td>Columnas visibles al cargar la tabla (el resto se pueden mostrar con el selector de columnas).</td></tr>
+<tr><td><a href="#persona_personalized_enlaces"><code>personalized_enlaces</code></a></td><td>Enlaces de la tabla.</td></tr>
 <tr><td><a href="#persona_personalized_form_foto_persona"><code>personalized_form_foto_persona</code></a></td><td>Añade al campo foto_persona un enlace al fichero actual (EDIT, DELETE, SHOWCURRENT).</td></tr>
-<tr><td><a href="#persona_personalized_dni"><code>personalized_dni</code></a></td><td>Validación personalized de <code>dni</code> (ADD).</td></tr>
-<tr><td><a href="#persona_personalized_fechaNacimiento_persona"><code>personalized_fechaNacimiento_persona</code></a></td><td>Validación personalized de <code>fechaNacimiento_persona</code>.</td></tr>
-<tr><td><a href="#persona_personalized_telefono_persona"><code>personalized_telefono_persona</code></a></td><td>Validación personalized de <code>telefono_persona</code>.</td></tr>
-<tr><td><a href="#persona_personalized_nuevo_foto_persona"><code>personalized_nuevo_foto_persona</code></a></td><td>Validación personalized de <code>nuevo_foto_persona</code>.</td></tr>
+<tr><td><a href="#persona_specialized_test_dni"><code>specialized_test_dni</code></a></td><td>Validación personalized de <code>dni</code> (ADD).</td></tr>
+<tr><td><a href="#persona_specialized_test_fechaNacimiento_persona"><code>specialized_test_fechaNacimiento_persona</code></a></td><td>Validación personalized de <code>fechaNacimiento_persona</code>.</td></tr>
+<tr><td><a href="#persona_specialized_test_telefono_persona"><code>specialized_test_telefono_persona</code></a></td><td>Validación personalized de <code>telefono_persona</code>.</td></tr>
+<tr><td><a href="#persona_specialized_test_nuevo_foto_persona"><code>specialized_test_nuevo_foto_persona</code></a></td><td>Validación personalized de <code>nuevo_foto_persona</code>.</td></tr>
 </tbody>
 </table>
+<article class="api_metodo" id="persona_personalized_claves_foraneas">
+<h4><code><span class="api_nombre">personalized_claves_foraneas</span>()</code></h4>
+<p>Claves foráneas de la entidad (dni → usuario; en ADD solo se ofrecen los usuarios que aún no son persona). La estructura sigue la plantilla y no tiene este apartado, así que se declaran aquí; AbstractEntidad las usa para rellenar los select de los formularios y para mostrar en la tabla el texto <code>show</code> en lugar del valor.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object&lt;string, {entity:string, attribute:string, show:string, unused:boolean}&gt;</code> Claves foráneas por atributo</p>
+</article>
+<article class="api_metodo" id="persona_personalized_columnas_visibles">
+<h4><code><span class="api_nombre">personalized_columnas_visibles</span>()</code></h4>
+<p>Columnas visibles al cargar la tabla (el resto se pueden mostrar con el selector de columnas).</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Columnas visibles</p>
+</article>
+<article class="api_metodo" id="persona_personalized_enlaces">
+<h4><code><span class="api_nombre">personalized_enlaces</span>()</code></h4>
+<p>Enlaces de la tabla: foto_persona se muestra como enlace a esta ruta + nombre del fichero.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object&lt;string, string&gt;</code> Ruta de enlace por atributo</p>
+</article>
 <article class="api_metodo" id="persona_personalized_form_foto_persona">
 <h4><code><span class="api_nombre">personalized_form_foto_persona</span>(control, accion, fila)</code></h4>
 <p>Añade al campo foto_persona un enlace al fichero actual (EDIT, DELETE, SHOWCURRENT).</p>
@@ -2114,8 +2169,8 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
 </article>
-<article class="api_metodo" id="persona_personalized_dni">
-<h4><code><span class="api_nombre">personalized_dni</span>(valor, accion)</code></h4>
+<article class="api_metodo" id="persona_specialized_test_dni">
+<h4><code><span class="api_nombre">specialized_test_dni</span>(valor, accion)</code></h4>
 <p>Validación personalized de <code>dni</code> (ADD): el DNI debe ser uno de los que ofrece el select (usuarios que aún no son persona). Si las opciones no se han cargado (p. ej. en los tests) no se puede comprobar y se da por bueno.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
@@ -2126,8 +2181,8 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si está disponible</p>
 </article>
-<article class="api_metodo" id="persona_personalized_fechaNacimiento_persona">
-<h4><code><span class="api_nombre">personalized_fechaNacimiento_persona</span>(valor, accion)</code></h4>
+<article class="api_metodo" id="persona_specialized_test_fechaNacimiento_persona">
+<h4><code><span class="api_nombre">specialized_test_fechaNacimiento_persona</span>(valor, accion)</code></h4>
 <p>Validación personalized de <code>fechaNacimiento_persona</code>: la fecha (dd/mm/aaaa) debe existir y no puede ser futura.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
@@ -2138,8 +2193,8 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">true|false|string</code> true; false si la fecha no existe; 'fechaNacimiento_persona_future_KO' si es futura</p>
 </article>
-<article class="api_metodo" id="persona_personalized_telefono_persona">
-<h4><code><span class="api_nombre">personalized_telefono_persona</span>(valor, accion)</code></h4>
+<article class="api_metodo" id="persona_specialized_test_telefono_persona">
+<h4><code><span class="api_nombre">specialized_test_telefono_persona</span>(valor, accion)</code></h4>
 <p>Validación personalized de <code>telefono_persona</code>: número español (empieza por 6, 7 o 9).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
@@ -2150,8 +2205,8 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si empieza por 6, 7 o 9</p>
 </article>
-<article class="api_metodo" id="persona_personalized_nuevo_foto_persona">
-<h4><code><span class="api_nombre">personalized_nuevo_foto_persona</span>(valor, accion)</code></h4>
+<article class="api_metodo" id="persona_specialized_test_nuevo_foto_persona">
+<h4><code><span class="api_nombre">specialized_test_nuevo_foto_persona</span>(valor, accion)</code></h4>
 <p>Validación personalized de <code>nuevo_foto_persona</code>: longitud del nombre del fichero sin la extensión (entre 3 y 15 caracteres). Devuelve códigos de error propios. Sin fichero es correcta (que exista lo comprueba exist_file).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
@@ -2171,9 +2226,15 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
+<tr><td><a href="#rolaccionfuncionalidad_personalized_claves_foraneas"><code>personalized_claves_foraneas</code></a></td><td>Claves foráneas de la entidad (id_rol → rol, id_funcionalidad → funcionalidad e id_accion → accion).</td></tr>
 <tr><td><a href="#rolaccionfuncionalidad_personalized_matriz"><code>personalized_matriz</code></a></td><td>Configuración de la matriz.</td></tr>
 </tbody>
 </table>
+<article class="api_metodo" id="rolaccionfuncionalidad_personalized_claves_foraneas">
+<h4><code><span class="api_nombre">personalized_claves_foraneas</span>()</code></h4>
+<p>Claves foráneas de la entidad (id_rol → rol, id_funcionalidad → funcionalidad e id_accion → accion). La estructura sigue la plantilla y no tiene este apartado, así que se declaran aquí; AbstractEntidad las usa para rellenar los select de los formularios y para mostrar en la tabla el texto <code>show</code> en lugar del valor.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object&lt;string, {entity:string, attribute:string, show:string, unused:boolean}&gt;</code> Claves foráneas por atributo</p>
+</article>
 <article class="api_metodo" id="rolaccionfuncionalidad_personalized_matriz">
 <h4><code><span class="api_nombre">personalized_matriz</span>()</code></h4>
 <p>Configuración de la matriz: filas = parejas de funcionalidad_accion, columnas = roles.</p>
@@ -2185,15 +2246,22 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <h3>Clase <code>usuario</code> <span class="api_extiende">extiende <a href="#AbstractEntidad"><code>AbstractEntidad</code></a></span></h3>
 <p class="api_fichero">Fichero: <code>app/usuario/usuario_Class.js</code></p>
 <p>Entidad <code>usuario</code>.</p>
-<p>La tabla, los formularios y las validaciones estándar salen de la estructura (usuario_estructura.js). El select de id_rol se rellena con los roles del back porque la estructura lo declara como clave foránea de rol. Esta clase solo añade la validación personalized del DNI.</p>
+<p>La tabla, los formularios y las validaciones estándar salen de la estructura (usuario_estructura.js). Esta clase añade:</p>
+<ul><li>la clave foránea id_rol → rol (el select se rellena con los roles del back);</li><li>la validación personalized del DNI.</li></ul>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
-<tr><td><a href="#usuario_personalized_dni"><code>personalized_dni</code></a></td><td>Validación personalized de <code>dni</code>.</td></tr>
+<tr><td><a href="#usuario_personalized_claves_foraneas"><code>personalized_claves_foraneas</code></a></td><td>Claves foráneas de la entidad (id_rol → rol).</td></tr>
+<tr><td><a href="#usuario_specialized_test_dni"><code>specialized_test_dni</code></a></td><td>Validación personalized de <code>dni</code>.</td></tr>
 </tbody>
 </table>
-<article class="api_metodo" id="usuario_personalized_dni">
-<h4><code><span class="api_nombre">personalized_dni</span>(valor, accion)</code></h4>
+<article class="api_metodo" id="usuario_personalized_claves_foraneas">
+<h4><code><span class="api_nombre">personalized_claves_foraneas</span>()</code></h4>
+<p>Claves foráneas de la entidad (id_rol → rol). La estructura sigue la plantilla y no tiene este apartado, así que se declaran aquí; AbstractEntidad las usa para rellenar los select de los formularios y para mostrar en la tabla el texto <code>show</code> en lugar del valor.</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object&lt;string, {entity:string, attribute:string, show:string, unused:boolean}&gt;</code> Claves foráneas por atributo</p>
+</article>
+<article class="api_metodo" id="usuario_specialized_test_dni">
+<h4><code><span class="api_nombre">specialized_test_dni</span>(valor, accion)</code></h4>
 <p>Validación personalized de <code>dni</code>: la letra debe corresponder al número.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>

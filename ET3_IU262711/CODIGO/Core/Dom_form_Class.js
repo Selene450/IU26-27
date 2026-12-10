@@ -58,14 +58,16 @@ class dom_form extends dom{
 
 	/**
 	 * Engancha la validación de un campo al evento adecuado:
-	 * blur para input de texto y textarea, change para el resto (select, radio, checkbox, file).
-	 * Los campos de fecha validan con los dos (al escribir y al elegir en el calendario).
+	 * blur para input de texto y textarea, change para el resto (radio, checkbox, file).
+	 * Los campos de fecha y los select validan con los dos: el select, al elegir una opción y
+	 * también al salir de él sin elegir nada (así un select obligatorio vacío muestra el error
+	 * en ese momento y no solo al enviar el formulario).
 	 * @param {HTMLElement} control Control del campo
 	 * @param {Function} validar Función que valida el campo
 	 * @returns {void}
 	 */
 	engancharValidacion(control, validar) {
-		if (control.dataset.fecha) {
+		if (control.dataset.fecha || control.tagName === 'SELECT') {
 			control.addEventListener('blur', validar);
 			control.addEventListener('change', validar);
 			return;

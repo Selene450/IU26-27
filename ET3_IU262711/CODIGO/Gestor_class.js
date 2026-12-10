@@ -323,7 +323,7 @@ class Gestor {
 	 * métodos no existen en la clase de la entidad, y ofrece una plantilla de la clase para rellenar.
 	 * @param {string} nombre Nombre de la entidad
 	 * @param {Object} estructura Estructura de la entidad
-	 * @param {string[]} faltan Métodos personalized_ATRIBUTO que faltan
+	 * @param {string[]} faltan Métodos specialized_test_ATRIBUTO que faltan
 	 * @returns {void}
 	 */
 	avisarPersonalizacion(nombre, estructura, faltan) {

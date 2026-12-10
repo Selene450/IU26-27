@@ -8,6 +8,20 @@
 class rolaccionfuncionalidad extends AbstractEntidad {
 
 	/**
+	 * Claves foráneas de la entidad (id_rol → rol, id_funcionalidad → funcionalidad e id_accion → accion). La estructura sigue la plantilla y no
+	 * tiene este apartado, así que se declaran aquí; AbstractEntidad las usa para rellenar los
+	 * select de los formularios y para mostrar en la tabla el texto `show` en lugar del valor.
+	 * @returns {Object<string, {entity:string, attribute:string, show:string, unused:boolean}>} Claves foráneas por atributo
+	 */
+	personalized_claves_foraneas() {
+		return {
+			id_rol: { entity: 'rol', attribute: 'id_rol', show: 'rol_name' },
+			id_funcionalidad: { entity: 'funcionalidad', attribute: 'id_funcionalidad', show: 'nombre_funcionalidad' },
+			id_accion: { entity: 'accion', attribute: 'id_accion', show: 'nombre_accion' }
+		};
+	}
+
+	/**
 	 * Configuración de la matriz: filas = parejas de funcionalidad_accion, columnas = roles.
 	 * @returns {{title:string, rows:Object, columns:Object}} Configuración de la matriz
 	 */

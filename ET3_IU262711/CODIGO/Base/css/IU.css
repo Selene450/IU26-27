@@ -841,3 +841,9 @@ footer.bordeado {
 .api_reglas td:nth-child(-n+2) {
 	white-space: nowrap;
 }
+
+/* tabla de extensiones de la estructura: la columna "Dónde" no se parte */
+.api_extensiones th:first-child,
+.api_extensiones td:first-child {
+	white-space: nowrap;
+}

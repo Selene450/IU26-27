@@ -104,7 +104,7 @@ const estructura_usuario = {
 		id_rol: {
 			html: {
 				tag: 'select',
-				// clave foránea: los valores salen de la entidad rol en tiempo de ejecución
+				// clave foránea de rol: se declara en la clase (personalized_claves_foraneas)
 				options: []
 			},
 			db: {
@@ -112,8 +112,6 @@ const estructura_usuario = {
 					SEARCH: true
 				},
 				type: 'int',
-				// opciones del select: registros de rol (valor id_rol, texto rol_name)
-				foreign_key: { entity: 'rol', attribute: 'id_rol', show: 'rol_name' }
 			},
 			rules: {
 				validations: {

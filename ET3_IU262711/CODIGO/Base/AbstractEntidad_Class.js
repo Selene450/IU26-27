@@ -5,21 +5,22 @@
  * instanciar: el Gestor la usa directamente cuando la entidad no tiene clase propia.
  * Toda la información sale de la estructura (atributos, tipo de campo, claves, validaciones).
  *
- * Opciones de la estructura que cambian el comportamiento general (sin clase propia):
- *  - visible_columns: ['a', 'b']: columnas visibles al cargar la tabla (por defecto, todas)
- *  - attributes.X.html.link: 'ruta/': el valor se muestra en la tabla como enlace a ruta + valor
- *  - attributes.X.db.foreign_key.unused: true: en ADD el select solo ofrece los valores que
- *    aún no usa ninguna tupla de esta entidad
- *  - matrix: {title, rows, columns, delete_dependents}: la entidad (débil) se presenta como una
- *    matriz de casillas y solo ofrece SEARCH; ver crearMatriz (también puede darla la clase
- *    con personalized_matriz())
+ * La estructura sigue exactamente la plantilla de la asignatura (no se le añaden apartados).
+ * Lo que no cabe en ella lo declara la clase de la entidad con estos métodos (si no existen,
+ * no hay claves foráneas, ni enlaces, ni matriz, y se ven todas las columnas):
+ *  - personalized_claves_foraneas(): {atributo: {entity, attribute, show, unused}}: claves foráneas.
+ *    El select del formulario se rellena con los registros de `entity` y la tabla muestra `show`.
+ *    Con unused: true, en ADD el select solo ofrece los valores que aún no usa ninguna tupla.
+ *  - personalized_enlaces(): {atributo: 'ruta/'}: el valor se muestra en la tabla como enlace a ruta + valor
+ *  - personalized_columnas_visibles(): ['a', 'b']: columnas visibles al cargar la tabla
+ *  - personalized_matriz(): {title, rows, columns, delete_dependents}: la entidad (débil) se presenta
+ *    como una matriz de casillas y solo ofrece SEARCH; ver crearMatriz
  *
- * Las clases de entidad solo añaden métodos personalizados:
- *  - personalized_ATRIBUTO(valor, accion): validación `personalized` de un atributo
+ * Además, las clases de entidad pueden añadir:
+ *  - specialized_test_ATRIBUTO(valor, accion): validación `personalized` de un atributo
  *  - personalized_html_ATRIBUTO(html, accion): cambiar la definición de un campo antes de crearlo
  *  - personalized_form_ATRIBUTO(control, accion, fila): cambiar el campo de un formulario ya creado
  *  - personalized_calendario_ATRIBUTO(calendario, accion): cambiar el calendario de una fecha al abrirlo
- *  - personalized_matriz(): configuración de la matriz de una entidad débil (como estructura.matrix)
  */
 class AbstractEntidad {
 
@@ -38,7 +39,7 @@ class AbstractEntidad {
 		this.validaciones = new Validations();
 		/** Acceso al back. @type {ExternalAccess} */
 		this.access_functions = new ExternalAccess();
-		/** Columnas visibles de la tabla (estructura.visible_columns o todas). @type {string[]} */
+		/** Columnas visibles de la tabla (personalized_columnas_visibles() o todas). @type {string[]} */
 		this.columnasamostrar = this.columnasVisiblesPorDefecto();
 		/** Columnas cuyo valor se transforma con cambiarmostrarespecial. @type {string[]} */
 		this.mostrarespecial = this.columnasEspecialesPorDefecto();
@@ -97,13 +98,15 @@ class AbstractEntidad {
 	}
 
 	/**
-	 * Definición de clave foránea del atributo (db.foreign_key) o null.
-	 * Formato: {entity: 'rol', attribute: 'id_rol', show: 'rol_name'}
+	 * Clave foránea de un atributo, tal como la declara personalized_claves_foraneas() de la
+	 * clase de la entidad, o null si no es clave foránea (o la entidad no tiene ese método).
+	 * Formato: {entity: 'rol', attribute: 'id_rol', show: 'rol_name', unused: false}
 	 * @param {string} atributo Nombre del atributo
-	 * @returns {{entity:string, attribute:string, show:string}|null} Clave foránea
+	 * @returns {{entity:string, attribute:string, show:string, unused:boolean}|null} Clave foránea
 	 */
 	claveForanea(atributo) {
-		const fk = this.definicion(atributo).db.foreign_key;
+		const claves = typeof this.personalized_claves_foraneas === 'function' ? (this.personalized_claves_foraneas() || {}) : {};
+		const fk = claves[atributo];
 		if (!fk) {
 			return null;
 		}
@@ -159,17 +162,18 @@ class AbstractEntidad {
 	}
 
 	/**
-	 * Columnas visibles al cargar la tabla: las de estructura.visible_columns (si existe) o todas.
+	 * Columnas visibles al cargar la tabla: las que devuelve personalized_columnas_visibles()
+	 * de la clase de la entidad (si existe) o todas.
 	 * @returns {string[]} Columnas
 	 */
 	columnasVisiblesPorDefecto() {
 		const columnas = this.columnasTabla();
-		const visibles = this.estructura.visible_columns;
+		const visibles = typeof this.personalized_columnas_visibles === 'function' ? this.personalized_columnas_visibles() : null;
 		return Array.isArray(visibles) ? visibles.filter((c) => columnas.includes(c)) : columnas;
 	}
 
 	/**
-	 * Columnas que por defecto se muestran transformadas: claves foráneas, fechas y enlaces (html.link).
+	 * Columnas que por defecto se muestran transformadas: claves foráneas, fechas y enlaces.
 	 * @returns {string[]} Columnas
 	 */
 	columnasEspecialesPorDefecto() {
@@ -177,12 +181,14 @@ class AbstractEntidad {
 	}
 
 	/**
-	 * Ruta de enlace de un atributo (html.link de la estructura) o null.
+	 * Ruta de enlace de un atributo, tal como la declara personalized_enlaces() de la clase de
+	 * la entidad, o null.
 	 * @param {string} atributo Nombre del atributo
 	 * @returns {string|null} Ruta a la que se añade el valor
 	 */
 	rutaEnlace(atributo) {
-		const ruta = this.definicion(atributo).html.link;
+		const enlaces = typeof this.personalized_enlaces === 'function' ? (this.personalized_enlaces() || {}) : {};
+		const ruta = enlaces[atributo];
 		return typeof ruta === 'string' ? ruta : null;
 	}
 
@@ -280,6 +286,7 @@ class AbstractEntidad {
 	/**
 	 * Valor inicial de un campo del formulario a partir de la tupla.
 	 * Conserva los arrays para restaurar las selecciones múltiples.
+	 * En ADD (sin tupla) usa html.default_value de la estructura, si lo tiene.
 	 * @param {string} atributo Nombre del atributo
 	 * @param {Object|null} fila Tupla (null en ADD/SEARCH)
 	 * @param {string} modo Modo del campo
@@ -287,7 +294,8 @@ class AbstractEntidad {
 	 */
 	valorInicial(atributo, fila, modo) {
 		if (!fila) {
-			return null;
+			const porDefecto = this.definicion(atributo).html.default_value;
+			return this.accion === 'ADD' && porDefecto !== undefined ? porDefecto : null;
 		}
 		const valor = Array.isArray(fila[atributo]) ? fila[atributo] : this.valorClave(atributo, fila[atributo]);
 		if (this.esFecha(atributo)) {
@@ -526,22 +534,22 @@ class AbstractEntidad {
 
 	/**
 	 * Configuración de la matriz de una entidad débil, o null si se muestra como tabla.
-	 * Sale del método personalized_matriz() de la clase de la entidad, si existe; si no,
-	 * de estructura.matrix. Formato: {title, rows: {entity, attributes}, columns: {entity, attributes}, delete_dependents}.
+	 * Sale del método personalized_matriz() de la clase de la entidad; sin ese método, null.
+	 * Formato: {title, rows: {entity, attributes}, columns: {entity, attributes}, delete_dependents}.
 	 * @returns {Object|null} Configuración de la matriz
 	 */
 	configMatriz() {
 		if (typeof this.personalized_matriz === 'function') {
 			return this.personalized_matriz() || null;
 		}
-		return this.estructura.matrix || null;
+		return null;
 	}
 
 	/**
 	 * Matriz de casillas de una entidad débil, según configMatriz():
 	 *  - rows / columns: {entity, attributes}: las filas y columnas son los registros de esa entidad;
 	 *    de cada uno se toman los atributos indicados, y su texto es el de las claves foráneas de
-	 *    esta entidad (db.foreign_key.show), unidos con ' / '.
+	 *    esta entidad (el `show` de su clave foránea), unidos con ' / '.
 	 *  - title: clave de traducción de la cabecera de las filas.
 	 * Cada casilla es la tupla fila + columna: marcada si existe; al cambiarla se hace ADD o DELETE.
 	 * Los filtros de la búsqueda (this.filtroBusqueda) quitan filas y columnas.
@@ -575,7 +583,7 @@ class AbstractEntidad {
 
 	/**
 	 * Filas o columnas de la matriz: registros de parte.entity filtrados por this.filtroBusqueda.
-	 * @param {{entity:string, attributes:string[]}} parte Definición (matrix.rows o matrix.columns)
+	 * @param {{entity:string, attributes:string[]}} parte Definición (rows o columns de personalized_matriz())
 	 * @returns {Promise<Array<{clave:string, texto:string, valores:Object}>>} Elementos
 	 */
 	async elementosMatriz(parte) {
@@ -598,7 +606,7 @@ class AbstractEntidad {
 	}
 
 	/**
-	 * Texto con el que se muestra el valor de una clave foránea (el de db.foreign_key.show), o el
+	 * Texto con el que se muestra el valor de una clave foránea (el `show` de personalized_claves_foraneas()), o el
 	 * propio valor si no se encuentra.
 	 * @param {string} atributo Nombre del atributo
 	 * @param {string} clave Valor de la clave
@@ -611,9 +619,9 @@ class AbstractEntidad {
 
 	/**
 	 * Transforma un valor para mostrarlo en la tabla, según el tipo de columna:
-	 *  - clave foránea → texto del registro relacionado (db.foreign_key.show)
+	 *  - clave foránea → texto del registro relacionado (`show` de la clave foránea)
 	 *  - fecha → dd/mm/aaaa
-	 *  - enlace (html.link) → enlace a html.link + valor, en una pestaña nueva
+	 *  - enlace (personalized_enlaces()) → enlace a la ruta + valor, en una pestaña nueva
 	 * @param {string} columna Nombre de la columna
 	 * @param {*} valor Valor de la tupla
 	 * @returns {string} HTML a mostrar
@@ -914,7 +922,7 @@ class AbstractEntidad {
 
 	/**
 	 * Ejecuta la validación personalized de un atributo llamando al método
-	 * personalized_ATRIBUTO(valor, accion) de la clase de entidad.
+	 * specialized_test_ATRIBUTO(valor, accion) de la clase de entidad.
 	 * Si el método no existe, la validación falla (la estructura pide una clase que no está).
 	 * @param {string} atributo Nombre del atributo
 	 * @param {*} valor Valor (o ficheros)
@@ -923,7 +931,7 @@ class AbstractEntidad {
 	 *   estructura) o un código de error propio devuelto por el método
 	 */
 	ejecutarPersonalizada(atributo, valor, accion) {
-		const metodo = 'personalized_' + atributo;
+		const metodo = 'specialized_test_' + atributo;
 		if (typeof this[metodo] !== 'function') {
 			console.error('Falta el método ' + metodo + ' en la clase de la entidad ' + this.nombreentidad);
 			return false;
@@ -933,7 +941,7 @@ class AbstractEntidad {
 	}
 
 	/**
-	 * Métodos personalized_ATRIBUTO que pide la estructura y no existen en la clase.
+	 * Métodos specialized_test_ATRIBUTO que pide la estructura y no existen en la clase.
 	 * @returns {string[]} Nombres de los métodos que faltan
 	 */
 	metodosPersonalizadosNecesarios() {
@@ -941,8 +949,8 @@ class AbstractEntidad {
 		for (const atributo of this.nombresAtributos()) {
 			const validaciones = this.definicion(atributo).rules.validations || {};
 			for (const reglas of Object.values(validaciones)) {
-				if (reglas && 'personalized' in reglas && typeof this['personalized_' + atributo] !== 'function') {
-					faltan.add('personalized_' + atributo);
+				if (reglas && 'personalized' in reglas && typeof this['specialized_test_' + atributo] !== 'function') {
+					faltan.add('specialized_test_' + atributo);
 				}
 			}
 		}
