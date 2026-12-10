@@ -2,78 +2,13 @@
  * Entidad `persona`.
  *
  * La tabla, los formularios y las validaciones estándar salen de la estructura
- * (persona_estructura.js). Esta clase añade:
- *  - las columnas visibles por defecto y cómo se muestra la foto;
- *  - el select de dni: en ADD solo los usuarios que aún no son persona;
- *  - las validaciones personalized de dni, fechaNacimiento_persona y telefono_persona;
- *  - un enlace a la foto actual en los formularios.
+ * (persona_estructura.js): columnas visibles, enlace de la foto en la tabla y select de dni
+ * que en ADD solo ofrece los usuarios que aún no son persona. Esta clase solo añade:
+ *  - un enlace a la foto actual en los formularios;
+ *  - las validaciones personalized de dni, fechaNacimiento_persona, telefono_persona y nuevo_foto_persona.
  * @extends AbstractEntidad
  */
 class persona extends AbstractEntidad {
-
-	/**
-	 * Columnas visibles al principio y columnas que se muestran transformadas.
-	 * @returns {void}
-	 */
-	configurar() {
-		/** Ruta del servidor donde están las fotos subidas. @type {string} */
-		this.rutaFotos = 'http://193.147.87.202/ET2/filesuploaded/files_foto_persona/';
-		/** DNI que se pueden elegir en el formulario abierto (null si no se han cargado). @type {Set<string>|null} */
-		this.dnisDisponibles = null;
-		this.columnasamostrar = ['dni', 'nombre_persona', 'foto_persona'];
-		this.mostrarespecial = [...this.mostrarespecial, 'foto_persona'];
-	}
-
-	/* ------------------------------------------------------------------ */
-	/* Tabla                                                               */
-	/* ------------------------------------------------------------------ */
-
-	/**
-	 * La foto se muestra como enlace al fichero (la fecha ya la muestra AbstractEntidad como dd/mm/aaaa).
-	 * @param {string} columna Nombre de la columna
-	 * @param {*} valor Valor de la tupla
-	 * @returns {string} HTML a mostrar
-	 */
-	cambiarmostrarespecial(columna, valor) {
-		switch (columna) {
-			case 'foto_persona': {
-				if (!valor) {
-					return '';
-				}
-				const enlace = document.createElement('a');
-				enlace.href = this.rutaFotos + encodeURIComponent(valor);
-				enlace.target = '_blank';
-				enlace.textContent = valor;
-				return enlace.outerHTML;
-			}
-			default:
-				return super.cambiarmostrarespecial(columna, valor);
-		}
-	}
-
-	/* ------------------------------------------------------------------ */
-	/* Formularios                                                         */
-	/* ------------------------------------------------------------------ */
-
-	/**
-	 * Opciones del select de dni: los usuarios del back. En ADD se quitan los que ya son persona.
-	 * Guarda los DNI ofrecidos para la validación personalized_dni.
-	 * @param {string} atributo Nombre del atributo
-	 * @param {string|null} [accion=null] Acción del formulario (null = para la tabla)
-	 * @returns {Promise<Array<{valor:string, texto:string}>>} Opciones
-	 */
-	async opcionesForaneas(atributo, accion = null) {
-		const opciones = await super.opcionesForaneas(atributo, accion);
-		if (atributo !== 'dni' || accion !== 'ADD') {
-			return opciones;
-		}
-		this.dnisDisponibles = null;
-		const personas = await this.buscarRegistros(this.nombreentidad);
-		const ocupados = new Set(personas.map((p) => String(p.dni)));
-		const libres = opciones.filter((o) => !ocupados.has(o.valor));
-		this.dnisDisponibles = new Set(libres.map((o) => o.valor));
-		return libres;
-	}
 
 	/**
 	 * Añade al campo foto_persona un enlace al fichero actual (EDIT, DELETE, SHOWCURRENT).
@@ -88,7 +23,7 @@ class persona extends AbstractEntidad {
 		}
 		const enlace = document.createElement('a');
 		enlace.id = 'link_foto_persona';
-		enlace.href = this.rutaFotos + encodeURIComponent(fila.foto_persona);
+		enlace.href = this.rutaEnlace('foto_persona') + encodeURIComponent(fila.foto_persona);
 		enlace.target = '_blank';
 		enlace.className = 'text_ver_foto';
 		enlace.textContent = '📷';
@@ -100,17 +35,19 @@ class persona extends AbstractEntidad {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Validación personalized de `dni` (ADD): el DNI debe ser de un usuario que aún no es persona.
-	 * Si la lista no se ha cargado (p. ej. en los tests) no se puede comprobar y se da por buena.
+	 * Validación personalized de `dni` (ADD): el DNI debe ser uno de los que ofrece el select
+	 * (usuarios que aún no son persona). Si las opciones no se han cargado (p. ej. en los tests)
+	 * no se puede comprobar y se da por bueno.
 	 * @param {string} valor DNI elegido
 	 * @param {string} accion Acción
 	 * @returns {boolean} true si está disponible
 	 */
 	personalized_dni(valor, accion) {
-		if (this.dnisDisponibles === null) {
+		const opciones = this.opcionesFormulario.dni;
+		if (!opciones) {
 			return true;
 		}
-		return this.dnisDisponibles.has(String(valor));
+		return opciones.some((o) => o.valor === String(valor));
 	}
 
 	/**

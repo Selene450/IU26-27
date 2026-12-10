@@ -104,25 +104,26 @@
 	<!-- Formulario (modal) -->
 	<section id="Div_IU_form" class="div_IU_form oculto">
 		<div class="contenidoForm" id="contenidoForm">
+			<button type="button" class="cerrar_modal" data-titulo="text_cerrar" onclick="entidad.cerrarFormulario();">&times;</button>
 			<div class="class_titulo_form">
 				<span id="class_contenido_titulo_form"></span>
 			</div>
 			<div id="contenedor_IU_form"></div>
-			<img src="./iconos/BACK.png" class="icono text_icono_BACK" onclick="entidad.cerrarFormulario();" />
 		</div>
 	</section>
 
 	<!-- Resultado de los tests de la entidad (modal) -->
 	<section id="Div_IU_test" class="div_IU_form oculto">
 		<div class="contenidoForm" id="contenidoTest">
+			<button type="button" class="cerrar_modal" data-titulo="text_cerrar" onclick="new dom_fields().hide_element('Div_IU_test');">&times;</button>
 			<div id="IU_test_result"></div>
-			<img src="./iconos/BACK.png" class="icono text_icono_BACK" onclick="new dom_fields().hide_element('Div_IU_test');" />
 		</div>
 	</section>
 
 	<!-- Modal de errores -->
 	<div id="modal_action_overlay" class="oculto"></div>
 	<div id="error_action_modal" class="oculto">
+		<button type="button" class="cerrar_modal" data-titulo="text_cerrar" onclick="new dom_fields().cerrarModalError();">&times;</button>
 		<div id="error_action_msg"></div>
 		<button type="button" class="text_cerrar boton_texto" onclick="new dom_fields().cerrarModalError();"></button>
 	</div>

@@ -13,76 +13,6 @@ class dom extends dom_table {
 	}
 
 
-	
-	/**
-	 * 
-	 * Oculta el id y el label_id elementos de un formulario relacionado con un atributo
-	 * 
-	 * 
-	 * @param {String} id id del atributo (se ocultan id y label_id)
-	 * @returns {void}
-	 */
-	hide_element_form(id){
-		this.hide_element('label_'+id);
-		this.hide_element(id);
-	}
-
-
-	/**
-		coloca el contenido html en un contenedor visible inline 
-		@param {string} contenido html
-		@param {string} idcontenedor id del contenedor donde colocar el contenido
-		@returns {void}
-	*/
-	fillHtmlContent(contenido, idcontenedor){
-		document.getElementById(idcontenedor).innerHTML = contenido;
-		document.getElementById(idcontenedor).style.display = 'inline';
-	}
-	/**
-		coloca el contenido html en el div 
-		@param {string} formdata html
-		@param {string} idform id del div donde colocar el contenido
-		@returns {void}
-	*/
-	fillform(formdata, idform){
-		document.getElementById(idform).innerHTML = formdata;
-		document.getElementById(idform).style.display = 'block';
-	}
-
-	/**
-	 * se indica el id de un elemento, se pasa un atributo a modificar y el 
-	 * valor que quiere que tenga
-	 * 
-	 * @param {String} id id del elemento
-	 * @param {String} propiedad atributo HTML a modificar
-	 * @param {String} valor valor del atributo
-	 * @returns {void}
-	 */
-	assign_property_value(id, propiedad, valor){
-		document.getElementById(id).setAttribute(propiedad, valor);
-	}
-
-
-		
-	/**
-	 * vacia el contenido de un div
-	 * @param {string} iddiv id del un contenedor div
-	 * @returns {void}
-	 */
-	vaciarDiv(iddiv){
-		document.getElementById(iddiv).innerHTML = '';
-	}
-
-	/**
-	 * coloca el elemento en el contenedor con el div indicado
-	 * @param {object} elemento elemento DOM a colocar 
-	 * @param {string} divdestino id del contenedor donde se va colocar el elemento
-	 * @returns {void}
-	 */
-	colocarelemento(elemento, divdestino){
-		document.getElementById(divdestino).append(elemento);
-	}
-
 	/**
 	 * Muestra un elemento quitándole la clase `oculto` de IU.css.
 	 * @param {string} id Id del elemento
@@ -212,37 +142,6 @@ class dom extends dom_table {
 			document.querySelectorAll('.tabla-th-' + CSS.escape(columna) + ', .tabla-td-' + CSS.escape(columna)).forEach((celda) => {
 				celda.classList.toggle('oculto', ocultar);
 			});
-		}
-	}
-}
-
-	/**
- * if id and mode switch the state of display of html element(id) to 'none' or 'block'/'inline'
- * if 'on'/'off' force html element (id) to show or hide
- * 
- * 
- * @param {string} id  id of html element to show/hide
- * @param {string} mode 'block'/'inline'
- * @param {string} ponerestado 'on'/'off'
- * @returns {void}
- */
-
-	function switch_display_mode(id,mode, ponerestado=null){
-
-	if (ponerestado == 'on'){
-		document.getElementById(id).style.display = mode;
-	}
-	else{
-		if (ponerestado == 'off'){
-		document.getElementById(id).style.display = 'none';
-		}
-		else{ 
-			if (document.getElementById(id).style.display == 'none'){
-				document.getElementById(id).style.display = mode;
-			}
-			else{
-				document.getElementById(id).style.display = 'none';
-			}
 		}
 	}
 }

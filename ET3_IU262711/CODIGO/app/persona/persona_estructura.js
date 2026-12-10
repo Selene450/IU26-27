@@ -7,6 +7,9 @@ const estructura_persona = {
 
 	entity: 'persona',
 
+	// columnas visibles al cargar la tabla (el resto se pueden mostrar con el selector de columnas)
+	visible_columns: ['dni', 'nombre_persona', 'foto_persona'],
+
 	attributes: {
 
 		dni: {
@@ -21,8 +24,8 @@ const estructura_persona = {
 					SEARCH: true
 				},
 				type: 'string',
-				// opciones del select: dni de los usuarios (en ADD, solo los que aún no son persona)
-				foreign_key: { entity: 'usuario', attribute: 'dni', show: 'dni' }
+				// opciones del select: dni de los usuarios; unused: en ADD, solo los que aún no son persona
+				foreign_key: { entity: 'usuario', attribute: 'dni', show: 'dni', unused: true }
 			},
 			rules: {
 				validations: {
@@ -235,7 +238,9 @@ const estructura_persona = {
 			html: {
 				tag: 'input',
 				type: 'text',
-				component_visible_size: 20
+				component_visible_size: 20,
+				// en la tabla se muestra como enlace a esta ruta + nombre del fichero
+				link: 'http://193.147.87.202/ET2/filesuploaded/files_foto_persona/'
 			},
 			db: {
 				is_null: {

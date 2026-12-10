@@ -172,6 +172,68 @@ ${indice}
 			Las clases de entidad de <code>app/</code> extienden <code>AbstractEntidad</code>.</p>
 		</section>
 
+		<section class="api_grupo bordeado" id="api_directorios">
+			<h2>Estructura de directorios</h2>
+			<p>Los ficheros se agrupan según su responsabilidad: lo que es igual para cualquier entidad
+			(interfaz, validaciones, acceso al back, idioma) está separado de lo que es propio de cada entidad.
+			Así, añadir una entidad nueva no obliga a tocar nada fuera de su propio directorio.</p>
+			<pre>CODIGO/
+├── index.html                 página de la aplicación (único punto de entrada)
+├── API.html                   esta documentación
+├── Gestor_class.js            arranque: menú dinámico y carga de entidades
+├── ET3_Datos_IU262711.js      datos de los alumnos de la entrega
+├── Core/                      clases de uso general, independientes de las entidades
+│   ├── Dom_table_Class.js     ┐
+│   ├── Dom_Class.js           │ jerarquía de interfaz:
+│   ├── Dom_form_Class.js      │ dom_table → dom → dom_form → dom_fields
+│   ├── Dom_fields_Class.js    ┘
+│   ├── Validations_Class.js   validaciones estándar
+│   ├── ExternalAccess_class.js  peticiones al back
+│   └── Test_Entidad_Class.js  tests automáticos de una entidad
+├── Base/
+│   ├── AbstractEntidad_Class.js  clase base de todas las entidades
+│   └── css/IU.css             todo el aspecto visual
+├── locale/                    internacionalización
+│   ├── Idioma_Class.js
+│   ├── Textos_ES.js
+│   └── Textos_EN.js
+├── iconos/                    imágenes de los botones y banderas
+└── app/                       una carpeta por entidad
+    └── ENTIDAD/
+        ├── ENTIDAD_estructura.js  obligatorio
+        ├── ENTIDAD_tests.js       opcional
+        └── ENTIDAD_Class.js       opcional (solo métodos personalized_*)</pre>
+
+			<h3>Justificación</h3>
+			<ul>
+				<li><strong>Raíz</strong>: solo lo que arranca la aplicación (<code>index.html</code>, <code>Gestor_class.js</code>)
+				y los ficheros que pide la entrega (<code>ET3_Datos_IU262711.js</code>, <code>API.html</code>). Es lo primero que se
+				busca al abrir el proyecto.</li>
+				<li><strong><code>Core/</code></strong>: clases que no saben nada de ninguna entidad concreta. Trabajan con lo que
+				reciben (un id, una definición html, un valor, una regla), por lo que se pueden reutilizar en otro proyecto sin cambios.
+				Las cuatro clases de interfaz forman una cadena de herencia y cada una se ocupa de un nivel: tablas, elementos
+				sueltos y modales, formularios y campos.</li>
+				<li><strong><code>Base/</code></strong>: lo que une <code>Core</code> con las entidades. <code>AbstractEntidad</code>
+				lee una estructura y usa las clases de <code>Core</code> para crear la tabla, los formularios, las validaciones y los
+				tests; es la base de la que heredan las clases de <code>app/</code>. La hoja de estilos también está aquí porque es
+				común a toda la aplicación (y a esta página).</li>
+				<li><strong><code>locale/</code></strong>: los textos de cada idioma están separados del código. Añadir un idioma es
+				añadir un fichero <code>Textos_XX.js</code>, sin tocar ninguna clase.</li>
+				<li><strong><code>iconos/</code></strong>: recursos gráficos separados del código y del CSS.</li>
+				<li><strong><code>app/</code></strong>: una carpeta por entidad con un nombre fijo para cada fichero
+				(<code>ENTIDAD_estructura.js</code>, <code>ENTIDAD_tests.js</code>, <code>ENTIDAD_Class.js</code>). Gracias a esta
+				convención, el <code>Gestor</code> recorre <code>app/</code>, construye el menú y carga cada entidad sin que haya que
+				registrarla en ningún sitio: crear la carpeta con su estructura basta para que aparezca. La clase solo hace falta
+				cuando la entidad necesita métodos <code>personalized_*</code>; si no existe se usa <code>AbstractEntidad</code>.</li>
+			</ul>
+
+			<h3>Orden de carga</h3>
+			<p>La estructura también refleja las dependencias. <code>index.html</code> carga primero <code>Core/</code> (de la clase
+			padre a la hija), después <code>locale/</code>, luego <code>Base/</code> y <code>Test_Entidad_Class.js</code> (que usan
+			las anteriores) y por último el <code>Gestor</code>. Los ficheros de <code>app/</code> no aparecen en
+			<code>index.html</code>: el <code>Gestor</code> los carga cuando se elige la entidad en el menú.</p>
+		</section>
+
 		<section class="api_grupo bordeado" id="api_flujograma">
 			<h2>Flujograma de la aplicación</h2>
 			<svg viewBox="0 0 640 430" width="100%" role="img" aria-label="Flujograma de carga de entidades" font-family="sans-serif" font-size="13" text-anchor="middle">
@@ -209,24 +271,109 @@ ${indice}
 				<li><code>personalized_html_ATRIBUTO(html, accion)</code>: cambia la definición de un campo del formulario antes de crearlo.</li>
 				<li><code>personalized_form_ATRIBUTO(control, accion, fila)</code>: cambia un campo del formulario ya creado.</li>
 				<li><code>personalized_calendario_ATRIBUTO(calendario, accion)</code>: cambia el calendario de una fecha.</li>
-				<li><code>configurar()</code>: ajusta <code>columnasamostrar</code> y el array <code>mostrarespecial</code>; para esas columnas se llama a <code>cambiarmostrarespecial(columna, valor)</code>, que usa un <code>switch</code> (útil para claves foráneas).</li>
-				<li><code>crearTablaDatos(datos)</code>: cambia cómo se muestra la tabla (p. ej. entidades débiles en forma de matriz).</li>
+				<li><code>personalized_matriz()</code>: muestra la entidad (débil) como matriz de casillas con la configuración que devuelve.</li>
 			</ul>
+			<p>Cómo se muestran la tabla y la matriz se configura en la estructura o con <code>personalized_matriz()</code> (ver <a href="#api_tablas">Personalización de tablas y matrices</a>).</p>
 			<pre class="plantilla_clase">class persona extends AbstractEntidad {
-	configurar() {
-		this.mostrarespecial = [...this.mostrarespecial, 'rol'];
-	}
-	cambiarmostrarespecial(columna, valor) {
-		switch (columna) {
-			case 'rol': return valor + ' (rol)';
-			default: return super.cambiarmostrarespecial(columna, valor);
-		}
-	}
 	personalized_dni(valor, accion) {
-		return true; // o el código de error
+		return true; // false o un código de error propio
 	}
-	personalized_form_foto(control, accion, fila) {
+	personalized_form_foto_persona(control, accion, fila) {
 		// modificar el campo ya creado
+	}
+}</pre>
+		</section>
+
+		<section class="api_grupo bordeado" id="api_tablas">
+			<h2>Personalización de tablas y matrices</h2>
+			<p>Tras cada SEARCH, <code>AbstractEntidad.crearTablaDatos(datos)</code> decide cómo presentar los datos:
+			si la estructura tiene <code>matrix</code> crea una matriz de casillas (<code>crearMatriz</code>); si no, una tabla
+			(<code>dom_table.crearTabla</code>). Todo sale de la estructura de la entidad o de <code>personalized_matriz()</code>.</p>
+
+			<h3>Tabla de datos</h3>
+			<ul>
+				<li><strong>Columnas</strong>: todos los atributos salvo los de subida de fichero (<code>columnasTabla</code>).</li>
+				<li><strong>Columnas visibles al cargar</strong>: las de <code>visible_columns</code>; si no existe, todas
+				(<code>columnasVisiblesPorDefecto</code> → <code>this.columnasamostrar</code>). El usuario puede cambiarlas
+				con el selector de columnas (<code>dom.crearSeleccionablecolumnas</code> y <code>dom.mostrarocultarcolumnas</code>).</li>
+				<li><strong>Columnas especiales</strong> (<code>this.mostrarespecial</code>, calculado por
+				<code>columnasEspecialesPorDefecto</code>): su valor se transforma con <code>cambiarmostrarespecial(columna, valor)</code>:
+					<ul>
+						<li>clave foránea (<code>db.foreign_key</code>) → texto del registro relacionado (<code>show</code>);</li>
+						<li>fecha (<code>html.type: 'date'</code>) → <code>dd/mm/aaaa</code>;</li>
+						<li>enlace (<code>html.link: 'ruta/'</code>) → <code>&lt;a href="ruta/valor" target="_blank"&gt;</code>.</li>
+					</ul>
+				El resto de valores se escapan como texto (<code>escaparHTML</code>).</li>
+				<li><strong>Iconos de cada fila</strong>: EDIT, DELETE y SHOWCURRENT; EDIT solo si la acción tiene algún campo
+				editable (<code>accionDisponible</code>).</li>
+			</ul>
+			<pre class="plantilla_clase">const estructura_persona = {
+	entity: 'persona',
+	visible_columns: ['dni', 'nombre_persona', 'foto_persona'],
+	attributes: {
+		dni: {
+			html: { tag: 'select', options: [] },
+			db: { is_pk: true, foreign_key: { entity: 'usuario', attribute: 'dni', show: 'dni', unused: true } }
+		},
+		foto_persona: {
+			html: { tag: 'input', type: 'text', link: 'http://193.147.87.202/ET2/filesuploaded/files_foto_persona/' }
+		}
+		// ...
+	}
+};</pre>
+			<p><code>foreign_key.unused: true</code> afecta al formulario: en ADD el select solo ofrece los valores que
+			todavía no usa ninguna tupla de la entidad (<code>opcionesForaneas</code>).</p>
+
+			<h3>Matriz de una entidad débil</h3>
+			<p>Con <code>matrix</code> (o <code>personalized_matriz()</code>) la entidad se muestra como una matriz de casillas y solo ofrece SEARCH (el botón ADD
+			y los formularios de alta/edición desaparecen). Cada casilla es la tupla fila + columna: está marcada si existe;
+			marcarla hace ADD y desmarcarla DELETE (<code>cambiarRelacion</code>). Los filtros del SEARCH quitan filas y columnas.</p>
+			<ul>
+				<li><code>title</code>: clave de traducción de la cabecera de las filas.</li>
+				<li><code>rows</code> / <code>columns</code>: <code>{entity, attributes}</code>: las filas (o columnas) son los
+				registros de <code>entity</code>; de cada uno se toman <code>attributes</code> y su texto es el de las claves
+				foráneas de la entidad, unidos con « / » (<code>elementosMatriz</code>, <code>textoForanea</code>).</li>
+				<li><code>delete_dependents</code> (opcional): entidades cuyas tuplas con esos valores se borran antes de
+				desmarcar una casilla (<code>borrarDependientes</code>).</li>
+			</ul>
+			<pre class="plantilla_clase">// ejemplo: funcionalidad × acción; al desmarcar se borran antes los permisos que dependen de ella
+matrix: {
+	title: 'text_matriz_funcionalidad',
+	rows: { entity: 'funcionalidad', attributes: ['id_funcionalidad'] },
+	columns: { entity: 'accion', attributes: ['id_accion'] },
+	delete_dependents: ['rolaccionfuncionalidad']
+}
+
+// ejemplo: filas = parejas funcionalidad/acción, columnas = roles
+matrix: {
+	title: 'text_matriz_funcionalidad',
+	rows: { entity: 'funcionalidad_accion', attributes: ['id_funcionalidad', 'id_accion'] },
+	columns: { entity: 'rol', attributes: ['id_rol'] }
+}</pre>
+			<h3>Matriz desde la clase de la entidad: <code>personalized_matriz()</code></h3>
+			<p>En lugar de poner <code>matrix</code> en la estructura, la clase de la entidad puede definir
+			<code>personalized_matriz()</code> y devolver la misma configuración. <code>AbstractEntidad.configMatriz()</code>
+			usa primero ese método y, si no existe, <code>estructura.matrix</code>; la matriz la sigue creando
+			<code>crearMatriz</code> (con <code>elementosMatriz</code>, <code>existeTupla</code>, <code>cambiarRelacion</code> y
+			<code>borrarDependientes</code>), así que la clase no repite código. Es lo que hacen las entidades débiles de esta aplicación:</p>
+			<pre class="plantilla_clase">class funcionalidad_accion extends AbstractEntidad {
+	personalized_matriz() {
+		return {
+			title: 'text_matriz_funcionalidad',
+			rows: { entity: 'funcionalidad', attributes: ['id_funcionalidad'] },
+			columns: { entity: 'accion', attributes: ['id_accion'] },
+			delete_dependents: ['rolaccionfuncionalidad']
+		};
+	}
+}
+
+class rolaccionfuncionalidad extends AbstractEntidad {
+	personalized_matriz() {
+		return {
+			title: 'text_matriz_funcionalidad',
+			rows: { entity: 'funcionalidad_accion', attributes: ['id_funcionalidad', 'id_accion'] },
+			columns: { entity: 'rol', attributes: ['id_rol'] }
+		};
 	}
 }</pre>
 		</section>
