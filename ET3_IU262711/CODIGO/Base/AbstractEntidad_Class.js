@@ -279,6 +279,7 @@ class AbstractEntidad {
 
 	/**
 	 * Valor inicial de un campo del formulario a partir de la tupla.
+	 * Conserva los arrays para restaurar las selecciones múltiples.
 	 * @param {string} atributo Nombre del atributo
 	 * @param {Object|null} fila Tupla (null en ADD/SEARCH)
 	 * @param {string} modo Modo del campo
@@ -288,7 +289,7 @@ class AbstractEntidad {
 		if (!fila) {
 			return null;
 		}
-		const valor = this.valorClave(atributo, fila[atributo]);
+		const valor = Array.isArray(fila[atributo]) ? fila[atributo] : this.valorClave(atributo, fila[atributo]);
 		if (this.esFecha(atributo)) {
 			return this.fechaADDMMAAAA(valor);
 		}
