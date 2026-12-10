@@ -3,12 +3,10 @@
 	--pastel-rosa-fuerte: #F4B6C2;
 	--pastel-rosa-oscuro: #D98A9A;
 	--pastel-rosa-claro: #FFF0F3;
-	--pastel-lavanda: #E6E6FA;
-	--pastel-menta: #D4F0F0;
-	--pastel-durazno: #FFDAB9;
 	--texto: #5D4037;
 	--texto-claro: #8D6E63;
 	--blanco: #FFFFFF;
+	--fondo-modal: #FFF7F9; /* rosa casi blanco para formularios, tests y avisos */
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -22,7 +20,7 @@ h1, h2, h3, h4, h5, h6 {
 	text-align: center;
 	background: var(--pastel-rosa-fuerte);
 	color: var(--texto);
-	padding: 15px;
+	padding: 15px 60px; /* hueco a los lados para que el icono de la API no tape el título */
 	position: relative;
 }
 
@@ -53,24 +51,31 @@ h1, h2, h3, h4, h5, h6 {
 	white-space: nowrap;
 }
 
+/* Misma animación y cursor de mano para todos los iconos: se encogen un poco al pasar el ratón
+   (cabecera, ADD/SEARCH/TEST, iconos de las filas, botón de enviar, calendario y cruz de los modales) */
+.icono,
 .icono_fila,
 #iconos_cabecera img,
-#enlace_api img,
 #enlace_inicio img,
-.boton_calendario img {
+#submit_button img,
+.boton_calendario img,
+.cerrar_modal {
     transition: transform 0.15s ease-in-out;
+    cursor: pointer;
 }
+.icono:hover,
 .icono_fila:hover,
 #iconos_cabecera img:hover,
-#enlace_api img:hover,
 #enlace_inicio img:hover,
-.boton_calendario img:hover {
+#submit_button img:hover,
+.boton_calendario img:hover,
+.cerrar_modal:hover {
     transform: scale(0.85);
 }
 
 
 .contenidoForm {
-    background: var(--pastel-lavanda);
+    background: var(--fondo-modal);
     position: absolute;
     z-index: 20;
     border-radius: 8px;
@@ -93,12 +98,31 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 
-#tablaresultadostest {
-    table-layout: fixed;
-    width: 100%;
+/* modal de tests: la tabla ocupa todo el ancho (debajo del botón de cerrar, que flota) */
+#IU_test_result {
+	padding: 0 20px 20px;
 }
-#tablaresultadostest tbody tr th {
-    width: auto;
+#IU_test_result table {
+	clear: both;
+	width: 100%;
+	table-layout: auto;
+}
+/* palabras cortas (ADD, Correcto, Automática...) enteras; solo se parten
+   los identificadores largos: atributo, regla, valor, esperado y obtenido */
+#tabla_tests th,
+#tabla_tests td {
+	overflow-wrap: normal;
+	padding: 6px 8px;
+}
+#tabla_tests td:nth-child(3),
+#tabla_tests td:nth-child(5),
+#tabla_tests td:nth-child(6),
+#tabla_tests td:nth-child(7),
+#tabla_tests td:nth-child(8) {
+	overflow-wrap: anywhere;
+}
+#tabla_tests .test_incorrecto td {
+	background: #FFEBEE;
 }
 
 
@@ -130,7 +154,7 @@ h1, h2, h3, h4, h5, h6 {
 	z-index: 9999; 
 	border: 2px solid var(--pastel-rosa-oscuro);
 	border-radius: 10px; 
-	background-color: var(--pastel-lavanda);
+	background-color: var(--fondo-modal);
 	padding: 20px; 
 	top: 50%; 
 	left: 50%; 
@@ -157,11 +181,6 @@ h1, h2, h3, h4, h5, h6 {
 	line-height: 28px;
 	cursor: pointer;
 	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-	transition: all 0.2s;
-}
-.cerrar_modal:hover {
-	filter: brightness(0.9);
-	transform: scale(1.1);
 }
 #error_action_modal .cerrar_modal {
 	position: absolute;
@@ -194,8 +213,8 @@ h1, h2, h3, h4, h5, h6 {
 	right: 8px;
 }
 #enlace_api img {
-	width: 36px;
-	height: 36px;
+	width: 56px;
+	height: 56px;
 	display: block;
 }
 
@@ -247,8 +266,8 @@ h1, h2, h3, h4, h5, h6 {
 	display: inline-flex;
 }
 .icono_calendario {
-	width: 1.4em;
-	height: 1.4em;
+	width: 2em;
+	height: 2em;
 	display: block;
 }
 .selector_fecha {
@@ -332,8 +351,6 @@ table {
 	max-width: 100%;
 	table-layout: auto; /* Se adapta al contenido */
 	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-	border-radius: 6px;
-	overflow: hidden;
 	margin: 16px 0;
 }
 
@@ -341,8 +358,48 @@ th, td {
 	border: 1px solid var(--pastel-rosa-claro);
 	padding: 8px 12px;
 	font-size: 0.95rem;
-	word-wrap: break-word;
-	overflow-wrap: break-word;
+	/* corta palabras largas (nombres_de_atributo, emails...) para que la tabla quepa */
+	overflow-wrap: anywhere;
+	word-break: normal;
+}
+td img {
+	max-width: 100%;
+	height: auto;
+}
+
+/* si aun así una tabla no cabe, scroll dentro de su contenedor y no en toda la página */
+#IU_manage_table,
+#IU_test_result,
+#IU_info_alumnos,
+.contenidoForm {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+/* tablet y móvil: los modales ocupan casi toda la pantalla */
+@media (max-width: 900px) {
+	.contenidoForm {
+		width: calc(100% - 16px);
+		height: calc(100% - 16px);
+		margin: 8px;
+	}
+	#IU_test_result {
+		padding: 0 10px 10px;
+	}
+}
+
+@media (max-width: 700px) {
+	th, td {
+		padding: 4px 6px;
+		font-size: 0.85rem;
+	}
+	#tabla_tests {
+		min-width: 560px; /* por debajo, scroll horizontal dentro del modal en vez de letras sueltas */
+	}
+	.icono_fila {
+		width: 22px;
+		height: auto;
+	}
 }
 
 th {
@@ -393,14 +450,16 @@ footer.bordeado {
 	font-size: 15px;
 	line-height: 1.6;
 	color: var(--texto);
-	background: var(--pastel-rosa); 
+	background: var(--pastel-rosa);
+}
 
 
-@media (min-width: 900px) {
+/* índice a la izquierda, fijo al hacer scroll, con su propio scroll si no cabe */
+@media (min-width: 760px) {
 	.api_pagina {
 		display: grid;
-		grid-template-columns: 280px minmax(0, 1fr);
-		column-gap: 32px;
+		grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+		column-gap: 24px;
 		align-items: start;
 	}
 	.api_pagina #header_page,
@@ -413,6 +472,13 @@ footer.bordeado {
 		max-height: calc(100vh - 32px);
 		overflow-y: auto;
 		box-sizing: border-box;
+		margin-bottom: 0;
+		z-index: 1;
+	}
+	#api_contenido {
+		width: 100%;
+		margin: 0;
+		padding: 0;
 	}
 }
 
@@ -454,6 +520,7 @@ footer.bordeado {
 #api_indice a {
 	color: var(--pastel-rosa-oscuro);
 	text-decoration: none;
+	overflow-wrap: anywhere;
 }
 #api_indice a:hover {
 	text-decoration: underline;
@@ -461,7 +528,10 @@ footer.bordeado {
 
 
 #api_contenido {
+	box-sizing: border-box;
 	min-width: 0;
+	/* nombres de métodos largos se parten en vez de ensanchar la página (los pre no se ven afectados) */
+	overflow-wrap: anywhere;
 	max-width: 980px;
 	margin: 0 auto;
 	padding: 0 16px;
@@ -470,6 +540,7 @@ footer.bordeado {
 
 .api_grupo {
 	margin-bottom: 32px;
+	scroll-margin-top: 16px;
 }
 .api_grupo > h2 {
 	margin: 32px 0 12px;
@@ -573,9 +644,8 @@ footer.bordeado {
 
 
 .api_tabla {
-	display: block;
+	display: table;
 	max-width: 100%;
-	overflow-x: auto;
 	margin: 12px 0 16px;
 	border-collapse: collapse;
 	font-size: 0.94em;
@@ -587,7 +657,7 @@ footer.bordeado {
 	border: 1px solid var(--pastel-rosa-claro);
 	text-align: left;
 	vertical-align: top;
-	word-wrap: break-word;
+	overflow-wrap: anywhere;
 }
 .api_tabla th {
 	background: var(--pastel-rosa-fuerte);
@@ -625,5 +695,4 @@ footer.bordeado {
 	border-radius: 8px;
 	font-size: 0.9em;
 	color: var(--texto-claro);
-}
 }
