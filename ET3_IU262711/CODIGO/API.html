@@ -29,6 +29,7 @@
 					<li><a href="#api_intro">Cómo leer esta página</a></li>
 					<li><a href="#api_directorios">Estructura de directorios</a></li>
 					<li><a href="#api_flujograma">Flujograma de la aplicación</a></li>
+					<li><a href="#api_crear">Cómo crear una entidad</a></li>
 					<li><a href="#api_personalizar">Cómo hacer personalizable tu clase</a></li>
 					<li><a href="#api_tablas">Personalización de tablas y matrices</a></li>
 				</ul>
@@ -144,9 +145,9 @@
 
 		<section class="api_grupo bordeado" id="api_flujograma">
 			<h2>Flujograma de la aplicación</h2>
-			<svg viewBox="0 0 700 755" width="100%" role="img" aria-label="Flujograma de la aplicación: arranque, carga de una entidad y acciones del usuario" font-family="sans-serif" font-size="12" text-anchor="middle">
-				<defs><marker id="fl" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
-				<g fill="#eef" stroke="#333">
+			<svg viewBox="0 0 700 755" class="api_flujo" role="img" aria-label="Flujograma de la aplicación: arranque, carga de una entidad y acciones del usuario">
+				<defs><marker id="fl" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="api_fl_punta"/></marker></defs>
+				<g class="api_fl_cajas">
 					<rect x="140" y="5" width="420" height="36" rx="8"/>
 					<rect x="140" y="65" width="420" height="36" rx="8"/>
 					<rect x="140" y="125" width="420" height="36" rx="8"/>
@@ -166,7 +167,7 @@
 					<rect x="240" y="665" width="220" height="82" rx="8"/>
 					<rect x="470" y="665" width="220" height="82" rx="8"/>
 				</g>
-				<g fill="#333" stroke="none">
+				<g class="api_fl_textos">
 					<text x="350" y="27">window.onload: idioma.aplicar() y new Gestor()</text>
 					<text x="350" y="87">Gestor: tabla de alumnos (ET3_Datos_IU262711.js)</text>
 					<text x="350" y="147">Recorre ./app/ con el listado de Live Server y crea el menú</text>
@@ -185,14 +186,14 @@
 					<text x="120" y="686">Formulario: ADD, SEARCH,</text><text x="120" y="702">EDIT, DELETE, SHOWCURRENT</text><text x="120" y="718">valida cada campo → back</text><text x="120" y="734">→ nueva SEARCH</text>
 					<text x="350" y="686">Matriz: marcar / desmarcar</text><text x="350" y="702">→ ADD / DELETE en el back</text><text x="350" y="718">(al desmarcar, antes borra</text><text x="350" y="734">las tuplas dependientes)</text>
 					<text x="580" y="686">TEST: carga ENTIDAD_tests.js</text><text x="580" y="702">pruebas automáticas</text><text x="580" y="718">+ pruebas del fichero</text><text x="580" y="734">→ resultados en el modal</text>
-					<text x="512" y="270" font-style="italic" fill="#555">no</text>
-					<text x="362" y="322" font-style="italic" fill="#555">sí</text>
-					<text x="205" y="358" font-style="italic" fill="#555">sí</text>
-					<text x="495" y="358" font-style="italic" fill="#555">no</text>
-					<text x="201" y="528" font-style="italic" fill="#555">no</text>
-					<text x="499" y="528" font-style="italic" fill="#555">sí</text>
+					<text x="512" y="270" class="api_fl_etiqueta">no</text>
+					<text x="362" y="322" class="api_fl_etiqueta">sí</text>
+					<text x="205" y="358" class="api_fl_etiqueta">sí</text>
+					<text x="495" y="358" class="api_fl_etiqueta">no</text>
+					<text x="201" y="528" class="api_fl_etiqueta">no</text>
+					<text x="499" y="528" class="api_fl_etiqueta">sí</text>
 				</g>
-				<g stroke="#333" fill="none" marker-end="url(#fl)">
+				<g class="api_fl_flechas">
 					<path d="M350,41 V63"/>
 					<path d="M350,101 V123"/>
 					<path d="M350,161 V183"/>
@@ -212,11 +213,141 @@
 					<path d="M350,631 V663"/>
 					<path d="M350,631 V648 H580 V663"/>
 				</g>
-				<path d="M490,450 H508" stroke="#333" stroke-dasharray="4 3" fill="none" marker-end="url(#fl)"/>
+				<path d="M490,450 H508" class="api_fl_flechas api_fl_aviso"/>
 			</svg>
 			<p>Los tests no se cargan al elegir la entidad: <code>ENTIDAD_tests.js</code> lo carga <code>Test_entidad</code> al pulsar TEST.
 			Las cajas con borde discontinuo son avisos en el modal de error: el modal de estructura detiene la carga; el de
 			<code>personalized_*</code> solo avisa (la entidad se muestra igualmente).</p>
+		</section>
+
+		<section class="api_grupo bordeado" id="api_crear">
+			<h2>Cómo crear una entidad</h2>
+			<p>Basta con crear una carpeta en <code>app/</code> con el nombre de la entidad y, dentro, sus ficheros con nombre fijo.
+			No hay que tocar <code>index.html</code>, el <code>Gestor</code> ni ninguna otra clase: al recargar la página la entidad
+			aparece en el menú.</p>
+			<ol>
+				<li><code>app/ENTIDAD/ENTIDAD_estructura.js</code> (obligatorio): atributos, datos de la BD y validaciones.</li>
+				<li><code>app/ENTIDAD/ENTIDAD_tests.js</code> (opcional): tests propios, además de los automáticos.</li>
+				<li><code>app/ENTIDAD/ENTIDAD_Class.js</code> (opcional): solo si la estructura usa reglas <code>personalized</code> o
+				hay que cambiar algún campo (ver <a href="#api_personalizar">Cómo hacer personalizable tu clase</a>). Si la estructura
+				pide un método <code>personalized_*</code> que no existe, al abrir la entidad sale un aviso con la plantilla de la clase.</li>
+			</ol>
+			<p>El nombre del directorio es el nombre de la entidad y el del controlador del back. Los nombres de entidades y atributos
+			no se traducen: se muestran tal cual.</p>
+
+			<h3>1. Fichero de estructura</h3>
+			<p>Declara una variable <code>estructura_ENTIDAD</code> (el Gestor también acepta <code>ENTIDAD_estructura</code> o
+			<code>estructura</code>) con esta forma:</p>
+			<pre class="plantilla_clase">const estructura_curso = {
+	entity: 'curso',
+	visible_columns: ['nombre_curso', 'inicio_curso'],   // opcional
+	attributes: {
+		id_curso: {
+			html: { tag: 'input', type: 'text', component_visible_size: 11 },
+			db: { is_pk: true, is_autoincrement: true, is_null: { ADD: true, SEARCH: true }, type: 'int' },
+			rules: { validations: {
+				SEARCH: { max_size: [11, 'id_curso_max_size_KO'], exp_reg: ['^[0-9]*$', 'id_curso_format_KO'] }
+			} }
+		},
+		nombre_curso: {
+			html: { tag: 'input', type: 'text', component_visible_size: 40 },
+			db: { is_null: { SEARCH: true }, type: 'string' },
+			rules: { validations: {
+				ADD:    { min_size: [3, 'nombre_curso_min_size_KO'], max_size: [40, 'nombre_curso_max_size_KO'] },
+				EDIT:   { min_size: [3, 'nombre_curso_min_size_KO'], max_size: [40, 'nombre_curso_max_size_KO'] },
+				SEARCH: { max_size: [40, 'nombre_curso_max_size_KO'] }
+			} }
+		},
+		inicio_curso: {
+			html: { tag: 'input', type: 'date' },
+			db: { is_null: { SEARCH: true }, type: 'date' },
+			rules: { validations: { ADD: { exp_reg: ['^[0-9]{2}/[0-9]{2}/[0-9]{4}$', 'inicio_curso_format_KO'] } } }
+		},
+		id_rol: {
+			html: { tag: 'select', options: [] },
+			db: { is_null: { SEARCH: true }, type: 'int', foreign_key: { entity: 'rol', attribute: 'id_rol', show: 'rol_name' } },
+			rules: { validations: { ADD: { min_size: [1, 'id_rol_min_size_KO'] } } }
+		}
+	}
+};</pre>
+
+			<h4><code>html</code>: cómo es el campo del formulario</h4>
+			<table class="api_tabla">
+				<thead><tr><th>Propiedad</th><th>Valores</th></tr></thead>
+				<tbody>
+					<tr><td><code>tag</code></td><td><code>'input'</code>, <code>'select'</code>, <code>'textarea'</code>, <code>'radio'</code> o <code>'checkbox'</code></td></tr>
+					<tr><td><code>type</code></td><td>Solo con <code>input</code>: <code>text</code>, <code>password</code>, <code>number</code>, <code>email</code>, <code>file</code>, <code>date</code>… Con <code>date</code> el campo es de texto <code>dd/mm/aaaa</code> con el botón del calendario.</td></tr>
+					<tr><td><code>component_visible_size</code></td><td>Ancho del campo en caracteres.</td></tr>
+					<tr><td><code>options</code></td><td>Opciones fijas de <code>select</code>, <code>radio</code> o <code>checkbox</code>: <code>['a', 'b']</code>, <code>[{value, text}]</code> o <code>{valor: texto}</code>. Con <code>foreign_key</code> se deja <code>[]</code>: se rellenan con los registros del back.</td></tr>
+					<tr><td><code>multiple</code></td><td><code>true</code> para un <code>select</code> múltiple o un <code>input file</code> de varios ficheros.</td></tr>
+					<tr><td><code>rows</code>, <code>cols</code></td><td>Tamaño de un <code>textarea</code>.</td></tr>
+					<tr><td><code>accept</code></td><td>Tipos de fichero que ofrece el selector de un <code>input file</code>.</td></tr>
+					<tr><td><code>calendario</code></td><td>Solo fechas: <code>{min, max}</code> con <code>'hoy'</code>, <code>'aaaa-mm-dd'</code> o <code>'dd/mm/aaaa'</code>.</td></tr>
+					<tr><td><code>link</code></td><td>En la tabla el valor se muestra como enlace a esta ruta + valor.</td></tr>
+				</tbody>
+			</table>
+
+			<h4><code>db</code>: datos de la base de datos</h4>
+			<table class="api_tabla">
+				<thead><tr><th>Propiedad</th><th>Significado</th></tr></thead>
+				<tbody>
+					<tr><td><code>is_pk</code></td><td>Clave primaria: en EDIT es de solo lectura.</td></tr>
+					<tr><td><code>is_autoincrement</code></td><td>No se pide en ADD.</td></tr>
+					<tr><td><code>is_null: {ACCION: true}</code></td><td>En esa acción el campo puede ir vacío (vacío = correcto, no se valida).</td></tr>
+					<tr><td><code>type</code></td><td>Tipo en la BD (<code>int</code>, <code>string</code>, <code>date</code>…); informativo.</td></tr>
+					<tr><td><code>foreign_key: {entity, attribute, show, unused}</code></td><td>Clave foránea: el campo es un select con los registros de <code>entity</code>; guarda <code>attribute</code> y muestra <code>show</code>. Con <code>unused: true</code>, en ADD solo ofrece los valores que esta entidad aún no usa.</td></tr>
+				</tbody>
+			</table>
+			<p>Qué campos aparecen en cada formulario se deduce de lo anterior y de las validaciones: en ADD se ocultan los
+			autoincrementales y los atributos que solo se validan en otras acciones; en EDIT la clave es de solo lectura; DELETE y
+			SHOWCURRENT son de solo lectura; los <code>input file</code> no aparecen en SEARCH, DELETE ni SHOWCURRENT.</p>
+
+			<h4><code>rules.validations</code>: validaciones por acción</h4>
+			<p>Para cada acción (<code>ADD</code>, <code>EDIT</code>, <code>SEARCH</code>) un objeto <code>{regla: [parámetro, código_de_error]}</code>.
+			El último elemento del array es siempre el código de error que se muestra si la regla no se cumple.</p>
+			<table class="api_tabla api_reglas">
+				<thead><tr><th>Regla</th><th>Parámetro</th><th>Comprueba</th></tr></thead>
+				<tbody>
+					<tr><td><code>min_size</code></td><td>número</td><td>Longitud mínima (con <code>1</code>, campo obligatorio; también en selects).</td></tr>
+					<tr><td><code>max_size</code></td><td>número</td><td>Longitud máxima.</td></tr>
+					<tr><td><code>exp_reg</code> (o <code>format</code>)</td><td>expresión regular</td><td>Que el valor cumpla la expresión.</td></tr>
+					<tr><td><code>exist_file</code></td><td><code>true</code></td><td>Que se haya elegido un fichero.</td></tr>
+					<tr><td><code>max_size_file</code></td><td>bytes</td><td>Tamaño máximo del fichero.</td></tr>
+					<tr><td><code>type_file</code></td><td>tipo MIME (o lista)</td><td>Tipo del fichero.</td></tr>
+					<tr><td><code>format_name_file</code></td><td>expresión regular</td><td>Nombre del fichero.</td></tr>
+					<tr><td><code>personalized</code></td><td><code>true</code></td><td>Llama a <code>personalized_ATRIBUTO(valor, accion)</code> de la clase: <code>true</code> si es correcto, <code>false</code> para usar este código o un código propio.</td></tr>
+				</tbody>
+			</table>
+			<p>Las reglas de fichero también admiten la forma <code>[{max_size_file: n}, {type_file: t}, {format_name_file: r}, código]</code>
+			(cada regla toma el parámetro con su nombre). Las reglas se comprueban siempre en el orden de la tabla y se para en la
+			primera que falla; <code>personalized</code> va al final, salvo que sea la primera regla de la acción en la estructura.</p>
+			<p>Los códigos de error no se traducen: se muestran con el sufijo del idioma, <code>código-ES</code> o <code>código-EN</code>
+			(p. ej. <code>nombre_curso_min_size_KO-ES</code>).</p>
+
+			<h3>2. Fichero de tests</h3>
+			<p>Al pulsar TEST se generan pruebas automáticas de cada regla estándar de la estructura y se añaden las del fichero
+			<code>ENTIDAD_tests.js</code>, que declara dos variables:</p>
+			<pre class="plantilla_clase">// definiciones: [entidad, campo, tipo de campo, id, descripción, regla, acción, código esperado o true, mensaje]
+var curso_def_tests = [
+	['curso', 'nombre_curso', 'input', 1, 'nombre_curso demasiado corto (ADD)', 'min_size', 'ADD', 'nombre_curso_min_size_KO', 'Mínimo 3 caracteres'],
+	['curso', 'nombre_curso', 'input', 2, 'nombre_curso correcto (ADD)', 'valid', 'ADD', true, 'Correcto']
+];
+
+// pruebas: [entidad, campo, id de la definición, número de prueba, acción, {campo: valor}, resultado esperado]
+var curso_pruebas = [
+	['curso', 'nombre_curso', 1, 1, 'ADD', { nombre_curso: 'ab' }, 'nombre_curso_min_size_KO'],
+	['curso', 'nombre_curso', 2, 2, 'ADD', { nombre_curso: 'Interfaces de Usuario' }, true]
+];</pre>
+			<p>Cada prueba busca su definición por el id (tercera columna) y valida el valor con las reglas de la estructura;
+			es correcta si el resultado coincide con el esperado (<code>true</code> o el código de error, también los códigos propios
+			que devuelva un método <code>personalized_*</code>). Las fechas se escriben como <code>dd/mm/aaaa</code>.</p>
+
+			<h3>3. Comprobar</h3>
+			<ol>
+				<li>Recarga la página (con Live Server): la entidad sale en el menú.</li>
+				<li>Ábrela: si falta algún método <code>personalized_*</code>, el aviso muestra la plantilla de la clase.</li>
+				<li>Prueba los formularios ADD y SEARCH y pulsa TEST: la tabla de resultados no debe tener pruebas incorrectas.</li>
+			</ol>
 		</section>
 
 		<section class="api_grupo bordeado" id="api_personalizar">
@@ -513,7 +644,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#AbstractEntidad_opcionesForaneas"><code>opcionesForaneas</code></a></td><td>Opciones de un atributo de clave foránea.</td></tr>
 <tr><td><a href="#AbstractEntidad_cargarForaneas"><code>cargarForaneas</code></a></td><td>Carga los valores de todas las claves foráneas (para mostrar nombres en la tabla).</td></tr>
 <tr><td><a href="#AbstractEntidad_opcionesEstaticas"><code>opcionesEstaticas</code></a></td><td>Opciones estáticas de la estructura (html.options).</td></tr>
-<tr><td><a href="#AbstractEntidad_createForm"><code>createForm</code></a></td><td>Crea el formulario de una acción a partir de la estructura y lo muestra.</td></tr>
+<tr><td><a href="#AbstractEntidad_CreateForm"><code>CreateForm</code></a></td><td>Crea el formulario de una acción a partir de la estructura y lo muestra.</td></tr>
 <tr><td><a href="#AbstractEntidad_construirFormulario"><code>construirFormulario</code></a></td><td>Construye (sin pedir nada al back) el formulario de una acción.</td></tr>
 <tr><td><a href="#AbstractEntidad_htmlCampo"><code>htmlCampo</code></a></td><td>Definición html con la que se crea el campo en una acción (punto de personalización).</td></tr>
 <tr><td><a href="#AbstractEntidad_funcionCalendario"><code>funcionCalendario</code></a></td><td>Si la clase de entidad tiene el método personalized_calendario_ATRIBUTO(calendario, accion), devuelve la función que lo llama al abrir el calendario de esa fecha; si no, null.</td></tr>
@@ -932,8 +1063,8 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Array&lt;{valor:string, texto:string}&gt;</code> Opciones normalizadas</p>
 </article>
-<article class="api_metodo" id="AbstractEntidad_createForm">
-<h4><code>async <span class="api_nombre">createForm</span>(accion, fila = null)</code></h4>
+<article class="api_metodo" id="AbstractEntidad_CreateForm">
+<h4><code>async <span class="api_nombre">CreateForm</span>(accion, fila = null)</code></h4>
 <p>Crea el formulario de una acción a partir de la estructura y lo muestra. Carga antes las opciones de las claves foráneas.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
@@ -1173,7 +1304,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="dom_mostrar_error_campo">
 <h4><code><span class="api_nombre">mostrar_error_campo</span>(atributo, codigo)</code></h4>
-<p>Marca un campo con error: contorno rojo (clase campo_KO, también en input file) y código de error. La zona de error tiene altura fija en IU.css para que el formulario no se mueva al aparecer el mensaje. El texto del código lo pone Idioma (codigo_ES / codigo_EN).</p>
+<p>Marca un campo con error: contorno rojo (clase campo_KO, también en input file) y código de error. La zona de error tiene altura fija en IU.css para que el formulario no se mueva al aparecer el mensaje. El texto del código lo pone Idioma (codigo-ES / codigo-EN).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -1196,7 +1327,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="dom_abrirModalError">
 <h4><code><span class="api_nombre">abrirModalError</span>(codigo, detalles = [], extra = null)</code></h4>
-<p>Abre el modal de error. El código se muestra como codigo_ES / codigo_EN. Opcionalmente añade una lista de detalles (p. ej. métodos que faltan) y un nodo extra (p. ej. un botón).</p>
+<p>Abre el modal de error. El código se muestra como codigo-ES / codigo-EN. Opcionalmente añade una lista de detalles (p. ej. métodos que faltan) y un nodo extra (p. ej. un botón).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>

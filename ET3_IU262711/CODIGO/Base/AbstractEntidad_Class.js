@@ -514,7 +514,7 @@ class AbstractEntidad {
 		});
 		const acciones = ['EDIT', 'DELETE', 'SHOWCURRENT']
 			.filter((accion) => this.accionDisponible(accion) || accion !== 'EDIT')
-			.map((accion) => ({ accion, manejador: (tupla) => this.createForm(accion, tupla) }));
+			.map((accion) => ({ accion, manejador: (tupla) => this.CreateForm(accion, tupla) }));
 
 		this.dom.crearTabla('IU_manage_table', columnas, filas, datos, acciones);
 		this.dom.crearSeleccionablecolumnas(this.columnasamostrar, columnas, (seleccion) => {
@@ -731,7 +731,7 @@ class AbstractEntidad {
 	 * @param {Object|null} [fila=null] Tupla (EDIT, DELETE, SHOWCURRENT)
 	 * @returns {Promise<void>}
 	 */
-	async createForm(accion, fila = null) {
+	async CreateForm(accion, fila = null) {
 		this.opcionesFormulario = {};
 		for (const atributo of this.nombresAtributos()) {
 			if (this.claveForanea(atributo) && this.modoCampo(atributo, accion) === 'editable') {
