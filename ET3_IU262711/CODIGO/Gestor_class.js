@@ -80,6 +80,28 @@ class Gestor {
 	 * @throws {Error} Si el servidor no devuelve el listado
 	 */
 	async listarDirectorio(ruta) {
+		try {
+			const listado = await this.listarDirectorioHtml(ruta);
+			if (listado.directorios.length + listado.ficheros.length > 0) {
+				return listado;
+			}
+		} catch (error) {
+			console.warn('Listado HTML no disponible en ' + ruta + ': ' + error.message);
+		}
+		// Servidor sin listado de directorios: se usa el script PHP auxiliar
+		const respuesta = await fetch('./listar_directorio.php?ruta=' + encodeURIComponent(ruta), { cache: 'no-store' });
+		if (!respuesta.ok) {
+			throw new Error('HTTP ' + respuesta.status);
+		}
+		return await respuesta.json();
+	}
+
+	/**
+	 * Interpreta el listado HTML de directorio que genera el servidor web.
+	 * @param {string} ruta Ruta del directorio (acabada en /)
+	 * @returns {Promise<{directorios:string[], ficheros:string[]}>} Contenido del directorio
+	 */
+	async listarDirectorioHtml(ruta) {
 		const respuesta = await fetch(ruta, { cache: 'no-store' });
 		if (!respuesta.ok) {
 			throw new Error('HTTP ' + respuesta.status);
@@ -127,12 +149,7 @@ class Gestor {
 
 		for (const directorio of raiz.directorios) {
 			const ruta = this.rutaApp + directorio + '/';
-			let ficheros;
-			try {
-				ficheros = (await this.listarDirectorio(ruta)).ficheros;
-			} catch (error) {
-				continue;
-			}
+			const ficheros = (await this.listarDirectorio(ruta)).ficheros;
 			if (ficheros.includes(directorio + '_estructura.js')) {
 				this.entidades.set(directorio, {
 					estructura: ruta + directorio + '_estructura.js',
@@ -153,6 +170,7 @@ class Gestor {
 				});
 			}
 		}
+
 	}
 
 	/**
@@ -165,16 +183,27 @@ class Gestor {
 		try {
 			await this.descubrirEntidades();
 		} catch (error) {
-			console.error('No se pudo leer ' + this.rutaApp + ': ' + error.message);
+			console.error('No se pudo descubrir entidades en ' + this.rutaApp + ': ' + error.message);
 			const aviso = document.createElement('li');
 			aviso.className = 'text_error_directorio_app aviso';
 			menu.append(aviso);
-			setLang();
+			idioma.aplicar();
 			return;
 		}
 
+		this.mostrarMenuEntidades();
+	}
+
+	/**
+	 * Dibuja las opciones del menú para las entidades descubiertas.
+	 * @returns {void}
+	 */
+	mostrarMenuEntidades() {
+		const menu = document.getElementById('menu_entidades');
+		menu.innerHTML = '';
 		const nombres = [...this.entidades.keys()].sort();
 		for (const nombre of nombres) {
+			idioma.registrarEntidad(nombre);
 			const li = document.createElement('li');
 			const enlace = document.createElement('a');
 			enlace.href = '#' + nombre;
@@ -188,7 +217,7 @@ class Gestor {
 			li.append(enlace);
 			menu.append(li);
 		}
-		setLang();
+		idioma.aplicar();
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -298,11 +327,11 @@ class Gestor {
 
 		document.querySelectorAll('#menu_entidades a').forEach((a) => a.classList.toggle('activo', a.id === 'menu_' + nombre));
 		document.getElementById('text_title_page').className = 'text_titulo_page_' + nombre;
-		dom.ocultar('IU_test_result');
-		dom.mostrar('IU_manage_entity');
-		dom.ocultar('Div_IU_form');
+		dom.hide_element('Div_IU_test');
+		dom.show_element('IU_manage_entity');
+		dom.hide_element('Div_IU_form');
 		document.getElementById('botonADD').classList.toggle('oculto', !entidad.accionDisponible('ADD'));
-		setLang();
+		idioma.aplicar();
 
 		const faltan = entidad.metodosPersonalizadosNecesarios();
 		await entidad.SEARCH();
@@ -312,8 +341,8 @@ class Gestor {
 	}
 
 	/**
-	 * Avisa de que la estructura usa validaciones personalized sin los métodos necesarios
-	 * y deja en la consola una plantilla de la clase para rellenar.
+	 * Avisa en el modal de error de que la estructura usa validaciones personalized cuyos
+	 * métodos no existen en la clase de la entidad, y ofrece una plantilla de la clase para rellenar.
 	 * @param {string} nombre Nombre de la entidad
 	 * @param {Object} estructura Estructura de la entidad
 	 * @param {string[]} faltan Métodos personalized_ATRIBUTO que faltan
@@ -321,12 +350,17 @@ class Gestor {
 	 */
 	avisarPersonalizacion(nombre, estructura, faltan) {
 		const metodos = faltan.map((metodo) =>
-			'\t/**\n\t * @param {*} valor Valor del campo (o ficheros)\n\t * @param {string} accion Acción\n' +
-			'\t * @returns {true|false|string} true si es correcto; false o un código de error si no\n\t */\n' +
+			'\t/**\n' +
+			'\t * @param {*} valor Valor del campo (o ficheros)\n' +
+			'\t * @param {string} accion Acción\n' +
+			'\t * @returns {true|false|string} true si es correcto; false o un código de error si no\n' +
+			'\t */\n' +
 			'\t' + metodo + '(valor, accion) {\n\t\treturn true;\n\t}\n').join('\n');
-		console.warn('La entidad ' + nombre + ' necesita los métodos: ' + faltan.join(', ') +
-			'\nPlantilla para app/' + nombre + '/' + nombre + '_Class.js:\n\n' +
-			'class ' + nombre + ' extends AbstractEntidad {\n\n' + metodos + '}\n');
-		new dom_fields().abrirModalError('text_error_personalizadas', [nombre, faltan.join(', ')]);
+		const plantilla = document.createElement('pre');
+		plantilla.className = 'plantilla_clase';
+		plantilla.textContent = '// app/' + nombre + '/' + nombre + '_Class.js\n' +
+			'class ' + nombre + ' extends AbstractEntidad {\n\n' + metodos + '}\n';
+		new dom_fields().abrirModalError('text_error_personalizadas', faltan, plantilla);
 	}
+
 }

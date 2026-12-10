@@ -4,7 +4,7 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>ET3 - Interfaces de Usuario - IU262711</title>
+	<title>ET3</title>
 
 	<!-- css: todas las reglas de estilo están en IU.css -->
 	<link rel="stylesheet" type="text/css" href="./Base/css/IU.css" />
@@ -23,7 +23,7 @@
 	<!-- clase de gestión de idiomas y textos de interfaz -->
 	<script src="./locale/Textos_ES.js"></script>
 	<script src="./locale/Textos_EN.js"></script>
-	<script src="./locale/idioma.js"></script>
+	<script src="./locale/Idioma_Class.js"></script>
 
 	<!-- Base: clase de tablas/formularios,
 	     clase abstracta de entidad y tests -->
@@ -48,7 +48,7 @@
 		 * @returns {void}
 		 */
 		window.onload = function () {
-			setLang();
+			idioma.aplicar();
 			gestor = new Gestor();
 		};
 	</script>
@@ -57,10 +57,10 @@
 <body>
 
 	<header id="header_page" class="bordeado">
-		<h1 class="text_titulo_app"></h1>
+		<h1 class="text_titulo_app">ET3 - Interfaces de Usuario - IU262711</h1>
 		<div id="iconos_cabecera">
-			<img src="./iconos/Spain.png" class="icono text_icono_ES" onclick="setLang('ES');" />
-			<img src="./iconos/United-Kingdom.png" class="icono text_icono_EN" onclick="setLang('EN');" />
+			<img src="./iconos/Spain.png" class="icono text_icono_ES" onclick="idioma.aplicar('ES');" />
+			<img src="./iconos/United-Kingdom.png" class="icono text_icono_EN" onclick="idioma.aplicar('EN');" />
 			<a href="./API.html" id="enlace_api"><img src="./iconos/API.png" class="icono text_icono_api" /></a>
 		</div>
 	</header>
@@ -68,7 +68,7 @@
 	<nav id="menu" class="bordeado">
 		<button type="button" id="boton_menu" class="text_titulo_menu boton_texto"
 			onclick="document.getElementById('div-menu').classList.toggle('oculto');"></button>
-		<!-- El menú lo genera el Gestor recorriendo los directorios de ./app/ -->
+		<!-- El Gestor descubre las estructuras leyendo el listado de ./app/ que ofrece el servidor web. -->
 		<div id="div-menu">
 			<ul id="menu_entidades"></ul>
 		</div>
@@ -98,26 +98,32 @@
 			</section>
 
 			<section id="IU_manage_table"></section>
-
-			<!-- Resultado de los tests de la entidad -->
-			<section id="IU_test_result" class="oculto bordeado"></section>
 		</section>
 	</main>
 
 	<!-- Formulario (modal) -->
 	<section id="Div_IU_form" class="div_IU_form oculto">
 		<div class="contenidoForm" id="contenidoForm">
+			<button type="button" class="cerrar_modal" data-titulo="text_cerrar" onclick="entidad.cerrarFormulario();">&times;</button>
 			<div class="class_titulo_form">
 				<span id="class_contenido_titulo_form"></span>
 			</div>
 			<div id="contenedor_IU_form"></div>
-			<img src="./iconos/BACK.png" class="icono text_icono_BACK" onclick="entidad.cerrarFormulario();" />
+		</div>
+	</section>
+
+	<!-- Resultado de los tests de la entidad (modal) -->
+	<section id="Div_IU_test" class="div_IU_form oculto">
+		<div class="contenidoForm" id="contenidoTest">
+			<button type="button" class="cerrar_modal" data-titulo="text_cerrar" onclick="new dom_fields().hide_element('Div_IU_test');">&times;</button>
+			<div id="IU_test_result"></div>
 		</div>
 	</section>
 
 	<!-- Modal de errores -->
 	<div id="modal_action_overlay" class="oculto"></div>
 	<div id="error_action_modal" class="oculto">
+		<button type="button" class="cerrar_modal" data-titulo="text_cerrar" onclick="new dom_fields().cerrarModalError();">&times;</button>
 		<div id="error_action_msg"></div>
 		<button type="button" class="text_cerrar boton_texto" onclick="new dom_fields().cerrarModalError();"></button>
 	</div>

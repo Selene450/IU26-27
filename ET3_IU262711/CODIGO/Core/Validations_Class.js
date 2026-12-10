@@ -1,206 +1,144 @@
-class Validations{
-
-	constructor(){
-		
-	}
-	
-	//min_size()
-	//@param id Id objeto dom
-	//@param minsize tamaño minimo a validar
-	
-	min_size(id, minsize){
-		let elemento = document.getElementById(id);
-		switch (elemento.tagName){
-			case 'INPUT':
-				switch (elemento.type){
-					case 'number':
-					case 'email':
-					case 'text':
-						let valorelemento = elemento.value;
-						if (valorelemento.length<minsize){
-							return false;
-						}
-						else{
-							return true;
-						}
-						break;
-					case 'file':
-						break;
-					default:
-						break;
-				
-				}
-				break;
-			case 'SELECT':
-				break;
-			default:
-				break;
-		}
-
-	}
-
-	//max_size()
-	//@param id Id objeto dom
-	//@param minsize tamaño maximo a validar
-	
-	max_size(id, maxsize){
-		let elemento = document.getElementById(id);
-		switch (elemento.tagName){
-			case 'INPUT':
-				switch (elemento.type){
-					case 'number':
-					case 'email':
-					case 'text':
-						let valorelemento = elemento.value;
-						if (valorelemento.length>maxsize){
-							return false;
-						}
-						else{
-							return true;
-						}
-						break;
-					case 'file':
-						break;
-					default:
-						break;
-				
-				}
-				break;
-			case 'SELECT':
-				break;
-			default:
-				break;
-		}
-
-	}
+/**
+ * Clase de validaciones generales.
+ *
+ * Las validaciones trabajan sobre el valor (o la lista de ficheros) y no sobre el id de un
+ * elemento del DOM. Así sirven igual para cualquier tipo de campo (input, textarea, select,
+ * radio, checkbox) y para los tests. Son las validaciones estándar que aparecen en las estructuras.
+ *
+ * Cada validación devuelve true si el valor es correcto y false si no.
+ */
+class Validations {
 
 	/**
-	@param {string} id of html element
-	@param {string} regular expression to testing id html element value
-	@return {bool} result of regular expression testing  
-	*/
-	format(id, exprreg){
-		let expresionregular = new RegExp(exprreg);
-		let valor = document.getElementById(id).value;
-		return expresionregular.test(valor);
-	}
-
-	/**
-	 * 
+	 * Define el orden en que se aplican las validaciones.
 	 */
-	exist_file(id){
-		let objfile = document.getElementById(id);
-		if (objfile.files.length == 0){
-			return false;
-		}
-		return true;
+	constructor() {
+		/**
+		 * Orden en que se aplican las validaciones estándar de una acción.
+		 * `personalized` va al final y la ejecuta AbstractEntidad (necesita la clase de entidad).
+		 * @type {string[]}
+		 */
+		this.orden = ['min_size', 'max_size', 'exp_reg', 'exist_file', 'max_size_file', 'type_file', 'format_name_file', 'personalized'];
 	}
-	/**
-	@param {string} id of html file element
-	@param {number} maxsize max size allowed for fiel
-	@return {bool} result of size comparison
-	*/
-	max_size_file(id, maxsize){
-		let objfile = document.getElementById(id);
-		if (objfile.files[0].size>maxsize){
-			return false;
-		}
-		return true;
-	}
-
-	type_file(id, array_tipos){
-		let objfile = document.getElementById(id);
-		if (!(array_tipos.includes(objfile.files[0].type))){
-			return false;
-		}
-		return true;
-	}
-
-	format_name_file(id, exprreg){
-		let objfile = document.getElementById(id);
-		let expresionregular = new RegExp(exprreg);
-		let valor = objfile.files[0].name;
-		return expresionregular.test(valor);
-	}
-
-	/* ================================================================== */
-	/* Validación por valor a partir de la estructura (ET3)                */
-	/* Las reglas de la estructura tienen la forma regla: [parámetro, código_error] */
-	/* ================================================================== */
 
 	/**
-	 * Orden en que se comprueban las reglas de un atributo.
-	 * @returns {string[]} Nombres de las reglas
+	 * Comprueba la longitud mínima.
+	 * @param {*} valor Valor del campo
+	 * @param {number} minsize Longitud mínima
+	 * @returns {boolean} true si la longitud es >= minsize
 	 */
-	get orden() {
-		return ['min_size', 'max_size', 'exp_reg', 'exist_file', 'max_size_file', 'type_file', 'format_name_file', 'personalized'];
+	min_size(valor, minsize) {
+		return String(valor ?? '').length >= Number(minsize);
 	}
 
 	/**
-	 * Parámetro de una regla de la estructura. Admite dos formatos:
-	 *  - [parámetro, código]                                   → parámetro
-	 *  - [{max_size_file: n}, {type_file: t}, …, código]       → el valor de la clave de la regla
-	 * @param {string} regla Nombre de la regla
-	 * @param {Array|*} definicion Definición de la regla
-	 * @returns {*} Parámetro
+	 * Comprueba la longitud máxima.
+	 * @param {*} valor Valor del campo
+	 * @param {number} maxsize Longitud máxima
+	 * @returns {boolean} true si la longitud es <= maxsize
+	 */
+	max_size(valor, maxsize) {
+		return String(valor ?? '').length <= Number(maxsize);
+	}
+
+	/**
+	 * Comprueba una expresión regular (en la estructura se llama exp_reg).
+	 * @param {*} valor Valor del campo
+	 * @param {string} exprreg Expresión regular
+	 * @returns {boolean} true si el valor cumple la expresión
+	 */
+	format(valor, exprreg) {
+		return new RegExp(exprreg).test(String(valor ?? ''));
+	}
+
+	/**
+	 * Alias de format con el nombre de la regla de la estructura.
+	 * @param {*} valor Valor del campo
+	 * @param {string} exprreg Expresión regular
+	 * @returns {boolean} true si el valor cumple la expresión
+	 */
+	exp_reg(valor, exprreg) {
+		return this.format(valor, exprreg);
+	}
+
+	/**
+	 * Comprueba que se ha elegido al menos un fichero.
+	 * @param {FileList|File[]} ficheros Ficheros del input file
+	 * @returns {boolean} true si hay fichero
+	 */
+	exist_file(ficheros) {
+		return !!ficheros && ficheros.length > 0;
+	}
+
+	/**
+	 * Comprueba el tamaño máximo del fichero.
+	 * @param {FileList|File[]} ficheros Ficheros del input file
+	 * @param {number} maxsize Tamaño máximo en bytes
+	 * @returns {boolean} true si no hay fichero o si su tamaño es <= maxsize
+	 */
+	max_size_file(ficheros, maxsize) {
+		return !this.exist_file(ficheros) || ficheros[0].size <= Number(maxsize);
+	}
+
+	/**
+	 * Comprueba el tipo MIME del fichero.
+	 * @param {FileList|File[]} ficheros Ficheros del input file
+	 * @param {string|string[]} tipos Tipo o lista de tipos permitidos
+	 * @returns {boolean} true si no hay fichero o si su tipo está permitido
+	 */
+	type_file(ficheros, tipos) {
+		const permitidos = Array.isArray(tipos) ? tipos : [tipos];
+		return !this.exist_file(ficheros) || permitidos.includes(ficheros[0].type);
+	}
+
+	/**
+	 * Comprueba el nombre del fichero con una expresión regular.
+	 * @param {FileList|File[]} ficheros Ficheros del input file
+	 * @param {string} exprreg Expresión regular del nombre
+	 * @returns {boolean} true si no hay fichero o si el nombre cumple la expresión
+	 */
+	format_name_file(ficheros, exprreg) {
+		return !this.exist_file(ficheros) || new RegExp(exprreg).test(ficheros[0].name);
+	}
+
+	/**
+	 * Devuelve el código de error de una regla de la estructura (el último elemento del array).
+	 * @param {Array} definicion Definición de la regla, p. ej. [45, 'nombre_max_size_KO']
+	 * @returns {string} Código de error
+	 */
+	codigoRegla(definicion) {
+		return Array.isArray(definicion) ? definicion[definicion.length - 1] : String(definicion);
+	}
+
+	/**
+	 * Devuelve el parámetro de una regla de la estructura. Admite los dos formatos usados:
+	 *  - simple: [valor, codigo]
+	 *  - de ficheros: [{max_size_file: n}, {type_file: t}, {format_name_file: r}, codigo]
+	 *    (se toma el objeto cuya clave coincide con la regla)
+	 * @param {string} regla Nombre de la regla (min_size, type_file…)
+	 * @param {Array} definicion Definición de la regla
+	 * @returns {*} Parámetro de la regla
 	 */
 	parametroRegla(regla, definicion) {
 		if (!Array.isArray(definicion)) {
 			return definicion;
 		}
-		const conClave = definicion.find((d) => d !== null && typeof d === 'object' && !Array.isArray(d) && regla in d);
-		return conClave ? conClave[regla] : definicion[0];
+		const parametros = definicion.slice(0, -1);
+		const objeto = parametros.find((p) => p !== null && typeof p === 'object' && !Array.isArray(p) && regla in p);
+		return objeto ? objeto[regla] : parametros[0];
 	}
 
 	/**
-	 * Código de error de una regla de la estructura (el último elemento de la definición).
-	 * @param {Array|*} definicion Definición de la regla
-	 * @returns {string} Código de error
-	 */
-	codigoRegla(definicion) {
-		return Array.isArray(definicion) ? String(definicion[definicion.length - 1]) : String(definicion);
-	}
-
-	/**
-	 * Comprueba un valor con una expresión regular (como format, pero sin buscar el elemento por id).
-	 * @param {string} valor Valor a comprobar
-	 * @param {string} exprreg Expresión regular
-	 * @returns {boolean} true si cumple la expresión
-	 */
-	formatoValor(valor, exprreg) {
-		return new RegExp(exprreg).test(String(valor ?? ''));
-	}
-
-	/**
-	 * Ejecuta una regla estándar de la estructura sobre un valor.
-	 * Para las reglas de fichero, valor es la lista de ficheros del input.
-	 * @param {string} regla min_size, max_size, exp_reg, exist_file, max_size_file, type_file o format_name_file
-	 * @param {Array|*} definicion Definición de la regla ([parámetro, código])
-	 * @param {string|File[]} valor Valor del campo o ficheros
-	 * @returns {boolean} true si el valor cumple la regla
+	 * Ejecuta una regla estándar sobre un valor.
+	 * @param {string} regla Nombre de la regla
+	 * @param {Array} definicion Definición de la regla en la estructura
+	 * @param {*} valor Valor del campo (texto) o lista de ficheros (para reglas *_file)
+	 * @returns {boolean} true si se cumple
 	 */
 	ejecutarRegla(regla, definicion, valor) {
-		const parametro = this.parametroRegla(regla, definicion);
-		const ficheros = Array.isArray(valor) ? valor : [];
-		switch (regla) {
-			case 'min_size':
-				return String(valor ?? '').length >= Number(parametro);
-			case 'max_size':
-				return String(valor ?? '').length <= Number(parametro);
-			case 'exp_reg':
-				return this.formatoValor(valor, parametro);
-			case 'exist_file':
-				return ficheros.length > 0;
-			case 'max_size_file':
-				return ficheros.length === 0 || ficheros[0].size <= Number(parametro);
-			case 'type_file':
-				return ficheros.length === 0 || [].concat(parametro).includes(ficheros[0].type);
-			case 'format_name_file':
-				return ficheros.length === 0 || this.formatoValor(ficheros[0].name, parametro);
-			default:
-				console.warn('Regla de validación desconocida: ' + regla);
-				return true;
+		if (typeof this[regla] !== 'function') {
+			return true;
 		}
+		return this[regla](valor, this.parametroRegla(regla, definicion));
 	}
-
 }

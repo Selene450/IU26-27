@@ -116,7 +116,15 @@ const estructura_usuario = {
 				foreign_key: { entity: 'rol', attribute: 'id_rol', show: 'rol_name' }
 			},
 			rules: {
-				validations: {}
+				validations: {
+					// obligatorio en ADD y EDIT: hay que elegir un rol (en SEARCH puede ir vacío)
+					ADD: {
+						min_size: [1, 'id_rol_min_size_KO']
+					},
+					EDIT: {
+						min_size: [1, 'id_rol_min_size_KO']
+					}
+				}
 			}
 		}
 
