@@ -73,35 +73,13 @@ class Gestor {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Lee el listado de un directorio que genera el servidor web y devuelve los nombres
-	 * de subdirectorios y ficheros (vale para Apache, nginx, Live Server, python -m http.server…).
+	 * Lee el listado HTML de un directorio que genera el servidor web (Live Server) y
+	 * devuelve los nombres de sus subdirectorios y ficheros (solo los hijos directos).
 	 * @param {string} ruta Ruta del directorio (acabada en /)
 	 * @returns {Promise<{directorios:string[], ficheros:string[]}>} Contenido del directorio
-	 * @throws {Error} Si el servidor no devuelve el listado
+	 * @throws {Error} Si el servidor no devuelve el listado (construirMenu muestra el aviso)
 	 */
 	async listarDirectorio(ruta) {
-		try {
-			const listado = await this.listarDirectorioHtml(ruta);
-			if (listado.directorios.length + listado.ficheros.length > 0) {
-				return listado;
-			}
-		} catch (error) {
-			console.warn('Listado HTML no disponible en ' + ruta + ': ' + error.message);
-		}
-		// Servidor sin listado de directorios: se usa el script PHP auxiliar
-		const respuesta = await fetch('./listar_directorio.php?ruta=' + encodeURIComponent(ruta), { cache: 'no-store' });
-		if (!respuesta.ok) {
-			throw new Error('HTTP ' + respuesta.status);
-		}
-		return await respuesta.json();
-	}
-
-	/**
-	 * Interpreta el listado HTML de directorio que genera el servidor web.
-	 * @param {string} ruta Ruta del directorio (acabada en /)
-	 * @returns {Promise<{directorios:string[], ficheros:string[]}>} Contenido del directorio
-	 */
-	async listarDirectorioHtml(ruta) {
 		const respuesta = await fetch(ruta, { cache: 'no-store' });
 		if (!respuesta.ok) {
 			throw new Error('HTTP ' + respuesta.status);

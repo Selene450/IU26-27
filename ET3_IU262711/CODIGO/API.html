@@ -16,17 +16,26 @@
 	<header id="header_page" class="bordeado">
 		<h1>API de la aplicación · ET3 IU262711</h1>
 		<div id="iconos_cabecera">
-			<a href="./index.html" id="enlace_inicio">Volver a la aplicación</a>
+			<a href="./index.html" id="enlace_inicio" title="Volver a la aplicación"><img src="./iconos/API.png" alt="Volver a la aplicación" /></a>
 		</div>
 	</header>
 
 	<nav id="api_indice" class="bordeado">
 		<h2>Índice</h2>
-		<p>14 clases y grupos de funciones, 139 métodos documentados.</p>
+		<p>14 clases y grupos de funciones, 138 métodos documentados.</p>
 		<ul>
+			<li><a href="#api_intro">Guía</a>
+				<ul>
+					<li><a href="#api_intro">Cómo leer esta página</a></li>
+					<li><a href="#api_directorios">Estructura de directorios</a></li>
+					<li><a href="#api_flujograma">Flujograma de la aplicación</a></li>
+					<li><a href="#api_personalizar">Cómo hacer personalizable tu clase</a></li>
+					<li><a href="#api_tablas">Personalización de tablas y matrices</a></li>
+				</ul>
+			</li>
 <li><a href="#grupo_Clase_general">Clase general</a>
 <ul>
-<li><a href="#Gestor"><code>Gestor</code></a> <span class="api_cuenta">12</span></li>
+<li><a href="#Gestor"><code>Gestor</code></a> <span class="api_cuenta">11</span></li>
 </ul>
 </li>
 <li><a href="#grupo_Base">Base</a>
@@ -135,29 +144,79 @@
 
 		<section class="api_grupo bordeado" id="api_flujograma">
 			<h2>Flujograma de la aplicación</h2>
-			<svg viewBox="0 0 640 430" width="100%" role="img" aria-label="Flujograma de carga de entidades" font-family="sans-serif" font-size="13" text-anchor="middle">
+			<svg viewBox="0 0 700 755" width="100%" role="img" aria-label="Flujograma de la aplicación: arranque, carga de una entidad y acciones del usuario" font-family="sans-serif" font-size="12" text-anchor="middle">
 				<defs><marker id="fl" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
 				<g fill="#eef" stroke="#333">
-					<rect x="190" y="5" width="260" height="40" rx="8"/><rect x="190" y="75" width="260" height="40" rx="8"/>
-					<rect x="190" y="145" width="260" height="40" rx="8"/><rect x="190" y="215" width="260" height="40" rx="8"/>
-					<rect x="20" y="300" width="270" height="40" rx="8"/><rect x="350" y="300" width="270" height="40" rx="8"/>
-					<rect x="190" y="385" width="260" height="40" rx="8"/>
+					<rect x="140" y="5" width="420" height="36" rx="8"/>
+					<rect x="140" y="65" width="420" height="36" rx="8"/>
+					<rect x="140" y="125" width="420" height="36" rx="8"/>
+					<rect x="140" y="185" width="420" height="36" rx="8"/>
+					<polygon points="350,245 500,275 350,305 200,275"/>
+					<rect x="560" y="257" width="130" height="36" rx="8" class="api_fl_fin"/>
+					<polygon points="350,335 490,365 350,395 210,365"/>
+					<rect x="10" y="347" width="180" height="36" rx="8"/>
+					<rect x="510" y="347" width="180" height="36" rx="8"/>
+					<rect x="130" y="425" width="360" height="50" rx="8"/>
+					<rect x="510" y="425" width="180" height="50" rx="8" class="api_fl_fin"/>
+					<polygon points="350,505 490,535 350,565 210,535"/>
+					<rect x="10" y="512" width="180" height="46" rx="8"/>
+					<rect x="510" y="512" width="180" height="46" rx="8"/>
+					<rect x="140" y="595" width="420" height="36" rx="8"/>
+					<rect x="10" y="665" width="220" height="82" rx="8"/>
+					<rect x="240" y="665" width="220" height="82" rx="8"/>
+					<rect x="470" y="665" width="220" height="82" rx="8"/>
 				</g>
 				<g fill="#333" stroke="none">
-					<text x="320" y="30">window.onload crea el Gestor</text>
-					<text x="320" y="100">Recorre ./app/ y construye el menú</text>
-					<text x="320" y="170">El usuario elige una entidad</text>
-					<text x="320" y="240">Carga estructura, clase y tests (script)</text>
-					<text x="155" y="325">Hay ENTIDAD_Class.js: new ENTIDAD()</text>
-					<text x="485" y="325">No hay clase: new AbstractEntidad()</text>
-					<text x="320" y="410">Tabla, formularios, validaciones y tests</text>
+					<text x="350" y="27">window.onload: idioma.aplicar() y new Gestor()</text>
+					<text x="350" y="87">Gestor: tabla de alumnos (ET3_Datos_IU262711.js)</text>
+					<text x="350" y="147">Recorre ./app/ con el listado de Live Server y crea el menú</text>
+					<text x="350" y="207">El usuario elige una entidad: cargarEntidad()</text>
+					<text x="350" y="279">¿Se carga ENTIDAD_estructura.js?</text>
+					<text x="625" y="279">Modal de error</text>
+					<text x="350" y="369">¿Hay ENTIDAD_Class.js?</text>
+					<text x="100" y="369">new ENTIDAD()</text>
+					<text x="600" y="369">new AbstractEntidad()</text>
+					<text x="310" y="446">Oculta ADD si no está disponible</text><text x="310" y="462">entidad.SEARCH(): datos y claves foráneas</text>
+					<text x="600" y="446">Si faltan personalized_*:</text><text x="600" y="462">modal con plantilla</text>
+					<text x="350" y="539">¿personalized_matriz() o matrix?</text>
+					<text x="100" y="531">Tabla (crearTabla)</text><text x="100" y="547">+ iconos de cada fila</text>
+					<text x="600" y="531">Matriz de casillas</text><text x="600" y="547">(crearTablaMatriz)</text>
+					<text x="350" y="617">El usuario actúa sobre la entidad</text>
+					<text x="120" y="686">Formulario: ADD, SEARCH,</text><text x="120" y="702">EDIT, DELETE, SHOWCURRENT</text><text x="120" y="718">valida cada campo → back</text><text x="120" y="734">→ nueva SEARCH</text>
+					<text x="350" y="686">Matriz: marcar / desmarcar</text><text x="350" y="702">→ ADD / DELETE en el back</text><text x="350" y="718">(al desmarcar, antes borra</text><text x="350" y="734">las tuplas dependientes)</text>
+					<text x="580" y="686">TEST: carga ENTIDAD_tests.js</text><text x="580" y="702">pruebas automáticas</text><text x="580" y="718">+ pruebas del fichero</text><text x="580" y="734">→ resultados en el modal</text>
+					<text x="512" y="270" font-style="italic" fill="#555">no</text>
+					<text x="362" y="322" font-style="italic" fill="#555">sí</text>
+					<text x="205" y="358" font-style="italic" fill="#555">sí</text>
+					<text x="495" y="358" font-style="italic" fill="#555">no</text>
+					<text x="201" y="528" font-style="italic" fill="#555">no</text>
+					<text x="499" y="528" font-style="italic" fill="#555">sí</text>
 				</g>
 				<g stroke="#333" fill="none" marker-end="url(#fl)">
-					<path d="M320,45 V73"/><path d="M320,115 V143"/><path d="M320,185 V213"/>
-					<path d="M260,255 L155,298"/><path d="M380,255 L485,298"/>
-					<path d="M155,340 L260,383"/><path d="M485,340 L380,383"/>
+					<path d="M350,41 V63"/>
+					<path d="M350,101 V123"/>
+					<path d="M350,161 V183"/>
+					<path d="M350,221 V243"/>
+					<path d="M500,275 H558"/>
+					<path d="M350,305 V333"/>
+					<path d="M210,365 H192"/>
+					<path d="M490,365 H508"/>
+					<path d="M100,383 V450 H128"/>
+					<path d="M600,383 V400 H350 V423"/>
+					<path d="M350,475 V503"/>
+					<path d="M210,535 H192"/>
+					<path d="M490,535 H508"/>
+					<path d="M100,558 V613 H138"/>
+					<path d="M600,558 V613 H562"/>
+					<path d="M350,631 V648 H120 V663"/>
+					<path d="M350,631 V663"/>
+					<path d="M350,631 V648 H580 V663"/>
 				</g>
+				<path d="M490,450 H508" stroke="#333" stroke-dasharray="4 3" fill="none" marker-end="url(#fl)"/>
 			</svg>
+			<p>Los tests no se cargan al elegir la entidad: <code>ENTIDAD_tests.js</code> lo carga <code>Test_entidad</code> al pulsar TEST.
+			Las cajas con borde discontinuo son avisos en el modal de error: el modal de estructura detiene la carga; el de
+			<code>personalized_*</code> solo avisa (la entidad se muestra igualmente).</p>
 		</section>
 
 		<section class="api_grupo bordeado" id="api_personalizar">
@@ -290,8 +349,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tbody>
 <tr><td><a href="#Gestor_constructor"><code>constructor</code></a></td><td>Muestra los datos del grupo y construye el menú de entidades.</td></tr>
 <tr><td><a href="#Gestor_mostrarDatosAlumnos"><code>mostrarDatosAlumnos</code></a></td><td>Pinta la tabla de alumnos a partir de def_datos_IU262711 (array de objetos {entrega, nombre, dni, horas}).</td></tr>
-<tr><td><a href="#Gestor_listarDirectorio"><code>listarDirectorio</code></a></td><td>Lee el listado de un directorio que genera el servidor web y devuelve los nombres de subdirectorios y ficheros (vale para Apache, nginx, Live Server, python -m http.server…).</td></tr>
-<tr><td><a href="#Gestor_listarDirectorioHtml"><code>listarDirectorioHtml</code></a></td><td>Interpreta el listado HTML de directorio que genera el servidor web.</td></tr>
+<tr><td><a href="#Gestor_listarDirectorio"><code>listarDirectorio</code></a></td><td>Lee el listado HTML de un directorio que genera el servidor web (Live Server) y devuelve los nombres de sus subdirectorios y ficheros (solo los hijos directos).</td></tr>
 <tr><td><a href="#Gestor_descubrirEntidades"><code>descubrirEntidades</code></a></td><td>Recorre ./app/ y localiza las entidades.</td></tr>
 <tr><td><a href="#Gestor_construirMenu"><code>construirMenu</code></a></td><td>Construye el menú con una opción por entidad encontrada en ./app/.</td></tr>
 <tr><td><a href="#Gestor_mostrarMenuEntidades"><code>mostrarMenuEntidades</code></a></td><td>Dibuja las opciones del menú para las entidades descubiertas.</td></tr>
@@ -313,7 +371,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="Gestor_listarDirectorio">
 <h4><code>async <span class="api_nombre">listarDirectorio</span>(ruta)</code></h4>
-<p>Lee el listado de un directorio que genera el servidor web y devuelve los nombres de subdirectorios y ficheros (vale para Apache, nginx, Live Server, python -m http.server…).</p>
+<p>Lee el listado HTML de un directorio que genera el servidor web (Live Server) y devuelve los nombres de sus subdirectorios y ficheros (solo los hijos directos).</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -321,18 +379,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;{directorios:string[], ficheros:string[]}&gt;</code> Contenido del directorio</p>
-<p class="api_devuelve"><strong>Lanza:</strong> <code class="api_tipo">Error</code> Si el servidor no devuelve el listado</p>
-</article>
-<article class="api_metodo" id="Gestor_listarDirectorioHtml">
-<h4><code>async <span class="api_nombre">listarDirectorioHtml</span>(ruta)</code></h4>
-<p>Interpreta el listado HTML de directorio que genera el servidor web.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>ruta</code></td><td><code class="api_tipo">string</code></td><td>Ruta del directorio (acabada en /)</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;{directorios:string[], ficheros:string[]}&gt;</code> Contenido del directorio</p>
+<p class="api_devuelve"><strong>Lanza:</strong> <code class="api_tipo">Error</code> Si el servidor no devuelve el listado (construirMenu muestra el aviso)</p>
 </article>
 <article class="api_metodo" id="Gestor_descubrirEntidades">
 <h4><code>async <span class="api_nombre">descubrirEntidades</span>()</code></h4>
