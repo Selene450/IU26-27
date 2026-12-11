@@ -10,7 +10,7 @@
 	<link rel="stylesheet" type="text/css" href="./Base/css/IU.css" />
 </head>
 
-<!-- Página generada a partir de los comentarios JSDoc del código (clases de Core, Base, Gestor, idioma y app). -->
+<!-- Las fichas de los métodos recogen los comentarios JSDoc del código (clases de Core, Base, Gestor, idioma y app): si cambian, hay que actualizar esta página. -->
 <body class="api_pagina">
 
 	<header id="header_page" class="bordeado">
@@ -22,7 +22,7 @@
 
 	<nav id="api_indice" class="bordeado">
 		<h2>Índice</h2>
-		<p>14 clases y grupos de funciones, 149 métodos documentados.</p>
+		<p>14 clases y grupos de funciones, 140 métodos documentados.</p>
 		<ul>
 			<li><a href="#api_intro">Guía</a>
 				<ul>
@@ -41,7 +41,7 @@
 </li>
 <li><a href="#grupo_Base">Base</a>
 <ul>
-<li><a href="#AbstractEntidad"><code>AbstractEntidad</code></a> <span class="api_cuenta">54</span></li>
+<li><a href="#AbstractEntidad"><code>AbstractEntidad</code></a> <span class="api_cuenta">50</span></li>
 </ul>
 </li>
 <li><a href="#grupo_Core">Core</a>
@@ -49,15 +49,15 @@
 <li><a href="#dom_table"><code>dom_table</code></a> <span class="api_cuenta">5</span></li>
 <li><a href="#dom"><code>dom</code></a> <span class="api_cuenta">9</span></li>
 <li><a href="#dom_form"><code>dom_form</code></a> <span class="api_cuenta">4</span></li>
-<li><a href="#dom_fields"><code>dom_fields</code></a> <span class="api_cuenta">17</span></li>
-<li><a href="#Validations"><code>Validations</code></a> <span class="api_cuenta">12</span></li>
+<li><a href="#dom_fields"><code>dom_fields</code></a> <span class="api_cuenta">14</span></li>
+<li><a href="#Validations"><code>Validations</code></a> <span class="api_cuenta">11</span></li>
 <li><a href="#ExternalAccess"><code>ExternalAccess</code></a> <span class="api_cuenta">2</span></li>
 <li><a href="#Test_entidad"><code>Test_entidad</code></a> <span class="api_cuenta">10</span></li>
 </ul>
 </li>
 <li><a href="#grupo_Idioma">Idioma</a>
 <ul>
-<li><a href="#Idioma"><code>Idioma</code></a> <span class="api_cuenta">8</span></li>
+<li><a href="#Idioma"><code>Idioma</code></a> <span class="api_cuenta">7</span></li>
 </ul>
 </li>
 <li><a href="#grupo_Entidades_app_">Entidades (app)</a>
@@ -119,15 +119,16 @@
 				y los ficheros que pide la entrega (<code>ET3_Datos_IU262711.js</code>, <code>API.html</code>). Es lo primero que se
 				busca al abrir el proyecto.</li>
 				<li><strong><code>Core/</code></strong>: clases que no saben nada de ninguna entidad concreta. Trabajan con lo que
-				reciben (un id, una definición html, un valor, una regla), por lo que se pueden reutilizar en otro proyecto sin cambios.
+				reciben (un id, una definición html, un valor, una regla), por lo que sirven igual para cualquier entidad.
 				Las cuatro clases de interfaz forman una cadena de herencia y cada una se ocupa de un nivel: tablas, elementos
 				sueltos y modales, formularios y campos.</li>
 				<li><strong><code>Base/</code></strong>: lo que une <code>Core</code> con las entidades. <code>AbstractEntidad</code>
 				lee una estructura y usa las clases de <code>Core</code> para crear la tabla, los formularios, las validaciones y los
 				tests; es la base de la que heredan las clases de <code>app/</code>. La hoja de estilos también está aquí porque es
 				común a toda la aplicación (y a esta página).</li>
-				<li><strong><code>locale/</code></strong>: los textos de cada idioma están separados del código. Añadir un idioma es
-				añadir un fichero <code>Textos_XX.js</code>, sin tocar ninguna clase.</li>
+				<li><strong><code>locale/</code></strong>: los textos de cada idioma están separados del código. Para añadir un idioma
+				hay que crear su fichero <code>Textos_XX.js</code> (variable <code>textos_XX</code>), cargarlo en <code>index.html</code> con
+				su bandera y añadir su código a <code>disponibles</code> en <code>Idioma</code>.</li>
 				<li><strong><code>iconos/</code></strong>: recursos gráficos separados del código y del CSS.</li>
 				<li><strong><code>app/</code></strong>: una carpeta por entidad con un nombre fijo para cada fichero
 				(<code>ENTIDAD_estructura.js</code>, <code>ENTIDAD_tests.js</code>, <code>ENTIDAD_Class.js</code>). Gracias a esta
@@ -334,7 +335,7 @@
 				<tbody>
 					<tr><td><code>min_size</code></td><td>número</td><td>Longitud mínima (con <code>1</code>, campo obligatorio; también en selects).</td></tr>
 					<tr><td><code>max_size</code></td><td>número</td><td>Longitud máxima.</td></tr>
-					<tr><td><code>exp_reg</code> (o <code>format</code>)</td><td>expresión regular</td><td>Que el valor cumpla la expresión.</td></tr>
+					<tr><td><code>exp_reg</code></td><td>expresión regular</td><td>Que el valor cumpla la expresión.</td></tr>
 					<tr><td><code>exist_file</code></td><td><code>true</code></td><td>Que se haya elegido un fichero.</td></tr>
 					<tr><td><code>max_size_file</code></td><td>propiedades del fichero</td><td>Tamaño máximo del fichero (toma <code>{max_size_file: bytes}</code>).</td></tr>
 					<tr><td><code>type_file</code></td><td>propiedades del fichero</td><td>Tipo MIME del fichero (toma <code>{type_file: tipo}</code>; admite una lista de tipos).</td></tr>
@@ -467,6 +468,7 @@ validarCampo(accion, atributo, marcar = true) {
 }</pre>
 
 			<h3>Cambiar los campos del formulario</h3>
+			<p>Para cambiar <strong>un campo</strong>, define el método de ese atributo:</p>
 			<pre class="plantilla_clase">// antes de crearlo: otro tipo de campo (select, radio, checkbox, date, textarea, file...)
 personalized_html_categoria(html, accion) {
 	html.tag = 'select';
@@ -487,6 +489,53 @@ modoCampo(atributo, accion) {
 }</pre>
 			<p>El campo cambiado se valida y se envía como uno normal. Al pulsar TEST se prueban las validaciones con campos de texto,
 			sin aplicar <code>personalized_form_ATRIBUTO</code>.</p>
+			<p>Para cambiar <strong>varios campos a la vez</strong>, redefine <code>CreateForm</code>, el método que crea y muestra el
+			formulario: primero se crea el normal con <code>super</code> (con <code>await</code>; si no, el formulario aún no existe) y
+			después se cambia. Por ejemplo, en <code>rol</code>:</p>
+			<pre class="plantilla_clase">async CreateForm(accion, fila = null) {
+	await super.CreateForm(accion, fila);
+	if (accion === 'ADD') {
+		document.getElementById('label_rol_name').textContent = 'Nombre del rol';
+		document.getElementById('rol_name').value = 'nuevo';
+	}
+}</pre>
+			<p>Para <strong>sustituir un control</strong> al construir el formulario, redefine <code>construirFormulario</code>. El control
+			nuevo tiene que llevar el mismo <code>id</code>, hay que engancharle la validación y no se cambia en modo prueba (TEST):</p>
+			<pre class="plantilla_clase">construirFormulario(accion, fila, modoPrueba = false) {
+	const formulario = super.construirFormulario(accion, fila, modoPrueba);
+	if (!modoPrueba &amp;&amp; ['ADD', 'EDIT'].includes(accion)) {
+		const select = document.createElement('select');
+		select.id = 'rol_description';                // el mismo id que el atributo
+		select.name = 'rol_description';
+		select.append(new Option('', ''), new Option('Interno', 'Rol interno'),
+			new Option('Externo', 'Rol externo'));
+		select.value = fila ? fila.rol_description : '';
+		document.getElementById('rol_description').replaceWith(select);
+		this.dom.engancharValidacion(select, () =&gt; this.validarCampo(accion, 'rol_description'));
+	}
+	return formulario;
+}</pre>
+			<p>Para convertir un campo en fecha o en fichero usa siempre <code>personalized_html_ATRIBUTO</code>
+			(<code>html.type = 'date'</code> o <code>'file'</code>): así el formato <code>dd/mm/aaaa</code>, el calendario y el envío del
+			fichero se aplican solos.</p>
+			<p>Para cambiar <strong>el calendario de una fecha</strong>, define <code>personalized_calendario_ATRIBUTO</code>. Se llama
+			cada vez que se abre, así que el límite puede depender de otro campo del formulario. Las fechas del calendario van en
+			formato <code>aaaa-mm-dd</code> y <code>fecha_a_iso</code> convierte la del campo. Por ejemplo, para que la fecha de fin
+			no sea anterior a la de inicio:</p>
+			<pre class="plantilla_clase">personalized_calendario_fecha_fin(calendario, accion) {
+	if (accion !== 'SEARCH') {
+		const inicio = document.getElementById('fecha_inicio').value;   // dd/mm/aaaa
+		calendario.min = this.dom.fecha_a_iso(inicio);                  // vacío: sin límite
+	}
+}
+// el calendario no impide escribir la fecha a mano: hay que validarla también
+// (con la regla personalized: [true, 'fecha_fin_anterior_KO'] en la estructura)
+specialized_test_fecha_fin(valor, accion) {
+	const inicio = this.dom.fecha_a_iso(this.valorParaValidar('fecha_inicio'));
+	return inicio === '' || this.dom.fecha_a_iso(valor) &gt;= inicio;
+}</pre>
+			<p>Si el límite es fijo basta con <code>personalized_html_ATRIBUTO</code>:
+			<code>html.calendario = { min: '2020-01-01', max: 'hoy' }</code>.</p>
 		</section>
 
 		<section class="api_grupo bordeado" id="api_tablas">
@@ -537,7 +586,7 @@ modoCampo(atributo, accion) {
 			marcarla hace ADD y desmarcarla DELETE (<code>cambiarRelacion</code>). Los filtros del SEARCH quitan filas y columnas.</p>
 			<ul>
 				<li><code>title</code>: título de la esquina superior izquierda. Puede ser una clave de traducción (<code>text_...</code>) o un
-				texto literal, que se muestra tal cual en los dos idiomas (p. ej. <code>funcionalidad_accion/rol</code>).</li>
+				texto literal, que se muestra tal cual en los dos idiomas (p. ej. <code>funcionalidad_accion / rol</code>).</li>
 				<li><code>rows</code> / <code>columns</code>: <code>{entity, attributes}</code>: las filas (o columnas) son los
 				registros de <code>entity</code>; de cada uno se toman <code>attributes</code> y su texto es el de las claves
 				foráneas de la entidad, unidos con « / » (<code>elementosMatriz</code>, <code>textoForanea</code>).</li>
@@ -546,7 +595,7 @@ modoCampo(atributo, accion) {
 			</ul>
 			<pre class="plantilla_clase">// ejemplo: funcionalidad × acción; al desmarcar se borran antes los permisos que dependen de ella
 {
-	title: 'funcionalidad/accion',
+	title: 'funcionalidad / accion',
 	rows: { entity: 'funcionalidad', attributes: ['id_funcionalidad'] },
 	columns: { entity: 'accion', attributes: ['id_accion'] },
 	delete_dependents: ['rolaccionfuncionalidad']
@@ -554,13 +603,13 @@ modoCampo(atributo, accion) {
 
 // ejemplo: filas = parejas funcionalidad/acción, columnas = roles
 {
-	title: 'funcionalidad_accion/rol',
+	title: 'funcionalidad_accion / rol',
 	rows: { entity: 'funcionalidad_accion', attributes: ['id_funcionalidad', 'id_accion'] },
 	columns: { entity: 'rol', attributes: ['id_rol'] }
 }</pre>
 			<h3>Matriz desde la clase de la entidad: <code>personalized_matriz()</code></h3>
 			<p><code>AbstractEntidad.configMatriz()</code> devuelve lo que devuelve <code>personalized_matriz()</code> (o null si la clase
-			no lo define); la matriz la crea siempre <code>crearMatriz</code> (con <code>elementosMatriz</code>, <code>existeTupla</code>,
+			no lo define); la matriz la crea siempre <code>crearMatriz</code> (con <code>elementosMatriz</code>,
 			<code>cambiarRelacion</code> y <code>borrarDependientes</code>), así que la clase no repite código. Las filas y columnas
 			toman su texto de <code>personalized_claves_foraneas()</code>. Es lo que hacen las entidades débiles de esta aplicación:</p>
 			<pre class="plantilla_clase">class funcionalidad_accion extends AbstractEntidad {
@@ -572,7 +621,7 @@ modoCampo(atributo, accion) {
 	}
 	personalized_matriz() {
 		return {
-			title: 'funcionalidad/accion',
+			title: 'funcionalidad / accion',
 			rows: { entity: 'funcionalidad', attributes: ['id_funcionalidad'] },
 			columns: { entity: 'accion', attributes: ['id_accion'] },
 			delete_dependents: ['rolaccionfuncionalidad']
@@ -586,7 +635,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 	}
 	personalized_matriz() {
 		return {
-			title: 'funcionalidad_accion/rol',
+			title: 'funcionalidad_accion / rol',
 			rows: { entity: 'funcionalidad_accion', attributes: ['id_funcionalidad', 'id_accion'] },
 			columns: { entity: 'rol', attributes: ['id_rol'] }
 		};
@@ -773,9 +822,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#AbstractEntidad_esFecha"><code>esFecha</code></a></td><td>Indica si el atributo es una fecha (html.type date).</td></tr>
 <tr><td><a href="#AbstractEntidad_claveForanea"><code>claveForanea</code></a></td><td>Clave foránea de un atributo, tal como la declara personalized_claves_foraneas() de la clase de la entidad, o null si no es clave foránea (o la entidad no tiene ese método).</td></tr>
 <tr><td><a href="#AbstractEntidad_reglas"><code>reglas</code></a></td><td>Validaciones de un atributo para una acción.</td></tr>
-<tr><td><a href="#AbstractEntidad_tieneValidaciones"><code>tieneValidaciones</code></a></td><td>Indica si el atributo tiene alguna validación en alguna acción.</td></tr>
 <tr><td><a href="#AbstractEntidad_permiteNulo"><code>permiteNulo</code></a></td><td>Indica si el atributo admite valor vacío en la acción (db.is_null[accion]).</td></tr>
-<tr><td><a href="#AbstractEntidad_clavesPrimarias"><code>clavesPrimarias</code></a></td><td>Atributos clave primaria.</td></tr>
 <tr><td><a href="#AbstractEntidad_columnasTabla"><code>columnasTabla</code></a></td><td>Columnas de la tabla de datos.</td></tr>
 <tr><td><a href="#AbstractEntidad_columnasVisiblesPorDefecto"><code>columnasVisiblesPorDefecto</code></a></td><td>Columnas visibles al cargar la tabla.</td></tr>
 <tr><td><a href="#AbstractEntidad_columnasEspecialesPorDefecto"><code>columnasEspecialesPorDefecto</code></a></td><td>Columnas que por defecto se muestran transformadas.</td></tr>
@@ -796,7 +843,6 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#AbstractEntidad_enviarFormulario"><code>enviarFormulario</code></a></td><td>Envía al back la acción del formulario.</td></tr>
 <tr><td><a href="#AbstractEntidad_cambiarRelacion"><code>cambiarRelacion</code></a></td><td>Añade (marcado = true) o borra (marcado = false) una tupla sin formulario.</td></tr>
 <tr><td><a href="#AbstractEntidad_borrarDependientes"><code>borrarDependientes</code></a></td><td>Borra en las entidades de delete_dependents (configMatriz) las tuplas que contienen los valores de la tupla (p.</td></tr>
-<tr><td><a href="#AbstractEntidad_existeTupla"><code>existeTupla</code></a></td><td>Indica si existe en this.datos una tupla con esos valores de atributo.</td></tr>
 <tr><td><a href="#AbstractEntidad_crearTablaDatos"><code>crearTablaDatos</code></a></td><td>Crea la tabla de datos.</td></tr>
 <tr><td><a href="#AbstractEntidad_configMatriz"><code>configMatriz</code></a></td><td>Configuración de la matriz de una entidad débil, o null si se muestra como tabla.</td></tr>
 <tr><td><a href="#AbstractEntidad_crearMatriz"><code>crearMatriz</code></a></td><td>Matriz de casillas de una entidad débil, según configMatriz().</td></tr>
@@ -810,7 +856,6 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#AbstractEntidad_CreateForm"><code>CreateForm</code></a></td><td>Crea el formulario de una acción a partir de la estructura y lo muestra.</td></tr>
 <tr><td><a href="#AbstractEntidad_construirFormulario"><code>construirFormulario</code></a></td><td>Construye (sin pedir nada al back) el formulario de una acción.</td></tr>
 <tr><td><a href="#AbstractEntidad_htmlCampo"><code>htmlCampo</code></a></td><td>Definición html con la que se crea el campo en una acción (punto de personalización).</td></tr>
-<tr><td><a href="#AbstractEntidad_funcionCalendario"><code>funcionCalendario</code></a></td><td>Si la clase de entidad tiene el método personalized_calendario_ATRIBUTO(calendario, accion), devuelve la función que lo llama al abrir el calendario de esa fecha; si no, null.</td></tr>
 <tr><td><a href="#AbstractEntidad_personalizarCampo"><code>personalizarCampo</code></a></td><td>Comprueba si la clase de entidad tiene el método personalized_form_ATRIBUTO y, si lo tiene, lo llama para que cambie el campo (punto de personalización).</td></tr>
 <tr><td><a href="#AbstractEntidad_submit"><code>submit</code></a></td><td>Submit del formulario.</td></tr>
 <tr><td><a href="#AbstractEntidad_cerrarFormulario"><code>cerrarFormulario</code></a></td><td>Cierra y vacía el formulario.</td></tr>
@@ -849,7 +894,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">{html:Object, db:Object, rules:Object}</code> Definición (con partes vacías si faltan)</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_tipoCampo">
-<h4><code><span class="api_nombre">tipoCampo</span>(atributo, accion)</code></h4>
+<h4><code><span class="api_nombre">tipoCampo</span>(atributo, accion = this.accion || 'SHOWCURRENT')</code></h4>
 <p>Tipo de control de un atributo en una acción, con los cambios que haga la clase de la entidad en personalized_html_ATRIBUTO.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
@@ -907,17 +952,6 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object</code> Reglas {min_size: [..], …} (vacío si no hay)</p>
 </article>
-<article class="api_metodo" id="AbstractEntidad_tieneValidaciones">
-<h4><code><span class="api_nombre">tieneValidaciones</span>(atributo)</code></h4>
-<p>Indica si el atributo tiene alguna validación en alguna acción.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si tiene validaciones</p>
-</article>
 <article class="api_metodo" id="AbstractEntidad_permiteNulo">
 <h4><code><span class="api_nombre">permiteNulo</span>(atributo, accion)</code></h4>
 <p>Indica si el atributo admite valor vacío en la acción (db.is_null[accion]).</p>
@@ -929,11 +963,6 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si admite vacío</p>
-</article>
-<article class="api_metodo" id="AbstractEntidad_clavesPrimarias">
-<h4><code><span class="api_nombre">clavesPrimarias</span>()</code></h4>
-<p>Atributos clave primaria.</p>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string[]</code> Atributos con db.is_pk</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_columnasTabla">
 <h4><code><span class="api_nombre">columnasTabla</span>()</code></h4>
@@ -1130,17 +1159,6 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> false si algún borrado falla (se muestra el error)</p>
 </article>
-<article class="api_metodo" id="AbstractEntidad_existeTupla">
-<h4><code><span class="api_nombre">existeTupla</span>(tupla)</code></h4>
-<p>Indica si existe en this.datos una tupla con esos valores de atributo.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>tupla</code></td><td><code class="api_tipo">Object</code></td><td>Valores {atributo: valor}</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si existe</p>
-</article>
 <article class="api_metodo" id="AbstractEntidad_crearTablaDatos">
 <h4><code><span class="api_nombre">crearTablaDatos</span>(datos)</code></h4>
 <p>Crea la tabla de datos. Si la entidad tiene configuración de matriz (configMatriz), la presenta como matriz de casillas (crearMatriz). Si no, aplica cambiarmostrarespecial a las columnas de mostrarespecial y pone los iconos EDIT, DELETE y SHOWCURRENT en cada fila.</p>
@@ -1276,18 +1294,6 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Object</code> Parte html con la que se crea el campo</p>
-</article>
-<article class="api_metodo" id="AbstractEntidad_funcionCalendario">
-<h4><code><span class="api_nombre">funcionCalendario</span>(atributo, accion)</code></h4>
-<p>Si la clase de entidad tiene el método personalized_calendario_ATRIBUTO(calendario, accion), devuelve la función que lo llama al abrir el calendario de esa fecha; si no, null.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
-<tr><td><code>accion</code></td><td><code class="api_tipo">string</code></td><td>Acción</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Function|null</code> Función (calendario) =&gt; void o null</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_personalizarCampo">
 <h4><code><span class="api_nombre">personalizarCampo</span>(atributo, accion, control, fila)</code></h4>
@@ -1626,14 +1632,11 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#dom_fields_crearCampo"><code>crearCampo</code></a></td><td>Crea la fila de formulario de un atributo.</td></tr>
 <tr><td><a href="#dom_fields_tipoControl"><code>tipoControl</code></a></td><td>Deduce el tipo de control a partir de la parte html de la estructura.</td></tr>
 <tr><td><a href="#dom_fields_crearControl"><code>crearControl</code></a></td><td>Crea el control editable de un atributo según su tipo.</td></tr>
-<tr><td><a href="#dom_fields_crearCampoFecha"><code>crearCampoFecha</code></a></td><td>Crea un campo de fecha que siempre muestra dd/mm/aaaa (el input date nativo muestra el formato del navegador).</td></tr>
 <tr><td><a href="#dom_fields_colocarCalendario"><code>colocarCalendario</code></a></td><td>Añade al lado de un campo de fecha el calendario.</td></tr>
 <tr><td><a href="#dom_fields_fecha_a_iso"><code>fecha_a_iso</code></a></td><td>dd/mm/aaaa -&gt; aaaa-mm-dd</td></tr>
 <tr><td><a href="#dom_fields_iso_a_fecha"><code>iso_a_fecha</code></a></td><td>aaaa-mm-dd -&gt; dd/mm/aaaa</td></tr>
 <tr><td><a href="#dom_fields_resolver_limite"><code>resolver_limite</code></a></td><td>Convierte un límite del calendario en fecha aaaa-mm-dd.</td></tr>
-<tr><td><a href="#dom_fields_activar_calendario"><code>activar_calendario</code></a></td><td>muestra el icono del calendario</td></tr>
 <tr><td><a href="#dom_fields_abrir_calendario"><code>abrir_calendario</code></a></td><td>abre el calendario en la fecha del campo, con los límites de data-min y data-max y, si la clase de la entidad lo personaliza, con sus cambios</td></tr>
-<tr><td><a href="#dom_fields_elegir_fecha_calendario"><code>elegir_fecha_calendario</code></a></td><td>pasa la fecha elegida al campo y lo valida</td></tr>
 <tr><td><a href="#dom_fields_escribirValor"><code>escribirValor</code></a></td><td>Escribe un valor en un control de cualquier tipo.</td></tr>
 <tr><td><a href="#dom_fields_leerValor"><code>leerValor</code></a></td><td>Lee el valor de un atributo del formulario sea cual sea su control.</td></tr>
 <tr><td><a href="#dom_fields_leerFicheros"><code>leerFicheros</code></a></td><td>Devuelve los ficheros elegidos en un input file (lista vacía si no es un input file).</td></tr>
@@ -1700,20 +1703,9 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLElement</code> Control creado</p>
 </article>
-<article class="api_metodo" id="dom_fields_crearCampoFecha">
-<h4><code><span class="api_nombre">crearCampoFecha</span>(atributo)</code></h4>
-<p>Crea un campo de fecha que siempre muestra dd/mm/aaaa (el input date nativo muestra el formato del navegador). Es un input text dd/mm/aaaa con un botón que abre un calendario; al elegir un día se escribe en dd/mm/aaaa y se lanza change para validarlo. El botón y el calendario se añaden junto al campo cuando este se coloca en el formulario.</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo (id del input text)</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">HTMLInputElement</code> Input text de la fecha</p>
-</article>
 <article class="api_metodo" id="dom_fields_colocarCalendario">
 <h4><code><span class="api_nombre">colocarCalendario</span>(texto, config = {}, antesDeAbrir = null)</code></h4>
-<p>Añade al lado de un campo de fecha el calendario: un contenedor selector_calendario_ID (oculto hasta activar_calendario) con el botón boton_calendario_ID y el input date calendario_ID, que solo se usa para elegir el día (clase selector_fecha de IU.css). El valor que se valida y se envía es siempre el del campo de texto (dd/mm/aaaa). Los límites (html.calendario de la estructura) se guardan en data-min y data-max del calendario: así se pueden cambiar también desde personalized_form_ATRIBUTO.</p>
+<p>Añade al lado de un campo de fecha el calendario: un contenedor selector_calendario_ID con el botón boton_calendario_ID y el input date calendario_ID, que solo se usa para elegir el día (clase selector_fecha de IU.css): al elegirlo se escribe en el campo y se valida. El valor que se valida y se envía es siempre el del campo de texto (dd/mm/aaaa). Los límites (html.calendario de la estructura) se guardan en data-min y data-max del calendario: así se pueden cambiar también desde personalized_form_ATRIBUTO.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -1757,31 +1749,9 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> fecha aaaa-mm-dd; vacia si no hay límite</p>
 </article>
-<article class="api_metodo" id="dom_fields_activar_calendario">
-<h4><code><span class="api_nombre">activar_calendario</span>(idcampo)</code></h4>
-<p>muestra el icono del calendario</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>idcampo</code></td><td><code class="api_tipo">string</code></td><td>id del campo de fecha</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
 <article class="api_metodo" id="dom_fields_abrir_calendario">
 <h4><code><span class="api_nombre">abrir_calendario</span>(idcampo)</code></h4>
 <p>abre el calendario en la fecha del campo, con los límites de data-min y data-max y, si la clase de la entidad lo personaliza, con sus cambios</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>idcampo</code></td><td><code class="api_tipo">string</code></td><td>id del campo de fecha</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
-</article>
-<article class="api_metodo" id="dom_fields_elegir_fecha_calendario">
-<h4><code><span class="api_nombre">elegir_fecha_calendario</span>(idcampo)</code></h4>
-<p>pasa la fecha elegida al campo y lo valida</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -1851,8 +1821,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#Validations_constructor"><code>constructor</code></a></td><td>Define el orden en que se aplican las validaciones.</td></tr>
 <tr><td><a href="#Validations_min_size"><code>min_size</code></a></td><td>Comprueba la longitud mínima.</td></tr>
 <tr><td><a href="#Validations_max_size"><code>max_size</code></a></td><td>Comprueba la longitud máxima.</td></tr>
-<tr><td><a href="#Validations_format"><code>format</code></a></td><td>Comprueba una expresión regular (en la estructura se llama exp_reg).</td></tr>
-<tr><td><a href="#Validations_exp_reg"><code>exp_reg</code></a></td><td>Alias de format con el nombre de la regla de la estructura.</td></tr>
+<tr><td><a href="#Validations_exp_reg"><code>exp_reg</code></a></td><td>Comprueba una expresión regular.</td></tr>
 <tr><td><a href="#Validations_exist_file"><code>exist_file</code></a></td><td>Comprueba que se ha elegido al menos un fichero.</td></tr>
 <tr><td><a href="#Validations_max_size_file"><code>max_size_file</code></a></td><td>Comprueba el tamaño máximo del fichero.</td></tr>
 <tr><td><a href="#Validations_type_file"><code>type_file</code></a></td><td>Comprueba el tipo MIME del fichero.</td></tr>
@@ -1890,21 +1859,9 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si la longitud es &lt;= maxsize</p>
 </article>
-<article class="api_metodo" id="Validations_format">
-<h4><code><span class="api_nombre">format</span>(valor, exprreg)</code></h4>
-<p>Comprueba una expresión regular (en la estructura se llama exp_reg).</p>
-<table class="api_tabla">
-<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
-<tbody>
-<tr><td><code>valor</code></td><td><code class="api_tipo">*</code></td><td>Valor del campo</td></tr>
-<tr><td><code>exprreg</code></td><td><code class="api_tipo">string</code></td><td>Expresión regular</td></tr>
-</tbody>
-</table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si el valor cumple la expresión</p>
-</article>
 <article class="api_metodo" id="Validations_exp_reg">
 <h4><code><span class="api_nombre">exp_reg</span>(valor, exprreg)</code></h4>
-<p>Alias de format con el nombre de la regla de la estructura.</p>
+<p>Comprueba una expresión regular.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -2165,7 +2122,6 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
 <tr><td><a href="#Idioma_constructor"><code>constructor</code></a></td><td>Lee el idioma de la cookie (ES por defecto) y prepara el almacén de textos generados.</td></tr>
-<tr><td><a href="#Idioma_actual"><code>actual</code></a></td><td>Devuelve el idioma actual.</td></tr>
 <tr><td><a href="#Idioma_diccionario"><code>diccionario</code></a></td><td>Devuelve el diccionario completo de un idioma.</td></tr>
 <tr><td><a href="#Idioma_registrarEntidad"><code>registrarEntidad</code></a></td><td>Genera en tiempo real los textos de interfaz de una entidad a partir de las plantillas de cada idioma.</td></tr>
 <tr><td><a href="#Idioma_textoError"><code>textoError</code></a></td><td>Devuelve el texto de un código de error en el idioma actual.</td></tr>
@@ -2177,11 +2133,6 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <article class="api_metodo" id="Idioma_constructor">
 <h4><code><span class="api_nombre">new Idioma</span>()</code></h4>
 <p>Lee el idioma de la cookie (ES por defecto) y prepara el almacén de textos generados.</p>
-</article>
-<article class="api_metodo" id="Idioma_actual">
-<h4><code><span class="api_nombre">actual</span>()</code></h4>
-<p>Devuelve el idioma actual.</p>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Código del idioma ('ES' o 'EN')</p>
 </article>
 <article class="api_metodo" id="Idioma_diccionario">
 <h4><code><span class="api_nombre">diccionario</span>(lang = this.lang)</code></h4>

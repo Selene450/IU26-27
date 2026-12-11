@@ -175,8 +175,15 @@ class dom_fields extends dom_form{
 				});
 				return grupo;
 			}
-			case 'date':
-				return this.crearCampoFecha(atributo);
+			case 'date': {
+				// input text que siempre muestra dd/mm/aaaa (el input date nativo usa el formato del navegador);
+				// colocarCalendario le añade el calendario cuando el campo ya está en el formulario
+				const fecha = this.createInput(atributo, 'text');
+				fecha.size = 10;
+				fecha.placeholder = 'dd/mm/aaaa';
+				fecha.dataset.fecha = 'dd/mm/aaaa';
+				return fecha;
+			}
 			default: {
 				const entrada = this.createInput(atributo, tipo);
 				if (html.component_visible_size) { entrada.size = html.component_visible_size; }
@@ -190,25 +197,9 @@ class dom_fields extends dom_form{
 	}
 
 	/**
-	 * Crea un campo de fecha que siempre muestra dd/mm/aaaa (el input date nativo muestra el
-	 * formato del navegador). Es un input text dd/mm/aaaa con un botón que abre un calendario;
-	 * al elegir un día se escribe en dd/mm/aaaa y se lanza change para validarlo.
-	 * El botón y el calendario se añaden junto al campo cuando este se coloca en el formulario.
-	 * @param {string} atributo Nombre del atributo (id del input text)
-	 * @returns {HTMLInputElement} Input text de la fecha
-	 */
-	crearCampoFecha(atributo) {
-		const texto = this.createInput(atributo, 'text');
-		texto.size = 10;
-		texto.placeholder = 'dd/mm/aaaa';
-		texto.dataset.fecha = 'dd/mm/aaaa';
-		return texto;
-	}
-
-	/**
 	 * Añade al lado de un campo de fecha el calendario: un contenedor selector_calendario_ID
-	 * (oculto hasta activar_calendario) con el botón boton_calendario_ID y el input date
-	 * calendario_ID, que solo se usa para elegir el día (clase selector_fecha de IU.css).
+	 * con el botón boton_calendario_ID y el input date calendario_ID, que solo se usa para elegir
+	 * el día (clase selector_fecha de IU.css): al elegirlo se escribe en el campo y se valida.
 	 * El valor que se valida y se envía es siempre el del campo de texto (dd/mm/aaaa).
 	 * Los límites (html.calendario de la estructura) se guardan en data-min y data-max del
 	 * calendario: así se pueden cambiar también desde personalized_form_ATRIBUTO.
@@ -221,11 +212,12 @@ class dom_fields extends dom_form{
 		const idcampo = texto.id;
 		const contenedor = document.createElement('span');
 		contenedor.id = 'selector_calendario_' + idcampo;
-		contenedor.className = 'calendario oculto';
+		contenedor.className = 'calendario';
 		const boton = document.createElement('button');
 		boton.type = 'button';
 		boton.id = 'boton_calendario_' + idcampo;
 		boton.className = 'boton_calendario';
+		boton.dataset.titulo = 'text_icono_calendario'; // idioma.aplicar() pone el título traducido
 		const icono = document.createElement('img');
 		icono.src = './iconos/calendario.png';
 		icono.alt = '';
@@ -239,7 +231,11 @@ class dom_fields extends dom_form{
 		calendario.tabIndex = -1;
 		calendario.dataset.min = config.min || '';
 		calendario.dataset.max = config.max || '';
-		calendario.addEventListener('change', () => this.elegir_fecha_calendario(idcampo));
+		calendario.addEventListener('change', () => {
+			const campo = document.getElementById(idcampo);
+			campo.value = this.iso_a_fecha(calendario.value);
+			campo.dispatchEvent(new Event('blur'));
+		});
 		contenedor.append(boton, calendario);
 		texto.after(contenedor);
 		if (antesDeAbrir) {
@@ -247,7 +243,6 @@ class dom_fields extends dom_form{
 		} else {
 			delete this.antesDeAbrirCalendario[idcampo];
 		}
-		this.activar_calendario(idcampo);
 	}
 
 	// ---------- calendario de los campos de fecha ----------
@@ -299,19 +294,6 @@ class dom_fields extends dom_form{
 	}
 
 	/**
-	 * muestra el icono del calendario
-	 * @param {string} idcampo id del campo de fecha
-	 * @returns {void}
-	 */
-	activar_calendario(idcampo){
-		let boton = document.getElementById('boton_calendario_'+idcampo);
-		boton.title = (window.traduccion && window.traduccion['text_icono_calendario']) ? window.traduccion['text_icono_calendario'] : '';
-		boton.setAttribute('aria-label', boton.title);
-		boton.dataset.titulo = 'text_icono_calendario';
-		document.getElementById('selector_calendario_'+idcampo).classList.remove('oculto');
-	}
-
-	/**
 	 * abre el calendario en la fecha del campo, con los límites de data-min y data-max
 	 * y, si la clase de la entidad lo personaliza, con sus cambios
 	 * @param {string} idcampo id del campo de fecha
@@ -332,17 +314,6 @@ class dom_fields extends dom_form{
 			calendario.focus();
 			calendario.click();
 		}
-	}
-
-	/**
-	 * pasa la fecha elegida al campo y lo valida
-	 * @param {string} idcampo id del campo de fecha
-	 * @returns {void}
-	 */
-	elegir_fecha_calendario(idcampo){
-		let campo = document.getElementById(idcampo);
-		campo.value = this.iso_a_fecha(document.getElementById('calendario_'+idcampo).value);
-		campo.dispatchEvent(new Event('blur'));
 	}
 
 	/**

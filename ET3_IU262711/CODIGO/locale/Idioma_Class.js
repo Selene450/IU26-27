@@ -31,14 +31,6 @@ class Idioma {
 	}
 
 	/**
-	 * Devuelve el idioma actual.
-	 * @returns {string} Código del idioma ('ES' o 'EN')
-	 */
-	actual() {
-		return this.lang;
-	}
-
-	/**
 	 * Devuelve el diccionario completo de un idioma: textos fijos + textos generados.
 	 * @param {string} [lang=this.lang] Código de idioma (ES, EN)
 	 * @returns {Object<string, string>} Diccionario clave → texto

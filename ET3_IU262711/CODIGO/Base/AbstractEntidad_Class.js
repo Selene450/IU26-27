@@ -138,16 +138,6 @@ class AbstractEntidad {
 	}
 
 	/**
-	 * Indica si el atributo tiene alguna validación en alguna acción.
-	 * @param {string} atributo Nombre del atributo
-	 * @returns {boolean} true si tiene validaciones
-	 */
-	tieneValidaciones(atributo) {
-		const validaciones = this.definicion(atributo).rules.validations || {};
-		return Object.values(validaciones).some((reglas) => Object.keys(reglas || {}).length > 0);
-	}
-
-	/**
 	 * Indica si el atributo admite valor vacío en la acción (db.is_null[accion]).
 	 * @param {string} atributo Nombre del atributo
 	 * @param {string} accion Acción
@@ -156,14 +146,6 @@ class AbstractEntidad {
 	permiteNulo(atributo, accion) {
 		const isNull = this.definicion(atributo).db.is_null;
 		return isNull === true || (!!isNull && isNull[accion] === true);
-	}
-
-	/**
-	 * Atributos clave primaria.
-	 * @returns {string[]} Atributos con db.is_pk
-	 */
-	clavesPrimarias() {
-		return this.nombresAtributos().filter((a) => this.definicion(a).db.is_pk);
 	}
 
 	/**
@@ -218,10 +200,11 @@ class AbstractEntidad {
 	 * @returns {'editable'|'lectura'|'oculto'} Modo del campo
 	 */
 	modoCampo(atributo, accion) {
-		const { db } = this.definicion(atributo);
+		const { db, rules } = this.definicion(atributo);
 		const fichero = this.esFichero(atributo, accion);
 		const conReglas = Object.keys(this.reglas(atributo, accion)).length > 0;
-		const sinReglas = !this.tieneValidaciones(atributo);
+		// sin validaciones en ninguna acción
+		const sinReglas = Object.values(rules.validations || {}).every((reglas) => Object.keys(reglas || {}).length === 0);
 
 		switch (accion) {
 			case 'DELETE':
@@ -491,15 +474,6 @@ class AbstractEntidad {
 		}
 	}
 
-	/**
-	 * Indica si existe en this.datos una tupla con esos valores de atributo.
-	 * @param {Object} tupla Valores {atributo: valor}
-	 * @returns {boolean} true si existe
-	 */
-	existeTupla(tupla) {
-		return this.datos.some((t) => Object.keys(tupla).every((a) => String(this.valorClave(a, t[a])) === String(tupla[a])));
-	}
-
 	/* ================================================================== */
 	/* Tabla de datos                                                      */
 	/* ================================================================== */
@@ -584,11 +558,13 @@ class AbstractEntidad {
 			return;
 		}
 		const tupla = (f, c) => ({ ...f.valores, ...c.valores });
+		// una casilla está marcada si en this.datos hay una tupla con todos sus valores
+		const existe = (valores) => this.datos.some((t) => Object.keys(valores).every((a) => String(this.valorClave(a, t[a])) === String(valores[a])));
 		this.dom.crearTablaMatriz('IU_manage_table', {
 			claseTituloFilas: matriz.title || '',
 			filas,
 			columnas,
-			marcado: (f, c) => this.existeTupla(tupla(f, c)),
+			marcado: (f, c) => existe(tupla(f, c)),
 			alCambiar: (f, c, marcado) => this.cambiarRelacion(tupla(f, c), marcado)
 		});
 	}
@@ -790,9 +766,12 @@ class AbstractEntidad {
 				modo = 'prueba';
 			}
 			const html = this.htmlCampo(atributo, accion);
+			// si la clase tiene personalized_calendario_ATRIBUTO, se llama al abrir el calendario de esa fecha
+			const metodoCalendario = 'personalized_calendario_' + atributo;
+			const alAbrirCalendario = typeof this[metodoCalendario] === 'function' ? (calendario) => this[metodoCalendario](calendario, accion) : null;
 			const opciones = this.opcionesFormulario[atributo] || this.opcionesEstaticas(atributo, html);
 			const control = this.dom.crearCampo(formulario, atributo, html, modo, opciones,
-				this.valorInicial(atributo, fila, modo), this.funcionCalendario(atributo, accion));
+				this.valorInicial(atributo, fila, modo), alAbrirCalendario);
 
 			const validar = () => this.validarCampo(accion, atributo);
 			const conValidacion = modo === 'editable' && !['DELETE', 'SHOWCURRENT'].includes(accion);
@@ -837,18 +816,6 @@ class AbstractEntidad {
 			return this[metodo](html, accion) || html;
 		}
 		return html;
-	}
-
-	/**
-	 * Si la clase de entidad tiene el método personalized_calendario_ATRIBUTO(calendario, accion),
-	 * devuelve la función que lo llama al abrir el calendario de esa fecha; si no, null.
-	 * @param {string} atributo Nombre del atributo
-	 * @param {string} accion Acción
-	 * @returns {Function|null} Función (calendario) => void o null
-	 */
-	funcionCalendario(atributo, accion) {
-		const metodo = 'personalized_calendario_' + atributo;
-		return typeof this[metodo] === 'function' ? (calendario) => this[metodo](calendario, accion) : null;
 	}
 
 	/**

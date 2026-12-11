@@ -42,23 +42,13 @@ class Validations {
 	}
 
 	/**
-	 * Comprueba una expresión regular (en la estructura se llama exp_reg).
-	 * @param {*} valor Valor del campo
-	 * @param {string} exprreg Expresión regular
-	 * @returns {boolean} true si el valor cumple la expresión
-	 */
-	format(valor, exprreg) {
-		return new RegExp(exprreg).test(String(valor ?? ''));
-	}
-
-	/**
-	 * Alias de format con el nombre de la regla de la estructura.
+	 * Comprueba una expresión regular.
 	 * @param {*} valor Valor del campo
 	 * @param {string} exprreg Expresión regular
 	 * @returns {boolean} true si el valor cumple la expresión
 	 */
 	exp_reg(valor, exprreg) {
-		return this.format(valor, exprreg);
+		return new RegExp(exprreg).test(String(valor ?? ''));
 	}
 
 	/**

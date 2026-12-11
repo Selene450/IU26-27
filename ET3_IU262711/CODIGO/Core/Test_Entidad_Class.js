@@ -89,14 +89,14 @@ class Test_entidad {
 			pruebas.push({ regla: 'max_size', valor: 'a'.repeat(max + 1), esperado: v.codigoRegla(reglas.max_size) });
 		}
 		if (expresion !== null) {
-			const incorrecto = this.buscarValor(min, max, (valor) => !(valor.trim() === '' && nulo) && !v.format(valor, expresion));
+			const incorrecto = this.buscarValor(min, max, (valor) => !(valor.trim() === '' && nulo) && !v.exp_reg(valor, expresion));
 			if (incorrecto !== null) {
 				pruebas.push({ regla: 'exp_reg', valor: incorrecto, esperado: v.codigoRegla(reglas.exp_reg) });
 			}
 		}
 		if (!('personalized' in reglas)) {
 			const tipo = this.entidad.tipoCampo(atributo, accion);
-			const correcto = this.buscarValor(min, max, (valor) => valor.trim() !== '' && (expresion === null || v.format(valor, expresion)), tipo);
+			const correcto = this.buscarValor(min, max, (valor) => valor.trim() !== '' && (expresion === null || v.exp_reg(valor, expresion)), tipo);
 			if (correcto !== null) {
 				pruebas.push({ regla: 'valido', valor: correcto, esperado: true });
 			}
@@ -149,7 +149,7 @@ class Test_entidad {
 		const formato = parametro('format_name_file');
 		const tipoValido = Array.isArray(tipos) ? tipos[0] : (tipos || 'application/octet-stream');
 		const nombres = ['foto.jpg', 'abc.jpg', 'fichero.pdf', 'documento.txt', 'imagen.png', 'abc.jpeg'];
-		const nombreValido = formato ? (nombres.find((n) => v.format(n, formato)) ?? null) : 'fichero.txt';
+		const nombreValido = formato ? (nombres.find((n) => v.exp_reg(n, formato)) ?? null) : 'fichero.txt';
 		const tamanoValido = maximo !== undefined ? Math.min(1000, Number(maximo)) : 1000;
 		const pruebas = [];
 
@@ -172,7 +172,7 @@ class Test_entidad {
 			const superaPersonalizada = (n) => !personalizadaPrimero ||
 				this.entidad.ejecutarPersonalizada(atributo, [{ name: n, type: tipoValido, size: tamanoValido }], accion) === true;
 			const nombreIncorrecto = ['#.#', '1.x', 'a b.zz', 'fichero#.#', 'foto1.x', 'a b c d.zz']
-				.find((n) => !v.format(n, formato) && superaPersonalizada(n));
+				.find((n) => !v.exp_reg(n, formato) && superaPersonalizada(n));
 			if (nombreIncorrecto) {
 				pruebas.push({ regla: 'format_name_file', valor: { format_name_file: nombreIncorrecto, type_file: tipoValido, max_size_file: tamanoValido }, esperado: v.codigoRegla(reglas.format_name_file) });
 			}

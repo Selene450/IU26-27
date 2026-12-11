@@ -246,9 +246,6 @@ h1, h2, h3, h4, h5, h6 {
 	position: relative;
 	display: inline-flex;
 }
-.calendario.oculto {
-	display: none;
-}
 .boton_calendario {
 	cursor: pointer;
 	padding: 0;
