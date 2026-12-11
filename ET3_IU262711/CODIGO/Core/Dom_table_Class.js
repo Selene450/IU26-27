@@ -82,7 +82,7 @@ class dom_table {
 	 * Al marcar/desmarcar se llama a alCambiar; si devuelve false se deshace el cambio.
 	 * @param {string} idcontenedor Id del contenedor
 	 * @param {Object} config Configuración
-	 * @param {string} config.claseTituloFilas Clave de traducción de la cabecera de la primera columna
+	 * @param {string} config.claseTituloFilas Título de la esquina: clave de traducción o texto literal
 	 * @param {Array<{clave:*, texto:string}>} config.filas Filas
 	 * @param {Array<{clave:*, texto:string}>} config.columnas Columnas
 	 * @param {Function} config.marcado (fila, columna) => boolean
@@ -105,6 +105,8 @@ class dom_table {
 		const filaCabecera = document.createElement('tr');
 		const esquina = document.createElement('th');
 		esquina.className = config.claseTituloFilas + ' matriz_primera_columna';
+		// si es una clave de traducción, idioma.aplicar() lo sustituye por el texto del idioma
+		esquina.textContent = config.claseTituloFilas;
 		filaCabecera.append(esquina);
 		for (const columna of config.columnas) {
 			const th = document.createElement('th');

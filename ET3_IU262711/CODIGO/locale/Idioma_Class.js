@@ -4,11 +4,11 @@
  * - Guarda el idioma elegido en una cookie.
  * - Traduce en tiempo real los textos de interfaz: cualquier elemento cuya clase coincida
  *   con una clave del diccionario (textos_ES, textos_EN) recibe el texto traducido.
- * - Genera en tiempo real los textos de cada entidad (menú, título de página y títulos de
+ * - Genera en tiempo real los textos de cada entidad (título de página y títulos de
  *   formulario) a partir de las plantillas `plantilla_*` de los ficheros de textos, porque
  *   desde JS no se pueden escribir ficheros de traducción.
  * - No traduce nombres de atributo ni mensajes de error: los códigos de error se muestran
- *   con sufijo `_ES` o `_EN` según el idioma actual.
+ *   con sufijo `-ES` o `-EN` según el idioma actual.
  */
 class Idioma {
 
@@ -50,7 +50,7 @@ class Idioma {
 
 	/**
 	 * Genera en tiempo real los textos de interfaz de una entidad a partir de las plantillas
-	 * de cada idioma: text_menu_X, text_titulo_page_X y text_titulo_form_X_ACCION.
+	 * de cada idioma: text_titulo_page_X y text_titulo_form_X_ACCION.
 	 * Si falta una plantilla se usa el nombre de la entidad.
 	 * @param {string} entidad Nombre de la entidad
 	 * @returns {void}
@@ -61,7 +61,6 @@ class Idioma {
 			const fijos = window['textos_' + lang] || {};
 			const nombre = fijos['text_entidad_' + entidad] || entidad;
 			const rellenar = (plantilla) => (fijos[plantilla] || '{entidad}').replaceAll('{entidad}', nombre);
-			this.generados[lang]['text_menu_' + entidad] = rellenar('plantilla_menu');
 			this.generados[lang]['text_titulo_page_' + entidad] = rellenar('plantilla_titulo_page');
 			for (const accion of acciones) {
 				this.generados[lang]['text_titulo_form_' + entidad + '_' + accion] = rellenar('plantilla_titulo_form_' + accion);
@@ -83,10 +82,9 @@ class Idioma {
 	 * Cambia (si se indica) el idioma y traduce toda la página:
 	 *  - elementos con clase = clave: IMG recibe title y alt; INPUT, placeholder y title; el resto, el texto;
 	 *  - elementos con atributo data-titulo = clave: reciben el title (p. ej. el botón del calendario);
-	 *  - elementos con clase codigo_error y atributo data-codigo: muestran codigo_IDIOMA.
+	 *  - elementos con clase codigo_error y atributo data-codigo: muestran codigo-IDIOMA.
 	 * @param {string} [lang=''] Idioma (ES, EN). Si está vacío se mantiene el actual.
 	 * @returns {void}
-ET3 · Interfaces de Usuario · IU262711
 	 */
 	aplicar(lang = '') {
 		if (lang !== '' && this.disponibles.includes(lang)) {

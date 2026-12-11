@@ -27,7 +27,7 @@ class funcionalidad_accion extends AbstractEntidad {
 	 */
 	personalized_matriz() {
 		return {
-			title: 'text_matriz_funcionalidad',
+			title: 'funcionalidad / accion',
 			rows: { entity: 'funcionalidad', attributes: ['id_funcionalidad'] },
 			columns: { entity: 'accion', attributes: ['id_accion'] },
 			delete_dependents: ['rolaccionfuncionalidad']

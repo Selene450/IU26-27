@@ -80,21 +80,34 @@ class AbstractEntidad {
 	}
 
 	/**
+	 * Tipo de control de un atributo en una acción, con los cambios que haga la clase de la
+	 * entidad en personalized_html_ATRIBUTO.
+	 * @param {string} atributo Nombre del atributo
+	 * @param {string} [accion] Acción (por defecto la del formulario abierto; si no hay, SHOWCURRENT, que es la de la tabla)
+	 * @returns {string} Tipo devuelto por dom.tipoControl
+	 */
+	tipoCampo(atributo, accion = this.accion || 'SHOWCURRENT') {
+		return this.dom.tipoControl(this.htmlCampo(atributo, accion));
+	}
+
+	/**
 	 * Indica si el atributo es un campo de subida de fichero.
 	 * @param {string} atributo Nombre del atributo
+	 * @param {string} [accion] Acción (ver tipoCampo)
 	 * @returns {boolean} true si es input file
 	 */
-	esFichero(atributo) {
-		return this.dom.tipoControl(this.definicion(atributo).html) === 'file';
+	esFichero(atributo, accion) {
+		return this.tipoCampo(atributo, accion) === 'file';
 	}
 
 	/**
 	 * Indica si el atributo es una fecha (html.type date): se muestra, valida y envía como dd/mm/aaaa.
 	 * @param {string} atributo Nombre del atributo
+	 * @param {string} [accion] Acción (ver tipoCampo)
 	 * @returns {boolean} true si es una fecha
 	 */
-	esFecha(atributo) {
-		return this.dom.tipoControl(this.definicion(atributo).html) === 'date';
+	esFecha(atributo, accion) {
+		return this.tipoCampo(atributo, accion) === 'date';
 	}
 
 	/**
@@ -206,7 +219,7 @@ class AbstractEntidad {
 	 */
 	modoCampo(atributo, accion) {
 		const { db } = this.definicion(atributo);
-		const fichero = this.esFichero(atributo);
+		const fichero = this.esFichero(atributo, accion);
 		const conReglas = Object.keys(this.reglas(atributo, accion)).length > 0;
 		const sinReglas = !this.tieneValidaciones(atributo);
 
@@ -349,7 +362,7 @@ class AbstractEntidad {
 			if (this.modoCampo(atributo, accion) === 'oculto' || !document.getElementById(atributo)) {
 				continue;
 			}
-			if (this.esFichero(atributo)) {
+			if (this.esFichero(atributo, accion)) {
 				const ficheros = this.dom.leerFicheros(atributo);
 				if (ficheros.length > 0) {
 					datos[atributo] = ficheros[0];
@@ -449,8 +462,7 @@ class AbstractEntidad {
 
 	/**
 	 * Borra en las entidades de delete_dependents (configMatriz) las tuplas que contienen
-	 * los valores de la tupla (p. ej. los permisos de rolaccionfuncionalidad de una pareja
-	 * funcionalidad/acción que se va a borrar).
+	 * los valores de la tupla.
 	 * @param {Object} tupla Valores {atributo: valor}
 	 * @returns {Promise<boolean>} false si algún borrado falla (se muestra el error)
 	 */
@@ -550,7 +562,7 @@ class AbstractEntidad {
 	 *  - rows / columns: {entity, attributes}: las filas y columnas son los registros de esa entidad;
 	 *    de cada uno se toman los atributos indicados, y su texto es el de las claves foráneas de
 	 *    esta entidad (el `show` de su clave foránea), unidos con ' / '.
-	 *  - title: clave de traducción de la cabecera de las filas.
+	 *  - title: título de la esquina superior izquierda: clave de traducción o texto literal (no se traduce).
 	 * Cada casilla es la tupla fila + columna: marcada si existe; al cambiarla se hace ADD o DELETE.
 	 * Los filtros de la búsqueda (this.filtroBusqueda) quitan filas y columnas.
 	 * @returns {Promise<void>}
@@ -759,7 +771,7 @@ class AbstractEntidad {
 	/**
 	 * Construye (sin pedir nada al back) el formulario de una acción.
 	 * En modo prueba todos los campos que no son fichero se crean como input text para
-	 * poder escribir cualquier valor de test.
+	 * poder escribir cualquier valor de test, y no se aplica personalized_form_ATRIBUTO.
 	 * @param {string} accion Acción
 	 * @param {Object|null} fila Tupla o null
 	 * @param {boolean} [modoPrueba=false] true para los tests
@@ -782,10 +794,21 @@ class AbstractEntidad {
 			const control = this.dom.crearCampo(formulario, atributo, html, modo, opciones,
 				this.valorInicial(atributo, fila, modo), this.funcionCalendario(atributo, accion));
 
-			if (modo === 'editable' && !['DELETE', 'SHOWCURRENT'].includes(accion)) {
-				this.dom.engancharValidacion(control, () => this.validarCampo(accion, atributo));
+			const validar = () => this.validarCampo(accion, atributo);
+			const conValidacion = modo === 'editable' && !['DELETE', 'SHOWCURRENT'].includes(accion);
+			if (conValidacion) {
+				this.dom.engancharValidacion(control, validar);
+			}
+			if (modoPrueba) {
+				continue; // los tests prueban las validaciones con cualquier valor, sin los cambios del campo
 			}
 			this.personalizarCampo(atributo, accion, control, fila);
+			// si la clase ha sustituido el control por otro con el mismo id, el nuevo también se valida
+			const actual = document.getElementById(atributo);
+			if (conValidacion && actual && actual !== control) {
+				actual.classList.add('control_formulario');
+				this.dom.engancharValidacion(actual, validar);
+			}
 		}
 
 		if (accion !== 'SHOWCURRENT') {
@@ -830,7 +853,8 @@ class AbstractEntidad {
 
 	/**
 	 * Comprueba si la clase de entidad tiene el método personalized_form_ATRIBUTO y, si lo
-	 * tiene, lo llama para que cambie el campo (punto de personalización).
+	 * tiene, lo llama para que cambie el campo (punto de personalización). Puede incluso sustituir el
+	 * control por otro con el mismo id: se valida y se envía igual.
 	 * @param {string} atributo Nombre del atributo
 	 * @param {string} accion Acción
 	 * @param {HTMLElement} control Control creado
@@ -889,7 +913,7 @@ class AbstractEntidad {
 	 */
 	validarCampo(accion, atributo, marcar = true) {
 		const reglas = this.reglas(atributo, accion);
-		const fichero = this.esFichero(atributo);
+		const fichero = this.esFichero(atributo, accion);
 		const valor = fichero ? this.dom.leerFicheros(atributo) : this.valorParaValidar(atributo);
 		const vacio = fichero ? valor.length === 0 : String(valor).trim() === '';
 

@@ -27,7 +27,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 	 */
 	personalized_matriz() {
 		return {
-			title: 'text_matriz_funcionalidad',
+			title: 'funcionalidad_accion / rol',
 			rows: { entity: 'funcionalidad_accion', attributes: ['id_funcionalidad', 'id_accion'] },
 			columns: { entity: 'rol', attributes: ['id_rol'] }
 		};

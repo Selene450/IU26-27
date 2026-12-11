@@ -5,8 +5,10 @@
  *  - Mostrar los datos de los alumnos leídos de def_datos_IU262711 (ET3_Datos_IU262711.js).
  *  - Recorrer los directorios de ./app/ y crear el menú con una opción por entidad
  *    (cada entidad está en app/ENTIDAD/ con ENTIDAD_estructura.js y, opcionalmente,
- *    ENTIDAD_Class.js y ENTIDAD_tests.js; también se admite ENTIDAD_estructura.js suelto en app/).
- *  - Cargar dinámicamente (sin declararlos en el head) los ficheros de la entidad elegida.
+ *    ENTIDAD_Class.js y ENTIDAD_tests.js).
+ *  - Cargar dinámicamente (sin declararlos en el head) los ficheros de la entidad elegida, comprobando
+ *    antes de ejecutarlos que no tienen errores; si los tienen, modal de error.
+ *  - Comprobar que el nombre del fichero de estructura y su entity coinciden con el del directorio; si no, modal de error.
  *  - Comprobar si existe la clase de la entidad: si existe la instancia; si no, instancia AbstractEntidad.
  *  - Avisar si la estructura usa validaciones personalized sin la clase/métodos necesarios y
  *    ofrecer una plantilla de la clase para rellenar.
@@ -21,8 +23,10 @@ class Gestor {
 		this.rutaApp = './app/';
 		/** Nombre de la variable con los datos de los alumnos. @type {string} */
 		this.variableDatosAlumnos = 'def_datos_IU262711';
-		/** Ficheros de cada entidad. @type {Map<string, {estructura:string, clase:(string|null), tests:(string|null)}>} */
+		/** Ficheros de cada entidad (estructuraErronea: fichero de estructura con otro nombre, si falta el correcto). @type {Map<string, {estructura:string, estructuraErronea:(string|null), clase:(string|null), tests:(string|null)}>} */
 		this.entidades = new Map();
+		/** Error de cada fichero de app/ que no se puede ejecutar (ruta → descripción). @type {Map<string, string>} */
+		this.erroresFicheros = new Map();
 
 		this.mostrarDatosAlumnos();
 		/** Se resuelve cuando el menú está construido. @type {Promise<void>} */
@@ -116,9 +120,9 @@ class Gestor {
 	}
 
 	/**
-	 * Recorre ./app/ y localiza las entidades:
-	 *  - app/ENTIDAD/ENTIDAD_estructura.js (+ ENTIDAD_Class.js, ENTIDAD_tests.js si existen)
-	 *  - app/ENTIDAD_estructura.js (+ app/ENTIDAD_Class.js, app/ENTIDAD_tests.js si existen)
+	 * Recorre ./app/ y localiza las entidades: cada directorio app/ENTIDAD/ es una entidad del menú
+	 * (con ENTIDAD_Class.js y ENTIDAD_tests.js si existen). Los ficheros sueltos en app/ se ignoran.
+	 * Si a un directorio le falta ENTIDAD_estructura.js (o tiene otro nombre), cargarEntidad muestra el modal de error al elegirlo.
 	 * @returns {Promise<void>} Rellena this.entidades
 	 */
 	async descubrirEntidades() {
@@ -128,27 +132,14 @@ class Gestor {
 		for (const directorio of raiz.directorios) {
 			const ruta = this.rutaApp + directorio + '/';
 			const ficheros = (await this.listarDirectorio(ruta)).ficheros;
-			if (ficheros.includes(directorio + '_estructura.js')) {
-				this.entidades.set(directorio, {
-					estructura: ruta + directorio + '_estructura.js',
-					clase: ficheros.includes(directorio + '_Class.js') ? ruta + directorio + '_Class.js' : null,
-					tests: ficheros.includes(directorio + '_tests.js') ? ruta + directorio + '_tests.js' : null
-				});
-			}
+			const estructura = directorio + '_estructura.js';
+			this.entidades.set(directorio, {
+				estructura: ruta + estructura,
+				estructuraErronea: ficheros.includes(estructura) ? null : (ficheros.find((f) => f.endsWith('_estructura.js')) || null),
+				clase: ficheros.includes(directorio + '_Class.js') ? ruta + directorio + '_Class.js' : null,
+				tests: ficheros.includes(directorio + '_tests.js') ? ruta + directorio + '_tests.js' : null
+			});
 		}
-
-		for (const fichero of raiz.ficheros) {
-			const coincidencia = /^(.+)_estructura\.js$/.exec(fichero);
-			if (coincidencia && !this.entidades.has(coincidencia[1])) {
-				const nombre = coincidencia[1];
-				this.entidades.set(nombre, {
-					estructura: this.rutaApp + fichero,
-					clase: raiz.ficheros.includes(nombre + '_Class.js') ? this.rutaApp + nombre + '_Class.js' : null,
-					tests: raiz.ficheros.includes(nombre + '_tests.js') ? this.rutaApp + nombre + '_tests.js' : null
-				});
-			}
-		}
-
 	}
 
 	/**
@@ -173,7 +164,8 @@ class Gestor {
 	}
 
 	/**
-	 * Dibuja las opciones del menú para las entidades descubiertas.
+	 * Dibuja las opciones del menú para las entidades descubiertas. El texto de cada opción es el
+	 * nombre del directorio de app/ tal cual: no se traduce ni depende de `entity` de la estructura.
 	 * @returns {void}
 	 */
 	mostrarMenuEntidades() {
@@ -186,7 +178,6 @@ class Gestor {
 			const enlace = document.createElement('a');
 			enlace.href = '#' + nombre;
 			enlace.id = 'menu_' + nombre;
-			enlace.className = 'text_menu_' + nombre;
 			enlace.textContent = nombre;
 			enlace.addEventListener('click', (evento) => {
 				evento.preventDefault();
@@ -203,20 +194,102 @@ class Gestor {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * Carga un fichero JS añadiendo un elemento script al head (una sola vez por fichero).
+	 * Carga un fichero JS (una sola vez). Antes de ejecutarlo comprueba que no tiene errores de
+	 * sintaxis (comprobarFichero); si los tiene, no lo ejecuta. Si falla la comprobación o la
+	 * ejecución, muestra el modal de error con el fichero, la línea y el error.
 	 * @param {string} ruta Ruta relativa del fichero
-	 * @returns {Promise<boolean>} true si está cargado, false si no existe o falla
+	 * @returns {Promise<boolean>} true si está cargado, false si no existe o tiene errores (los errores quedan en this.erroresFicheros)
 	 */
-	cargarScript(ruta) {
-		if (document.querySelector('script[data-ruta="' + CSS.escape(ruta) + '"]')) {
-			return Promise.resolve(true);
+	async cargarScript(ruta) {
+		if (!document.querySelector('script[data-ruta="' + CSS.escape(ruta) + '"]')) {
+			this.erroresFicheros.delete(ruta);
+			const error = await this.comprobarFichero(ruta);
+			if (error) {
+				this.erroresFicheros.set(ruta, error);
+			} else if (!(await this.ejecutarFichero(ruta))) {
+				return false;
+			}
 		}
+		if (this.erroresFicheros.has(ruta)) {
+			new dom_fields().abrirModalError('text_error_fichero', [this.erroresFicheros.get(ruta)]);
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Comprueba la sintaxis de un fichero JS sin ejecutarlo: se analiza su código precedido de un
+	 * throw, así que si la sintaxis es correcta se para antes de la primera instrucción.
+	 * @param {string} ruta Ruta relativa del fichero
+	 * @returns {Promise<string|null>} Descripción del error (ruta:línea → error) o null si es correcto o no se puede leer
+	 */
+	async comprobarFichero(ruta) {
+		let codigo;
+		try {
+			const respuesta = await fetch(ruta, { cache: 'no-store' });
+			if (!respuesta.ok) {
+				return null;
+			}
+			codigo = await respuesta.text();
+		} catch (error) {
+			return null;
+		}
+		try {
+			// el eval va dentro de una función para que sus variables no pasen al ámbito global
+			new Function('codigo', 'eval(codigo)')('throw null;' + codigo);
+		} catch (error) {
+			if (error !== null) {
+				const linea = this.lineaErrorSintaxis(codigo);
+				return ruta + (linea ? ':' + linea : '') + ' → ' + error.name + ': ' + error.message;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Busca la línea de un error de sintaxis. El error que lanza eval no la incluye en todos los
+	 * navegadores, pero el evento error de un script sí: el código se mete en una función que no se llama.
+	 * @param {string} codigo Código con un error de sintaxis
+	 * @returns {number} Línea del error (0 si no se puede saber)
+	 */
+	lineaErrorSintaxis(codigo) {
+		let linea = 0;
+		const alFallar = (evento) => {
+			linea = evento.lineno || 0;
+			evento.preventDefault();
+		};
+		const script = document.createElement('script');
+		script.textContent = '(function () {' + codigo + '\n});';
+		window.addEventListener('error', alFallar);
+		document.head.append(script);
+		window.removeEventListener('error', alFallar);
+		script.remove();
+		return Math.min(linea, codigo.trimEnd().split('\n').length);
+	}
+
+	/**
+	 * Ejecuta un fichero JS añadiendo un elemento script al head. Si al ejecutarse da un error
+	 * (p. ej. usa una variable que no existe), lo guarda en this.erroresFicheros.
+	 * @param {string} ruta Ruta relativa del fichero
+	 * @returns {Promise<boolean>} true si se ha cargado (con o sin errores), false si no existe
+	 */
+	ejecutarFichero(ruta) {
 		return new Promise((resolve) => {
 			const script = document.createElement('script');
 			script.src = ruta;
 			script.dataset.ruta = ruta;
-			script.onload = () => resolve(true);
+			const alFallar = (evento) => {
+				if (evento.filename === script.src) {
+					this.erroresFicheros.set(ruta, ruta + ':' + evento.lineno + ' → ' + evento.message.replace(/^Uncaught /, ''));
+				}
+			};
+			window.addEventListener('error', alFallar);
+			script.onload = () => {
+				window.removeEventListener('error', alFallar);
+				resolve(true);
+			};
 			script.onerror = () => {
+				window.removeEventListener('error', alFallar);
 				script.remove();
 				resolve(false);
 			};
@@ -276,19 +349,34 @@ class Gestor {
 	 * Carga la estructura de la entidad y su clase (si existe) e instancia la entidad en la
 	 * variable global `entidad`: la clase de la entidad si existe y extiende AbstractEntidad;
 	 * si no, AbstractEntidad. Después busca y muestra los datos.
-	 * @param {string} nombre Nombre de la entidad
+	 * Si la estructura no se puede cargar, o el nombre de su fichero o su `entity` no coinciden con
+	 * el nombre del directorio, o la estructura o la clase tienen errores, muestra el modal de error
+	 * y la entidad no se abre.
+	 * @param {string} nombre Nombre de la entidad (el de su directorio en app/)
 	 * @returns {Promise<void>}
 	 */
 	async cargarEntidad(nombre) {
 		const ficheros = this.entidades.get(nombre);
 		const dom = new dom_fields();
+		if (ficheros && ficheros.estructuraErronea) {
+			dom.abrirModalError('text_error_nombre_fichero', ['app/' + nombre + '/', ficheros.estructuraErronea]);
+			return;
+		}
 		if (!ficheros || !(await this.cargarScript(ficheros.estructura))) {
-			dom.abrirModalError('text_error_estructura', [nombre]);
+			// si el fichero tiene errores, cargarScript ya ha mostrado el modal
+			if (!ficheros || !this.erroresFicheros.has(ficheros.estructura)) {
+				dom.abrirModalError('text_error_estructura', [nombre]);
+			}
 			return;
 		}
 		const estructura = await this.localizarEstructura(nombre, ficheros.estructura);
 		if (!estructura) {
 			dom.abrirModalError('text_error_estructura', [nombre]);
+			return;
+		}
+
+		if (estructura.entity !== nombre) {
+			dom.abrirModalError('text_error_nombre_estructura', ['app/' + nombre + '/', 'entity: ' + estructura.entity]);
 			return;
 		}
 
@@ -298,6 +386,8 @@ class Gestor {
 			if (typeof ClaseEntidad === 'function' && ClaseEntidad.prototype instanceof AbstractEntidad) {
 				Clase = ClaseEntidad;
 			}
+		} else if (this.erroresFicheros.has(ficheros.clase)) {
+			return;
 		}
 
 		entidad = new Clase(nombre, estructura);

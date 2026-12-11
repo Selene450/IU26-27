@@ -26,6 +26,7 @@ const estructura_persona = {
 			rules: {
 				validations: {
 					ADD: {
+						min_size: [1, 'dni_min_size_KO'],
 						personalized: [true, 'dni_persona_ocupado_KO']
 					}
 				}

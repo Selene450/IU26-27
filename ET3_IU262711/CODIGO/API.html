@@ -22,7 +22,7 @@
 
 	<nav id="api_indice" class="bordeado">
 		<h2>Índice</h2>
-		<p>14 clases y grupos de funciones, 145 métodos documentados.</p>
+		<p>14 clases y grupos de funciones, 149 métodos documentados.</p>
 		<ul>
 			<li><a href="#api_intro">Guía</a>
 				<ul>
@@ -36,12 +36,12 @@
 			</li>
 <li><a href="#grupo_Clase_general">Clase general</a>
 <ul>
-<li><a href="#Gestor"><code>Gestor</code></a> <span class="api_cuenta">11</span></li>
+<li><a href="#Gestor"><code>Gestor</code></a> <span class="api_cuenta">14</span></li>
 </ul>
 </li>
 <li><a href="#grupo_Base">Base</a>
 <ul>
-<li><a href="#AbstractEntidad"><code>AbstractEntidad</code></a> <span class="api_cuenta">53</span></li>
+<li><a href="#AbstractEntidad"><code>AbstractEntidad</code></a> <span class="api_cuenta">54</span></li>
 </ul>
 </li>
 <li><a href="#grupo_Core">Core</a>
@@ -172,7 +172,7 @@
 					<text x="350" y="87">Gestor: tabla de alumnos (ET3_Datos_IU262711.js)</text>
 					<text x="350" y="147">Recorre ./app/ con el listado de Live Server y crea el menú</text>
 					<text x="350" y="207">El usuario elige una entidad: cargarEntidad()</text>
-					<text x="350" y="279">¿Se carga ENTIDAD_estructura.js?</text>
+					<text x="350" y="279">¿Estructura cargada y nombres correctos?</text>
 					<text x="625" y="279">Modal de error</text>
 					<text x="350" y="369">¿Hay ENTIDAD_Class.js?</text>
 					<text x="100" y="369">new ENTIDAD()</text>
@@ -216,8 +216,13 @@
 				<path d="M490,450 H508" class="api_fl_flechas api_fl_aviso"/>
 			</svg>
 			<p>Los tests no se cargan al elegir la entidad: <code>ENTIDAD_tests.js</code> lo carga <code>Test_entidad</code> al pulsar TEST.
-			Las cajas con borde discontinuo son avisos en el modal de error: el modal de estructura detiene la carga; el de
+			Las cajas con borde discontinuo son avisos en el modal de error: el modal de estructura (no se puede
+			cargar, o el nombre del fichero o su <code>entity</code> no coinciden con el nombre del directorio) detiene la carga; el de
 			<code>specialized_test_*</code> solo avisa (la entidad se muestra igualmente).</p>
+			<p>Antes de ejecutar un fichero de <code>app/</code> (estructura, clase o tests), el <code>Gestor</code> comprueba que no tiene
+			errores de sintaxis. Si los tiene, no lo ejecuta y muestra un modal con el fichero, la línea y el error; también si el error
+			sale al ejecutarlo. Con errores en la estructura o en la clase la entidad no se abre; con errores en los tests no se
+			ejecuta ninguna prueba.</p>
 		</section>
 
 		<section class="api_grupo bordeado" id="api_crear">
@@ -232,13 +237,14 @@
 				hay que cambiar algún campo (ver <a href="#api_personalizar">Cómo hacer personalizable tu clase</a>). Si la estructura
 				pide un método <code>specialized_test_*</code> que no existe, al abrir la entidad sale un aviso con la plantilla de la clase.</li>
 			</ol>
-			<p>El nombre del directorio es el nombre de la entidad y el del controlador del back. Los nombres de entidades y atributos
+			<p>El nombre del directorio es el nombre de la entidad, el texto de su opción en el menú y el del controlador del back.
+			El fichero <code>ENTIDAD_estructura.js</code> y el <code>entity</code> de la estructura tienen que llevar ese mismo nombre: si alguno es distinto, al elegir la entidad sale un modal de error y no se abre. Los nombres de entidades y atributos
 			no se traducen: se muestran tal cual.</p>
 
 			<h3>1. Fichero de estructura</h3>
 			<p>Declara una variable <code>estructura_ENTIDAD</code> con esta forma (los comentarios indican qué es obligatorio):</p>
 			<pre class="plantilla_clase">const estructura_nombreentidad = {
-	entity: 'nombreentidad',                 // nombre de la entidad (obligatorio)
+	entity: 'nombreentidad',                 // nombre de la entidad, igual que el directorio (obligatorio)
 	attributes: {                            // descripción de los atributos (obligatorio)
 		nombreatributo: {                    // nombre del atributo (obligatorio)
 			html: {
@@ -342,6 +348,15 @@
 			primera que falla; <code>personalized</code> va al final, salvo que sea la primera regla de la acción en la estructura.</p>
 			<p>Los códigos de error no se traducen: se muestran con el sufijo del idioma, <code>código-ES</code> o <code>código-EN</code>
 			(p. ej. <code>nombre_curso_min_size_KO-ES</code>).</p>
+			<p>Cada campo se valida al salir de él (los ficheros, al elegirlos) y todos a la vez al enviar; si alguno falla no se envía nada al back. El campo con
+			error queda con el contorno y el fondo en rojo (clase <code>campo_KO</code>) y su código en rojo debajo; el correcto, en verde
+			(<code>campo_OK</code>). Los errores que devuelve el back se muestran en el modal de error.</p>
+			<p>En un <code>select</code> obligatorio con regla <code>personalized</code>, pon antes <code>min_size: [1, código]</code>: así,
+			si se deja sin elegir, sale el error de campo vacío y no el de la regla propia. Por ejemplo, <code>dni</code> en persona:</p>
+			<pre class="plantilla_clase">ADD: {
+	min_size: [1, 'dni_min_size_KO'],              // sin elegir
+	personalized: [true, 'dni_persona_ocupado_KO'] // specialized_test_dni: el usuario ya es persona
+}</pre>
 
 			<h3>2. Fichero de tests</h3>
 			<p>Al pulsar TEST se generan pruebas automáticas de cada regla estándar de la estructura y se añaden las del fichero
@@ -364,7 +379,8 @@ var curso_pruebas = [
 			<h3>3. Comprobar</h3>
 			<ol>
 				<li>Recarga la página (con Live Server): la entidad sale en el menú.</li>
-				<li>Ábrela: si falta algún método <code>specialized_test_*</code>, el aviso muestra la plantilla de la clase.</li>
+				<li>Ábrela: si falta algún método <code>specialized_test_*</code>, el aviso muestra la plantilla de la clase. Si algún
+				fichero tiene errores, el modal indica el fichero y la línea.</li>
 				<li>Prueba los formularios ADD y SEARCH y pulsa TEST: la tabla de resultados no debe tener pruebas incorrectas.</li>
 			</ol>
 		</section>
@@ -397,6 +413,80 @@ var curso_pruebas = [
 		// modificar el campo ya creado
 	}
 }</pre>
+
+			<h3>Cambiar el SEARCH</h3>
+			<p>La clase puede redefinir cualquier método de <code>AbstractEntidad</code> y llamar al original con <code>super</code>.
+			<code>SEARCH(filtros)</code> pide las tuplas al back y las muestra. Se llama al abrir la entidad y después de cada ADD, EDIT
+			o DELETE (sin filtros), y al enviar el formulario de búsqueda (con sus valores).</p>
+			<pre class="plantilla_clase">// cambiar lo que se pide al back: aquí, cargar siempre solo los roles 'gestor'
+async SEARCH(filtros = {}) {
+	await super.SEARCH({ ...filtros, rol_name: 'gestor' });
+}
+
+// cambiar las tuplas que llegan del back (quitar, añadir o modificar)
+async peticion(accion, datos = {}, entidad = this.nombreentidad) {
+	const respuesta = await super.peticion(accion, datos, entidad);
+	if (accion === 'SEARCH' &amp;&amp; entidad === this.nombreentidad &amp;&amp; Array.isArray(respuesta.resource)) {
+		respuesta.resource = respuesta.resource.filter((tupla) =&gt; tupla.id_rol != 2);
+	}
+	return respuesta;
+}
+
+// cambiar solo cómo se muestran (p. ej. el orden)
+crearTablaDatos(datos) {
+	return super.crearTablaDatos([...datos].sort((a, b) =&gt; a.rol_name.localeCompare(b.rol_name)));
+}</pre>
+			<p>También se puede escribir <code>SEARCH</code> entero, sin <code>super</code>:</p>
+			<pre class="plantilla_clase">async SEARCH(filtros = {}) {
+	this.filtroBusqueda = filtros;
+	this.cerrarFormulario();
+	const respuesta = await this.peticion('SEARCH', filtros);
+	this.datos = respuesta.resource || [];       // aquí se tratan las tuplas
+	await this.cargarForaneas();
+	await this.crearTablaDatos(this.datos);
+	idioma.aplicar();
+}</pre>
+			<p>Para cambiar los campos del formulario de búsqueda se usan los métodos de los campos con <code>accion === 'SEARCH'</code>.</p>
+
+			<h3>Cambiar las validaciones</h3>
+			<p>Para un atributo, pon la regla <code>personalized: [true, código]</code> en la acción de la estructura y define
+			<code>specialized_test_ATRIBUTO</code>; sin esa regla el método no se llama. Para una validación entre varios campos, redefine
+			<code>validarCampo</code>:</p>
+			<pre class="plantilla_clase">specialized_test_nombre(valor, accion) {
+	if (valor === 'PROHIBIDO') { return false; }           // código de la estructura
+	return accion === 'EDIT' &amp;&amp; valor === 'X' ? 'nombre_edit_KO' : true;   // código propio
+}
+validarCampo(accion, atributo, marcar = true) {
+	const resultado = super.validarCampo(accion, atributo, marcar);
+	if (resultado === true &amp;&amp; atributo === 'precio_oferta' &amp;&amp; accion !== 'SEARCH'
+		&amp;&amp; Number(this.valorParaValidar('precio_oferta')) &gt;= Number(this.valorParaValidar('precio'))) {
+		if (marcar) { this.dom.mostrar_error_campo(atributo, 'oferta_mayor_KO'); }
+		return 'oferta_mayor_KO';
+	}
+	return resultado;
+}</pre>
+
+			<h3>Cambiar los campos del formulario</h3>
+			<pre class="plantilla_clase">// antes de crearlo: otro tipo de campo (select, radio, checkbox, date, textarea, file...)
+personalized_html_categoria(html, accion) {
+	html.tag = 'select';
+	html.options = ['libro', 'disco'];
+	return html;
+}
+// ya creado: etiqueta, valor, solo lectura, o sustituirlo por otro control con el mismo id
+personalized_form_iva(control, accion, fila) {
+	document.getElementById('label_iva').textContent = 'IVA (%)';
+	if (accion === 'ADD') {
+		control.value = '21';
+		control.readOnly = true;
+	}
+}
+// qué campos salen en cada acción: 'editable', 'lectura' u 'oculto'
+modoCampo(atributo, accion) {
+	return atributo === 'interno' ? 'oculto' : super.modoCampo(atributo, accion);
+}</pre>
+			<p>El campo cambiado se valida y se envía como uno normal. Al pulsar TEST se prueban las validaciones con campos de texto,
+			sin aplicar <code>personalized_form_ATRIBUTO</code>.</p>
 		</section>
 
 		<section class="api_grupo bordeado" id="api_tablas">
@@ -446,7 +536,8 @@ var curso_pruebas = [
 			y los formularios de alta/edición desaparecen). Cada casilla es la tupla fila + columna: está marcada si existe;
 			marcarla hace ADD y desmarcarla DELETE (<code>cambiarRelacion</code>). Los filtros del SEARCH quitan filas y columnas.</p>
 			<ul>
-				<li><code>title</code>: clave de traducción de la cabecera de las filas.</li>
+				<li><code>title</code>: título de la esquina superior izquierda. Puede ser una clave de traducción (<code>text_...</code>) o un
+				texto literal, que se muestra tal cual en los dos idiomas (p. ej. <code>funcionalidad_accion/rol</code>).</li>
 				<li><code>rows</code> / <code>columns</code>: <code>{entity, attributes}</code>: las filas (o columnas) son los
 				registros de <code>entity</code>; de cada uno se toman <code>attributes</code> y su texto es el de las claves
 				foráneas de la entidad, unidos con « / » (<code>elementosMatriz</code>, <code>textoForanea</code>).</li>
@@ -455,7 +546,7 @@ var curso_pruebas = [
 			</ul>
 			<pre class="plantilla_clase">// ejemplo: funcionalidad × acción; al desmarcar se borran antes los permisos que dependen de ella
 {
-	title: 'text_matriz_funcionalidad',
+	title: 'funcionalidad/accion',
 	rows: { entity: 'funcionalidad', attributes: ['id_funcionalidad'] },
 	columns: { entity: 'accion', attributes: ['id_accion'] },
 	delete_dependents: ['rolaccionfuncionalidad']
@@ -463,7 +554,7 @@ var curso_pruebas = [
 
 // ejemplo: filas = parejas funcionalidad/acción, columnas = roles
 {
-	title: 'text_matriz_funcionalidad',
+	title: 'funcionalidad_accion/rol',
 	rows: { entity: 'funcionalidad_accion', attributes: ['id_funcionalidad', 'id_accion'] },
 	columns: { entity: 'rol', attributes: ['id_rol'] }
 }</pre>
@@ -481,7 +572,7 @@ var curso_pruebas = [
 	}
 	personalized_matriz() {
 		return {
-			title: 'text_matriz_funcionalidad',
+			title: 'funcionalidad/accion',
 			rows: { entity: 'funcionalidad', attributes: ['id_funcionalidad'] },
 			columns: { entity: 'accion', attributes: ['id_accion'] },
 			delete_dependents: ['rolaccionfuncionalidad']
@@ -495,7 +586,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 	}
 	personalized_matriz() {
 		return {
-			title: 'text_matriz_funcionalidad',
+			title: 'funcionalidad_accion/rol',
 			rows: { entity: 'funcionalidad_accion', attributes: ['id_funcionalidad', 'id_accion'] },
 			columns: { entity: 'rol', attributes: ['id_rol'] }
 		};
@@ -510,7 +601,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <p class="api_fichero">Fichero: <code>Gestor_class.js</code></p>
 <p>Clase general que se instancia en el onload de index.html.</p>
 <p>Responsabilidades:</p>
-<ul><li>Mostrar los datos de los alumnos leídos de def_datos_IU262711 (ET3_Datos_IU262711.js).</li><li>Recorrer los directorios de ./app/ y crear el menú con una opción por entidad (cada entidad está en app/ENTIDAD/ con ENTIDAD_estructura.js y, opcionalmente, ENTIDAD_Class.js y ENTIDAD_tests.js; también se admite ENTIDAD_estructura.js suelto en app/).</li><li>Cargar dinámicamente (sin declararlos en el head) los ficheros de la entidad elegida.</li><li>Comprobar si existe la clase de la entidad: si existe la instancia; si no, instancia AbstractEntidad.</li><li>Avisar si la estructura usa validaciones personalized sin la clase/métodos necesarios y ofrecer una plantilla de la clase para rellenar.</li></ul>
+<ul><li>Mostrar los datos de los alumnos leídos de def_datos_IU262711 (ET3_Datos_IU262711.js).</li><li>Recorrer los directorios de ./app/ y crear el menú con una opción por entidad (cada entidad está en app/ENTIDAD/ con ENTIDAD_estructura.js y, opcionalmente, ENTIDAD_Class.js y ENTIDAD_tests.js).</li><li>Cargar dinámicamente (sin declararlos en el head) los ficheros de la entidad elegida, comprobando antes de ejecutarlos que no tienen errores; si los tienen, modal de error.</li><li>Comprobar que el nombre del fichero de estructura y su entity coinciden con el del directorio; si no, modal de error.</li><li>Comprobar si existe la clase de la entidad: si existe la instancia; si no, instancia AbstractEntidad.</li><li>Avisar si la estructura usa validaciones personalized sin la clase/métodos necesarios y ofrecer una plantilla de la clase para rellenar.</li></ul>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
@@ -520,7 +611,10 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#Gestor_descubrirEntidades"><code>descubrirEntidades</code></a></td><td>Recorre ./app/ y localiza las entidades.</td></tr>
 <tr><td><a href="#Gestor_construirMenu"><code>construirMenu</code></a></td><td>Construye el menú con una opción por entidad encontrada en ./app/.</td></tr>
 <tr><td><a href="#Gestor_mostrarMenuEntidades"><code>mostrarMenuEntidades</code></a></td><td>Dibuja las opciones del menú para las entidades descubiertas.</td></tr>
-<tr><td><a href="#Gestor_cargarScript"><code>cargarScript</code></a></td><td>Carga un fichero JS añadiendo un elemento script al head (una sola vez por fichero).</td></tr>
+<tr><td><a href="#Gestor_cargarScript"><code>cargarScript</code></a></td><td>Carga un fichero JS (una sola vez).</td></tr>
+<tr><td><a href="#Gestor_comprobarFichero"><code>comprobarFichero</code></a></td><td>Comprueba la sintaxis de un fichero JS sin ejecutarlo.</td></tr>
+<tr><td><a href="#Gestor_lineaErrorSintaxis"><code>lineaErrorSintaxis</code></a></td><td>Busca la línea de un error de sintaxis.</td></tr>
+<tr><td><a href="#Gestor_ejecutarFichero"><code>ejecutarFichero</code></a></td><td>Ejecuta un fichero JS añadiendo un elemento script al head.</td></tr>
 <tr><td><a href="#Gestor_obtenerGlobal"><code>obtenerGlobal</code></a></td><td>Devuelve el valor de un identificador global (también los declarados con const/let/class, que no quedan en window).</td></tr>
 <tr><td><a href="#Gestor_localizarEstructura"><code>localizarEstructura</code></a></td><td>Localiza la variable de estructura de una entidad ya cargada.</td></tr>
 <tr><td><a href="#Gestor_cargarEntidad"><code>cargarEntidad</code></a></td><td>Carga la estructura de la entidad y su clase (si existe) e instancia la entidad en la variable global <code>entidad</code>.</td></tr>
@@ -550,8 +644,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="Gestor_descubrirEntidades">
 <h4><code>async <span class="api_nombre">descubrirEntidades</span>()</code></h4>
-<p>Recorre ./app/ y localiza las entidades:</p>
-<ul><li>app/ENTIDAD/ENTIDAD_estructura.js (+ ENTIDAD_Class.js, ENTIDAD_tests.js si existen)</li><li>app/ENTIDAD_estructura.js (+ app/ENTIDAD_Class.js, app/ENTIDAD_tests.js si existen)</li></ul>
+<p>Recorre ./app/ y localiza las entidades: cada directorio app/ENTIDAD/ es una entidad del menú (con ENTIDAD_Class.js y ENTIDAD_tests.js si existen). Los ficheros sueltos en app/ se ignoran. Si a un directorio le falta ENTIDAD_estructura.js (o tiene otro nombre), cargarEntidad muestra el modal de error al elegirlo.</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code> Rellena this.entidades</p>
 </article>
 <article class="api_metodo" id="Gestor_construirMenu">
@@ -561,19 +654,52 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="Gestor_mostrarMenuEntidades">
 <h4><code><span class="api_nombre">mostrarMenuEntidades</span>()</code></h4>
-<p>Dibuja las opciones del menú para las entidades descubiertas.</p>
+<p>Dibuja las opciones del menú para las entidades descubiertas. El texto de cada opción es el nombre del directorio de app/ tal cual: no se traduce ni depende de <code>entity</code> de la estructura.</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
 </article>
 <article class="api_metodo" id="Gestor_cargarScript">
-<h4><code><span class="api_nombre">cargarScript</span>(ruta)</code></h4>
-<p>Carga un fichero JS añadiendo un elemento script al head (una sola vez por fichero).</p>
+<h4><code>async <span class="api_nombre">cargarScript</span>(ruta)</code></h4>
+<p>Carga un fichero JS (una sola vez). Antes de ejecutarlo comprueba que no tiene errores de sintaxis (comprobarFichero); si los tiene, no lo ejecuta. Si falla la comprobación o la ejecución, muestra el modal de error con el fichero, la línea y el error.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
 <tr><td><code>ruta</code></td><td><code class="api_tipo">string</code></td><td>Ruta relativa del fichero</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> true si está cargado, false si no existe o falla</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> true si está cargado, false si no existe o tiene errores (los errores quedan en this.erroresFicheros)</p>
+</article>
+<article class="api_metodo" id="Gestor_comprobarFichero">
+<h4><code>async <span class="api_nombre">comprobarFichero</span>(ruta)</code></h4>
+<p>Comprueba la sintaxis de un fichero JS sin ejecutarlo: se analiza su código precedido de un throw, así que si la sintaxis es correcta se para antes de la primera instrucción.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>ruta</code></td><td><code class="api_tipo">string</code></td><td>Ruta relativa del fichero</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;string|null&gt;</code> Descripción del error (ruta:línea → error) o null si es correcto o no se puede leer</p>
+</article>
+<article class="api_metodo" id="Gestor_lineaErrorSintaxis">
+<h4><code><span class="api_nombre">lineaErrorSintaxis</span>(codigo)</code></h4>
+<p>Busca la línea de un error de sintaxis. El error que lanza eval no la incluye en todos los navegadores, pero el evento error de un script sí: el código se mete en una función que no se llama.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>codigo</code></td><td><code class="api_tipo">string</code></td><td>Código con un error de sintaxis</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">number</code> Línea del error (0 si no se puede saber)</p>
+</article>
+<article class="api_metodo" id="Gestor_ejecutarFichero">
+<h4><code><span class="api_nombre">ejecutarFichero</span>(ruta)</code></h4>
+<p>Ejecuta un fichero JS añadiendo un elemento script al head. Si al ejecutarse da un error (p. ej. usa una variable que no existe), lo guarda en this.erroresFicheros.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>ruta</code></td><td><code class="api_tipo">string</code></td><td>Ruta relativa del fichero</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;boolean&gt;</code> true si se ha cargado (con o sin errores), false si no existe</p>
 </article>
 <article class="api_metodo" id="Gestor_obtenerGlobal">
 <h4><code><span class="api_nombre">obtenerGlobal</span>(identificador)</code></h4>
@@ -600,11 +726,11 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="Gestor_cargarEntidad">
 <h4><code>async <span class="api_nombre">cargarEntidad</span>(nombre)</code></h4>
-<p>Carga la estructura de la entidad y su clase (si existe) e instancia la entidad en la variable global <code>entidad</code>: la clase de la entidad si existe y extiende AbstractEntidad; si no, AbstractEntidad. Después busca y muestra los datos.</p>
+<p>Carga la estructura de la entidad y su clase (si existe) e instancia la entidad en la variable global <code>entidad</code>: la clase de la entidad si existe y extiende AbstractEntidad; si no, AbstractEntidad. Después busca y muestra los datos. Si la estructura no se puede cargar, o el nombre de su fichero o su <code>entity</code> no coinciden con el nombre del directorio, o la estructura o la clase tienen errores, muestra el modal de error y la entidad no se abre.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
-<tr><td><code>nombre</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la entidad</td></tr>
+<tr><td><code>nombre</code></td><td><code class="api_tipo">string</code></td><td>Nombre de la entidad (el de su directorio en app/)</td></tr>
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
@@ -642,6 +768,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tr><td><a href="#AbstractEntidad_constructor"><code>constructor</code></a></td><td>Crea una instancia de AbstractEntidad.</td></tr>
 <tr><td><a href="#AbstractEntidad_nombresAtributos"><code>nombresAtributos</code></a></td><td>Nombres de los atributos en el orden de la estructura.</td></tr>
 <tr><td><a href="#AbstractEntidad_definicion"><code>definicion</code></a></td><td>Definición completa de un atributo (html, db, rules).</td></tr>
+<tr><td><a href="#AbstractEntidad_tipoCampo"><code>tipoCampo</code></a></td><td>Tipo de control de un atributo en una acción, con los cambios que haga la clase de la entidad en personalized_html_ATRIBUTO.</td></tr>
 <tr><td><a href="#AbstractEntidad_esFichero"><code>esFichero</code></a></td><td>Indica si el atributo es un campo de subida de fichero.</td></tr>
 <tr><td><a href="#AbstractEntidad_esFecha"><code>esFecha</code></a></td><td>Indica si el atributo es una fecha (html.type date).</td></tr>
 <tr><td><a href="#AbstractEntidad_claveForanea"><code>claveForanea</code></a></td><td>Clave foránea de un atributo, tal como la declara personalized_claves_foraneas() de la clase de la entidad, o null si no es clave foránea (o la entidad no tiene ese método).</td></tr>
@@ -721,24 +848,38 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">{html:Object, db:Object, rules:Object}</code> Definición (con partes vacías si faltan)</p>
 </article>
+<article class="api_metodo" id="AbstractEntidad_tipoCampo">
+<h4><code><span class="api_nombre">tipoCampo</span>(atributo, accion)</code></h4>
+<p>Tipo de control de un atributo en una acción, con los cambios que haga la clase de la entidad en personalized_html_ATRIBUTO.</p>
+<table class="api_tabla">
+<thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
+<tbody>
+<tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code> <span class="api_opcional">opcional</span></td><td><code class="api_tipo">string</code></td><td>Acción (por defecto la del formulario abierto; si no hay, SHOWCURRENT, que es la de la tabla)</td></tr>
+</tbody>
+</table>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">string</code> Tipo devuelto por dom.tipoControl</p>
+</article>
 <article class="api_metodo" id="AbstractEntidad_esFichero">
-<h4><code><span class="api_nombre">esFichero</span>(atributo)</code></h4>
+<h4><code><span class="api_nombre">esFichero</span>(atributo, accion)</code></h4>
 <p>Indica si el atributo es un campo de subida de fichero.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
 <tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code> <span class="api_opcional">opcional</span></td><td><code class="api_tipo">string</code></td><td>Acción (ver tipoCampo)</td></tr>
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si es input file</p>
 </article>
 <article class="api_metodo" id="AbstractEntidad_esFecha">
-<h4><code><span class="api_nombre">esFecha</span>(atributo)</code></h4>
+<h4><code><span class="api_nombre">esFecha</span>(atributo, accion)</code></h4>
 <p>Indica si el atributo es una fecha (html.type date): se muestra, valida y envía como dd/mm/aaaa.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
 <tr><td><code>atributo</code></td><td><code class="api_tipo">string</code></td><td>Nombre del atributo</td></tr>
+<tr><td><code>accion</code> <span class="api_opcional">opcional</span></td><td><code class="api_tipo">string</code></td><td>Acción (ver tipoCampo)</td></tr>
 </tbody>
 </table>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">boolean</code> true si es una fecha</p>
@@ -1019,7 +1160,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <article class="api_metodo" id="AbstractEntidad_crearMatriz">
 <h4><code>async <span class="api_nombre">crearMatriz</span>()</code></h4>
 <p>Matriz de casillas de una entidad débil, según configMatriz():</p>
-<ul><li>rows / columns: {entity, attributes}: las filas y columnas son los registros de esa entidad; de cada uno se toman los atributos indicados, y su texto es el de las claves foráneas de esta entidad (el <code>show</code> de su clave foránea), unidos con ' / '.</li><li>title: clave de traducción de la cabecera de las filas.</li></ul>
+<ul><li>rows / columns: {entity, attributes}: las filas y columnas son los registros de esa entidad; de cada uno se toman los atributos indicados, y su texto es el de las claves foráneas de esta entidad (el <code>show</code> de su clave foránea), unidos con ' / '.</li><li>title: título de la esquina superior izquierda: clave de traducción o texto literal (no se traduce).</li></ul>
 <p>Cada casilla es la tupla fila + columna: marcada si existe; al cambiarla se hace ADD o DELETE. Los filtros de la búsqueda (this.filtroBusqueda) quitan filas y columnas.</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;void&gt;</code></p>
 </article>
@@ -1113,7 +1254,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="AbstractEntidad_construirFormulario">
 <h4><code><span class="api_nombre">construirFormulario</span>(accion, fila, modoPrueba = false)</code></h4>
-<p>Construye (sin pedir nada al back) el formulario de una acción. En modo prueba todos los campos que no son fichero se crean como input text para poder escribir cualquier valor de test.</p>
+<p>Construye (sin pedir nada al back) el formulario de una acción. En modo prueba todos los campos que no son fichero se crean como input text para poder escribir cualquier valor de test, y no se aplica personalized_form_ATRIBUTO.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -1150,7 +1291,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="AbstractEntidad_personalizarCampo">
 <h4><code><span class="api_nombre">personalizarCampo</span>(atributo, accion, control, fila)</code></h4>
-<p>Comprueba si la clase de entidad tiene el método personalized_form_ATRIBUTO y, si lo tiene, lo llama para que cambie el campo (punto de personalización).</p>
+<p>Comprueba si la clase de entidad tiene el método personalized_form_ATRIBUTO y, si lo tiene, lo llama para que cambie el campo (punto de personalización). Puede incluso sustituir el control por otro con el mismo id: se valida y se envía igual.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -1273,7 +1414,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <tbody>
 <tr><td><code>idcontenedor</code></td><td><code class="api_tipo">string</code></td><td>Id del contenedor</td></tr>
 <tr><td><code>config</code></td><td><code class="api_tipo">Object</code></td><td>Configuración</td></tr>
-<tr><td><code>config.claseTituloFilas</code></td><td><code class="api_tipo">string</code></td><td>Clave de traducción de la cabecera de la primera columna</td></tr>
+<tr><td><code>config.claseTituloFilas</code></td><td><code class="api_tipo">string</code></td><td>Título de la esquina: clave de traducción o texto literal</td></tr>
 <tr><td><code>config.filas</code></td><td><code class="api_tipo">Array&lt;{clave:*, texto:string}&gt;</code></td><td>Filas</td></tr>
 <tr><td><code>config.columnas</code></td><td><code class="api_tipo">Array&lt;{clave:*, texto:string}&gt;</code></td><td>Columnas</td></tr>
 <tr><td><code>config.marcado</code></td><td><code class="api_tipo">Function</code></td><td>(fila, columna) =&gt; boolean</td></tr>
@@ -1923,7 +2064,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="Test_entidad_ejecutar">
 <h4><code>async <span class="api_nombre">ejecutar</span>()</code></h4>
-<p>Genera y ejecuta todas las pruebas y muestra la tabla de resultados.</p>
+<p>Genera y ejecuta todas las pruebas y muestra la tabla de resultados. Si el fichero de tests tiene errores no se ejecuta ninguna (el Gestor muestra el modal de error).</p>
 <p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">Promise&lt;Array&lt;Object&gt;&gt;</code> Resultados</p>
 </article>
 <article class="api_metodo" id="Test_entidad_generarAutomaticas">
@@ -2019,7 +2160,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <h3>Clase <code>Idioma</code></h3>
 <p class="api_fichero">Fichero: <code>locale/Idioma_Class.js</code></p>
 <p>Clase de gestión de idiomas.</p>
-<ul><li>Guarda el idioma elegido en una cookie.</li><li>Traduce en tiempo real los textos de interfaz: cualquier elemento cuya clase coincida con una clave del diccionario (textos_ES, textos_EN) recibe el texto traducido.</li><li>Genera en tiempo real los textos de cada entidad (menú, título de página y títulos de formulario) a partir de las plantillas <code>plantilla_*</code> de los ficheros de textos, porque desde JS no se pueden escribir ficheros de traducción.</li><li>No traduce nombres de atributo ni mensajes de error: los códigos de error se muestran con sufijo <code>_ES</code> o <code>_EN</code> según el idioma actual.</li></ul>
+<ul><li>Guarda el idioma elegido en una cookie.</li><li>Traduce en tiempo real los textos de interfaz: cualquier elemento cuya clase coincida con una clave del diccionario (textos_ES, textos_EN) recibe el texto traducido.</li><li>Genera en tiempo real los textos de cada entidad (título de página y títulos de formulario) a partir de las plantillas <code>plantilla_*</code> de los ficheros de textos, porque desde JS no se pueden escribir ficheros de traducción.</li><li>No traduce nombres de atributo ni mensajes de error: los códigos de error se muestran con sufijo <code>-ES</code> o <code>-EN</code> según el idioma actual.</li></ul>
 <table class="api_tabla api_resumen">
 <thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
 <tbody>
@@ -2055,7 +2196,7 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 </article>
 <article class="api_metodo" id="Idioma_registrarEntidad">
 <h4><code><span class="api_nombre">registrarEntidad</span>(entidad)</code></h4>
-<p>Genera en tiempo real los textos de interfaz de una entidad a partir de las plantillas de cada idioma: text_menu_X, text_titulo_page_X y text_titulo_form_X_ACCION. Si falta una plantilla se usa el nombre de la entidad.</p>
+<p>Genera en tiempo real los textos de interfaz de una entidad a partir de las plantillas de cada idioma: text_titulo_page_X y text_titulo_form_X_ACCION. Si falta una plantilla se usa el nombre de la entidad.</p>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
@@ -2078,14 +2219,14 @@ class rolaccionfuncionalidad extends AbstractEntidad {
 <article class="api_metodo" id="Idioma_aplicar">
 <h4><code><span class="api_nombre">aplicar</span>(lang = '')</code></h4>
 <p>Cambia (si se indica) el idioma y traduce toda la página:</p>
-<ul><li>elementos con clase = clave: IMG recibe title y alt; INPUT, placeholder y title; el resto, el texto;</li><li>elementos con atributo data-titulo = clave: reciben el title (p. ej. el botón del calendario);</li><li>elementos con clase codigo_error y atributo data-codigo: muestran codigo_IDIOMA.</li></ul>
+<ul><li>elementos con clase = clave: IMG recibe title y alt; INPUT, placeholder y title; el resto, el texto;</li><li>elementos con atributo data-titulo = clave: reciben el title (p. ej. el botón del calendario);</li><li>elementos con clase codigo_error y atributo data-codigo: muestran codigo-IDIOMA.</li></ul>
 <table class="api_tabla">
 <thead><tr><th>Parámetro</th><th>Tipo</th><th>Descripción</th></tr></thead>
 <tbody>
 <tr><td><code>lang</code> <span class="api_opcional">opcional, por defecto <code>''</code></span></td><td><code class="api_tipo">string</code></td><td>Idioma (ES, EN). Si está vacío se mantiene el actual.</td></tr>
 </tbody>
 </table>
-<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code> ET3 · Interfaces de Usuario · IU262711</p>
+<p class="api_devuelve"><strong>Devuelve:</strong> <code class="api_tipo">void</code></p>
 </article>
 <article class="api_metodo" id="Idioma_escribirCookie">
 <h4><code><span class="api_nombre">escribirCookie</span>(nombre, valor, dias)</code></h4>

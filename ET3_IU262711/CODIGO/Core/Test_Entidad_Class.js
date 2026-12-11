@@ -23,11 +23,16 @@ class Test_entidad {
 	}
 
 	/**
-	 * Genera y ejecuta todas las pruebas y muestra la tabla de resultados.
+	 * Genera y ejecuta todas las pruebas y muestra la tabla de resultados. Si el fichero de tests
+	 * tiene errores no se ejecuta ninguna (el Gestor muestra el modal de error).
 	 * @returns {Promise<Array<Object>>} Resultados
 	 */
 	async ejecutar() {
-		const pruebas = [...this.generarAutomaticas(), ...(await this.leerFichero())];
+		const pruebasFichero = await this.leerFichero();
+		if (gestor.erroresFicheros.has(this.entidad.rutaTests)) {
+			return [];
+		}
+		const pruebas = [...this.generarAutomaticas(), ...pruebasFichero];
 		const resultados = pruebas.map((prueba, indice) => this.ejecutarPrueba(prueba, indice + 1));
 		this.entidad.cerrarFormulario();
 		this.mostrar(resultados);
@@ -53,7 +58,7 @@ class Test_entidad {
 				if (Object.keys(reglas).length === 0) {
 					continue;
 				}
-				const nuevas = this.entidad.esFichero(atributo)
+				const nuevas = this.entidad.esFichero(atributo, accion)
 					? this.pruebasFichero(atributo, accion, reglas)
 					: this.pruebasTexto(atributo, accion, reglas);
 				pruebas.push(...nuevas.map((p) => Object.assign({ origen: 'text_test_automatico', atributo, accion }, p)));
@@ -90,7 +95,7 @@ class Test_entidad {
 			}
 		}
 		if (!('personalized' in reglas)) {
-			const tipo = this.entidad.dom.tipoControl(this.entidad.definicion(atributo).html);
+			const tipo = this.entidad.tipoCampo(atributo, accion);
 			const correcto = this.buscarValor(min, max, (valor) => valor.trim() !== '' && (expresion === null || v.format(valor, expresion)), tipo);
 			if (correcto !== null) {
 				pruebas.push({ regla: 'valido', valor: correcto, esperado: true });
@@ -227,7 +232,7 @@ class Test_entidad {
 		if (!document.getElementById(prueba.atributo)) {
 			return Object.assign({ numero, obtenido: 'campo_no_existe', estado: 'INCORRECTO' }, prueba);
 		}
-		if (this.entidad.esFichero(prueba.atributo)) {
+		if (this.entidad.esFichero(prueba.atributo, prueba.accion)) {
 			this.entidad.dom.escribirFicheroPrueba(prueba.atributo, prueba.valor);
 		} else {
 			document.getElementById(prueba.atributo).value = prueba.valor ?? '';
